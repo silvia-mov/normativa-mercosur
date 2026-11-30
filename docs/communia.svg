@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220" role="img" aria-label="Commun[ia], la asistente">
-<path d="M120 22h56a14 14 0 0 1 14 14v18a14 14 0 0 1-14 14h-30l-14 12V68h-12a14 14 0 0 1-14-14V36a14 14 0 0 1 14-14z" fill="#774D78"/>
-<circle cx="132" cy="45" r="5" fill="#F5EEF1"/><circle cx="148" cy="45" r="5" fill="#F5EEF1"/><circle cx="164" cy="45" r="5" fill="#F5EEF1"/>
-<line x1="88" y1="52" x2="92" y2="74" stroke="#774D78" stroke-width="4" stroke-linecap="round"/><circle cx="87" cy="48" r="8" fill="#AF8EB1"/>
-<path d="M40 190c0-34 26-58 58-58s58 24 58 58v30H40z" fill="#24403c"/>
-<rect x="30" y="72" width="136" height="98" rx="44" fill="#24403c"/>
-<rect x="44" y="86" width="108" height="66" rx="33" fill="#f5eef1"/>
-<path d="M70 120q8-12 16 0M110 120q8-12 16 0" stroke="#24403c" stroke-width="5" fill="none" stroke-linecap="round"/>
-<path d="M88 132q10 8 20 0" stroke="#24403c" stroke-width="4" fill="none" stroke-linecap="round"/>
-<path d="M18 104l10 4M14 118h10M18 132l10-4" stroke="#774D78" stroke-width="4" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="40 6 260 250" role="img" aria-label="Commun[ia], la asistente">
+<rect x="190" y="14" width="100" height="50" rx="12" fill="#774D78"/><path d="M206 64l-4 18 22-18z" fill="#774D78"/>
+<circle cx="218" cy="39" r="6" fill="#fff"/><circle cx="240" cy="39" r="6" fill="#fff"/><circle cx="262" cy="39" r="6" fill="#fff"/>
+<path d="M140 52v26" stroke="#5E8F88" stroke-width="6" stroke-linecap="round"/><circle cx="140" cy="46" r="10" fill="#AF8EB1"/>
+<rect x="62" y="122" width="26" height="44" rx="10" fill="#5E8F88"/><rect x="192" y="122" width="26" height="44" rx="10" fill="#5E8F88"/>
+<rect x="80" y="78" width="120" height="104" rx="26" fill="#5E8F88"/><rect x="96" y="96" width="88" height="66" rx="16" fill="#f5eef1"/>
+<path d="M113 124 q9-10 18 0 M149 124 q9-10 18 0" fill="none" stroke="#1f3f3a" stroke-width="5.5" stroke-linecap="round"/>
+<path d="M128 140 q12 11 24 0" fill="none" stroke="#1f3f3a" stroke-width="5.5" stroke-linecap="round"/>
+<rect x="54" y="196" width="172" height="54" rx="22" fill="#8DB2AC"/><rect x="122" y="182" width="36" height="18" fill="#5E8F88"/>
+<circle cx="140" cy="222" r="10" fill="#fff" opacity=".8"/>
 </svg>
