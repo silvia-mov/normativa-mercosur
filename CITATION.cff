@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "Si usás estos datos, citalos así."
+type: dataset
+title: "Normativa del MERCOSUR en texto: decisiones del CMC, resoluciones del GMC y directivas de la CCM, 1991–2026"
+authors:
+  - family-names: "Ortiz Valenzano"
+    given-names: "Silvia Mercedes"
+    orcid: "https://orcid.org/0009-0003-2557-7826"
+license: CC-BY-4.0
+repository-code: "https://github.com/silvia-mov/normativa-mercosur"
+url: "https://silvia-mov.github.io/normativa-mercosur/"
+keywords: [MERCOSUR, normativa, integración regional, datos abiertos]

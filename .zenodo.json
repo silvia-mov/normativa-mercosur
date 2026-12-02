@@ -1,0 +1,14 @@
+{
+  "title": "Normativa del MERCOSUR en texto: decisiones del CMC, resoluciones del GMC y directivas de la CCM, 1991–2026",
+  "upload_type": "dataset",
+  "description": "<p>Recopilación independiente y no oficial de las normas del MERCOSUR pasadas a texto plano: 1.130 decisiones del Consejo del Mercado Común (1991–2026), 2.181 resoluciones del Grupo Mercado Común y 1.933 directivas de la Comisión de Comercio, con índices en CSV y Excel (fecha, vigencia, idioma) y el código usado para convertirlas. Incluye el buscador y el asistente Commun[ia] publicados en https://silvia-mov.github.io/normativa-mercosur/.</p><p>Fuente: Secretaría del MERCOSUR. Ante cualquier diferencia, vale el texto oficial.</p>",
+  "creators": [
+    {"name": "Ortiz Valenzano, Silvia Mercedes", "orcid": "0009-0003-2557-7826"}
+  ],
+  "license": "cc-by-4.0",
+  "language": "spa",
+  "keywords": ["MERCOSUR", "normativa", "Consejo del Mercado Común", "Grupo Mercado Común", "Comisión de Comercio del MERCOSUR", "integración regional", "Paraguay", "datos abiertos"],
+  "related_identifiers": [
+    {"identifier": "https://silvia-mov.github.io/normativa-mercosur/", "relation": "isDocumentedBy", "resource_type": "other"}
+  ]
+}
