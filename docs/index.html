@@ -41,6 +41,9 @@ h1 { font-size:clamp(24px,4.5vw,34px); line-height:1.15; margin:0 0 4px; }
 .fuentes a { color:var(--accent); }
 details.frag { margin-top:6px; font-size:14px; }
 details.frag pre { white-space:pre-wrap; font:13px/1.5 inherit; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:8px; max-height:220px; overflow:auto; }
+.aviso { background:#f9dede; color:#7a2e35; border:1px solid #f0bcbf; border-radius:10px; padding:8px 12px; font-size:14.5px; margin:0 0 6px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .aviso { background:#3a2226; color:#f3c4c8; border-color:#5a3338; } }
+:root[data-theme="dark"] .aviso { background:#3a2226; color:#f3c4c8; border-color:#5a3338; }
 form { position:sticky; bottom:0; background:var(--bg); padding:12px 0 18px; display:flex; gap:8px; }
 textarea { flex:1; resize:none; font:inherit; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:var(--panel); color:var(--text); min-height:48px; }
 button { font:inherit; font-weight:600; padding:0 18px; border-radius:10px; border:0; background:var(--btn); color:var(--btntext); cursor:pointer; }
@@ -156,6 +159,7 @@ small { font-size: max(12px, .75em); }
   </div>
   <div class="filtro"><label for="tipo">Buscar en</label>
     <select id="tipo"><option value="">todas las normas</option><option value="dec">Decisiones del CMC</option><option value="res">Resoluciones del GMC</option><option value="dir">Directivas de la CCM</option></select></div>
+  <p class="aviso" role="note"><b>Paciencia:</b> Commun[ia] no responde al instante. Antes de contestar busca y lee las normas, así que la respuesta puede tardar unos segundos, y a veces hasta un minuto.</p>
   <form id="form">
     <textarea id="pregunta" rows="2" maxlength="500" placeholder="Preguntale a Commun[ia] sobre la normativa del MERCOSUR…" aria-label="Tu pregunta" disabled></textarea>
     <button id="enviar" disabled>Preguntar</button>
