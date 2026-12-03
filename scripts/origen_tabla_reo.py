@@ -19,6 +19,12 @@ for l in lin:
     else:
         filas[-1][1].append(l)
 df = pd.DataFrame([(k, ' '.join(v)) for k, v in filas], columns=['NCM_2022', 'Requisito'])
+# Nota al pie 1 pegada al número de capítulo en el texto ("ex Capítulo 871(*)" = ex Capítulo 87 + nota 1)
+df['Nota'] = ''
+m87 = df.NCM_2022.str.match(r'^ex Capítulo 871\(')
+assert m87.sum() == 1
+df.loc[m87, 'NCM_2022'] = 'ex Capítulo 87(*)'
+df.loc[m87, 'Nota'] = 'Nota 1 de la norma: ver Nota explicativa (Apéndice I) para el sector automotor. Los productos del sector automotor se rigen en materia de origen por los acuerdos bilaterales o, en su ausencia, por la legislación interna, hasta su incorporación al MERCOSUR.'
 # Dir. CCM 212/25
 mod = {'5902.10.90 a 5903.90.00': ('5902.10.90 a 5903.90.90', 'CP más MaxMNO 45%. No se aplica de minimis, conforme numeral 4o del artículo 6.'),
        '7306.30.00 No se aplica a los tubos de acero aluminizado': ('7306.30.10 y 7306.30.90 No se aplica a los tubos de acero aluminizado.',
@@ -43,7 +49,7 @@ df['MaxMNO_%'] = df.Requisito.str.extract(r'MaxMNO (\d+)%')[0].astype(float)
 df['Combinacion'] = df.Requisito.map(lambda r: 'alternativo (o)' if re.search(r'\bo MaxMNO', r) else ('acumulativo (más)' if re.search(r'más MaxMNO', r) else ''))
 df['MaxMNO_Paraguay_%'] = df.apply(lambda r: 60.0 if r.Asterisco and pd.notna(r['MaxMNO_%']) else r['MaxMNO_%'], axis=1)
 df['Nivel'] = df.Alcance.map(lambda a: 'capítulo' if 'Capítulo' in a else ('partida' if re.match(r'^(ex )?\d{4}( |$)', a) else 'subpartida o ítem NCM'))
-col = ['Alcance', 'Nivel', 'Requisito', 'Tipo', 'Combinacion', 'MaxMNO_%', 'Asterisco', 'MaxMNO_Paraguay_%', 'Norma', 'NCM_2022']
+col = ['Alcance', 'Nivel', 'Requisito', 'Tipo', 'Combinacion', 'MaxMNO_%', 'Asterisco', 'MaxMNO_Paraguay_%', 'Nota', 'Norma', 'NCM_2022']
 df = df[col]
 out = R / 'origen'; out.mkdir(exist_ok=True)
 df.to_csv(out / 'requisitos_especificos_origen_mercosur.csv', index=False, encoding='utf-8')
