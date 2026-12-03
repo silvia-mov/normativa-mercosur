@@ -1,5 +1,7 @@
 # Normativa del MERCOSUR en texto
 
+[![DOI](https://zenodo.org/badge/github/1459257537.svg)](https://doi.org/10.5281/zenodo.24782574)
+
 Las **decisiones del Consejo del Mercado Común (CMC), las resoluciones del Grupo Mercado Común (GMC) y
 las directivas de la Comisión de Comercio (CCM) del MERCOSUR, de 1991 a 2026**, pasadas a texto plano y
 ordenadas con nombres claros, para leerlas, buscarlas y analizarlas con cualquier programa.
@@ -129,6 +131,10 @@ Limitaciones:
 
 Fuente: Secretaría del MERCOSUR, normativa. Los textos de las normas son documentos públicos oficiales
 del MERCOSUR. El código de la carpeta `scripts/` tiene licencia MIT. Si usa esta recopilación, cite la
-fuente oficial y este repositorio.
+fuente oficial y este repositorio:
+
+> Ortiz Valenzano, S. M. (2026). *Normativa del MERCOSUR en texto: decisiones del CMC, resoluciones del GMC y directivas de la CCM, 1991–2026* [Conjunto de datos]. Zenodo. https://doi.org/10.5281/zenodo.24782574
+
+El DOI lleva siempre a la última versión archivada en Zenodo (la primera es la v1.0.0, del 03/12/2026).
 
 Más proyectos: [silvia-mov.github.io](https://silvia-mov.github.io/)
