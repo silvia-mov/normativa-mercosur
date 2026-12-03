@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="40 6 260 250" role="img" aria-label="Commun[ia], la asistente">
-<rect x="190" y="14" width="100" height="50" rx="12" fill="#774D78"/><path d="M206 64l-4 18 22-18z" fill="#774D78"/>
+<rect x="190" y="14" width="100" height="50" rx="12" fill="#3C6E71"/><path d="M206 64l-4 18 22-18z" fill="#3C6E71"/>
 <circle cx="218" cy="39" r="6" fill="#fff"/><circle cx="240" cy="39" r="6" fill="#fff"/><circle cx="262" cy="39" r="6" fill="#fff"/>
-<path d="M140 52v26" stroke="#5E8F88" stroke-width="6" stroke-linecap="round"/><circle cx="140" cy="46" r="10" fill="#AF8EB1"/>
-<rect x="62" y="122" width="26" height="44" rx="10" fill="#5E8F88"/><rect x="192" y="122" width="26" height="44" rx="10" fill="#5E8F88"/>
-<rect x="80" y="78" width="120" height="104" rx="26" fill="#5E8F88"/><rect x="96" y="96" width="88" height="66" rx="16" fill="#f5eef1"/>
-<path d="M113 124 q9-10 18 0 M149 124 q9-10 18 0" fill="none" stroke="#1f3f3a" stroke-width="5.5" stroke-linecap="round"/>
-<path d="M128 140 q12 11 24 0" fill="none" stroke="#1f3f3a" stroke-width="5.5" stroke-linecap="round"/>
-<rect x="54" y="196" width="172" height="54" rx="22" fill="#8DB2AC"/><rect x="122" y="182" width="36" height="18" fill="#5E8F88"/>
+<path d="M140 52v26" stroke="#284B63" stroke-width="6" stroke-linecap="round"/><circle cx="140" cy="46" r="10" fill="#E0A3B0"/>
+<rect x="62" y="122" width="26" height="44" rx="10" fill="#284B63"/><rect x="192" y="122" width="26" height="44" rx="10" fill="#284B63"/>
+<rect x="80" y="78" width="120" height="104" rx="26" fill="#284B63"/><rect x="96" y="96" width="88" height="66" rx="16" fill="#fcf9f9"/>
+<path d="M113 124 q9-10 18 0 M149 124 q9-10 18 0" fill="none" stroke="#3a3536" stroke-width="5.5" stroke-linecap="round"/>
+<path d="M128 140 q12 11 24 0" fill="none" stroke="#3a3536" stroke-width="5.5" stroke-linecap="round"/>
+<rect x="54" y="196" width="172" height="54" rx="22" fill="#A69C9E"/><rect x="122" y="182" width="36" height="18" fill="#284B63"/>
 <circle cx="140" cy="222" r="10" fill="#fff" opacity=".8"/>
 </svg>

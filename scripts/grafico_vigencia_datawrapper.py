@@ -49,7 +49,7 @@ def main():
             "annotate": {"notes": f"{ultimo}: hasta noviembre. No incluye las decisiones del Consejo del Mercado Común (el "
                                   "registro no informa su vigencia) ni 12 normas sin vigencia registrada. Desde 2017 crecen sobre "
                                   "todo las directivas de la Comisión de Comercio."},
-            "visualize": {"custom-colors": {"Siguen vigentes": "#5e8f88", "Derogadas": "#c9b3ca"}, "show-color-key": True,
+            "visualize": {"custom-colors": {"Siguen vigentes": "#3c6e71", "Derogadas": "#e3c3ca"}, "show-color-key": True,
                           "y-grid-format": "0,0", "tooltip-number-format": "0,0", "dark-mode-invert": True, "show-tooltips": True},
             "data": {"transpose": True},
             "publish": {"blocks": {"logo": {"enabled": False}, "embed": False, "download-pdf": False, "download-svg": False,
