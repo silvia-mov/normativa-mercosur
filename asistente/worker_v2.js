@@ -14,8 +14,8 @@ const ORIGENES = ["https://silvia-mov.github.io"];
 const RAW = "https://raw.githubusercontent.com/silvia-mov/normativa-mercosur/main/";
 const RUTA_OK = /^(decisiones|resoluciones|directivas)\/\d{4}\/[A-Za-z0-9_.\-]+\.txt$/;
 const MAX_NORMAS = 8;          // normas completas que lee por pregunta
-const MAX_CAR_NORMA = 24000;
-const MAX_FAMILIA = 12;       // normas relacionadas que se suman a las elegidas   // caracteres por norma (las muy largas se recortan y se avisa)
+const MAX_CAR_NORMA = 24000;  // caracteres por norma (las muy largas se recortan y se avisa)
+const MAX_FAMILIA = 12;       // normas relacionadas que se suman a las elegidas
 
 // Proveedores, en orden. "car" = cuánto texto de normas acepta cada uno (los gratuitos más chicos reciben menos).
 function proveedores(env) {
