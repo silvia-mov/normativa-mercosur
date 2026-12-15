@@ -374,7 +374,7 @@ $("form").addEventListener("submit", async (e) => {
     const candidatos = ns.map((n) => { const [codigo, titulo, anio, url, , vigencia] = DATOS.normas[n]; return { codigo, titulo, anio, ruta: rutaDe(url), vigencia }; });
     // Familia de cada candidata (mapa de relaciones): normas posteriores que la derogan, modifican, prorrogan o reglamentan
     if (REL) { const idx = new Map(DATOS.normas.map((x, i) => [x[0], i]));
-      for (const c of candidatos.slice(0, 30)) for (const [otra, tipoRel] of (REL[c.codigo]?.entra || []).filter((e) => ACTUA[e[1]]).slice(-4)) {
+      for (const c of candidatos.slice(0, 30)) for (const [otra, tipoRel] of (REL[c.codigo]?.entra || []).filter((e) => ACTUA[e[1]]).slice(-12)) {
         const i = idx.get(otra); if (i == null) continue; const [codigo, titulo, anio, url, , vigencia] = DATOS.normas[i];
         candidatos.push({ codigo, titulo, anio, ruta: rutaDe(url), vigencia, de: c.codigo, rel: tipoRel }); } }
     const r = await pedir({ paso: "responder", pregunta, candidatos }, 110);

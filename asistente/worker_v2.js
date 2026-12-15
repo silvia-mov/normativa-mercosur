@@ -15,14 +15,14 @@ const RAW = "https://raw.githubusercontent.com/silvia-mov/normativa-mercosur/mai
 const RUTA_OK = /^(decisiones|resoluciones|directivas)\/\d{4}\/[A-Za-z0-9_.\-]+\.txt$/;
 const MAX_NORMAS = 8;          // normas completas que lee por pregunta
 const MAX_CAR_NORMA = 24000;
-const MAX_FAMILIA = 4;        // normas relacionadas que se suman a las elegidas   // caracteres por norma (las muy largas se recortan y se avisa)
+const MAX_FAMILIA = 12;       // normas relacionadas que se suman a las elegidas   // caracteres por norma (las muy largas se recortan y se avisa)
 
 // Proveedores, en orden. "car" = cuánto texto de normas acepta cada uno (los gratuitos más chicos reciben menos).
 function proveedores(env) {
   return [
-    { id: "gemini", clave: env.GEMINI_API_KEY, modelo: env.MODELO_GEMINI || "gemini-flash-latest", car: 190000, tipo: "openai",
+    { id: "gemini", clave: env.GEMINI_API_KEY, modelo: env.MODELO_GEMINI || "gemini-flash-latest", car: 400000, tipo: "openai",
       url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions" },
-    { id: "gemini-lite", clave: env.GEMINI_API_KEY, modelo: "gemini-flash-lite-latest", car: 190000, tipo: "openai",
+    { id: "gemini-lite", clave: env.GEMINI_API_KEY, modelo: "gemini-flash-lite-latest", car: 400000, tipo: "openai",
       url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions" },
     { id: "cerebras", clave: env.CEREBRAS_API_KEY, modelo: env.MODELO_CEREBRAS || "gpt-oss-120b", car: 90000, tipo: "openai",
       url: "https://api.cerebras.ai/v1/chat/completions" },
@@ -170,6 +170,9 @@ export default {
     const familia = [];
     for (const u of usar) for (const c of cands.filter((x) => x.de === u.codigo))
       if (!usar.some((y) => y.codigo === c.codigo) && !familia.some((y) => y.codigo === c.codigo)) familia.push(c);
+    // primero las que derogan y modifican (cambian la norma), después prorrogas y reglamentos
+    const peso = { deroga: 0, modifica: 1, prorroga: 2, reglamenta: 3 };
+    familia.sort((a, b) => (peso[a.rel] ?? 9) - (peso[b.rel] ?? 9));
     usar = usar.concat(familia.slice(0, MAX_FAMILIA));
 
     const textos = await Promise.all(usar.map((c) => traerNorma(c.ruta)));
