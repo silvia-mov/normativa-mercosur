@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Índice de normas del MERCOSUR</title>
+<meta name="description" content="Índice de las decisiones del CMC, resoluciones del GMC y directivas de la CCM del MERCOSUR (1991–2026), con estado, relaciones entre normas y enlaces al texto.">
+<link rel="canonical" href="https://silvia-mov.github.io/normativa-mercosur/indice.html">
+<style>
+:root { --bg:#fcf9f9; --panel:#ffffff; --text:#3a3536; --text2:#615a5b; --line:#e8dfe0; --accent:#a4546b;
+  --btn: #284b63; --btntext:#ffffff; --yo:#efe7e8; --yotext:#2d2829; --bot:#efe7e8; --pink:#284b63; --pinkbtn:#284b63; --hero1:#f6f1f1; --hero2:#efe7e8; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg:#1d1a1b; --panel:#282425; --text:#f6f1f1; --text2:#bdb4b5; --line:#3d3738; --accent:#e0a3b0;
+  --yo:#3d3738; --yotext:#f1ebeb; --bot:#252122; --pink:#9bb4c9; --pinkbtn:#3c6e71; --hero1:#252122; --hero2:#2d2829; } }
+:root[data-theme="dark"] { --bg:#1d1a1b; --panel:#282425; --text:#f6f1f1; --text2:#bdb4b5; --line:#3d3738; --accent:#e0a3b0;
+  --yo:#3d3738; --yotext:#f1ebeb; --bot:#252122; --pink:#9bb4c9; --pinkbtn:#3c6e71; --hero1:#252122; --hero2:#2d2829; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:16px/1.6 "Public Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+.wrap { max-width:820px; margin:0 auto; padding:0 16px; }
+header { background:linear-gradient(120deg,var(--hero1),var(--hero2)); padding:28px 0 22px; }
+.marca { display:flex; gap:14px; align-items:center; }
+.marca img { width:64px; height:64px; flex:none; }
+h1 { font-size:clamp(24px,4.5vw,34px); line-height:1.15; margin:0 0 4px; }
+.lead { margin:0; color:var(--text2); }
+.aviso { background:var(--panel); border:1px solid var(--line); border-left:4px solid var(--pink); border-radius:10px; padding:10px 14px; font-size:14px; color:var(--text2); margin:18px 0; }
+#chat { display:flex; flex-direction:column; gap:12px; }
+.msg { padding:12px 14px; border-radius:14px; max-width:92%; white-space:normal; word-wrap:break-word; }
+.yo { align-self:flex-end; background:var(--yo); color:var(--yotext); border-bottom-right-radius:4px; }
+.bot { align-self:flex-start; background:var(--bot); border:1px solid var(--line); border-bottom-left-radius:4px; }
+.bot p { margin:0 0 8px; } .bot p:last-child { margin:0; }
+.fuentes { margin-top:10px; font-size:14px; color:var(--text2); }
+.fuentes ol { margin:6px 0 0; padding-left:20px; }
+.fuentes a { color:var(--accent); }
+details.frag { margin-top:6px; font-size:14px; }
+details.frag pre { white-space:pre-wrap; font:13px/1.5 inherit; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:8px; max-height:220px; overflow:auto; }
+.espera { background:#f9dede; color:#7a2e35; border:1px solid #f0bcbf; border-radius:10px; padding:8px 12px; font-size:14.5px; margin:0 0 6px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .espera { background:#3a2226; color:#f3c4c8; border-color:#5a3338; } }
+:root[data-theme="dark"] .espera { background:#3a2226; color:#f3c4c8; border-color:#5a3338; }
+form { position:sticky; bottom:0; background:var(--bg); padding:12px 0 18px; display:flex; gap:8px; }
+textarea { flex:1; resize:none; font:inherit; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:var(--panel); color:var(--text); min-height:48px; }
+button { font:inherit; font-weight:600; padding:0 18px; border-radius:10px; border:0; background:var(--btn); color:var(--btntext); cursor:pointer; }
+button:disabled { opacity:.6; cursor:wait; }
+.ejemplos { display:flex; flex-wrap:wrap; gap:8px; margin:4px 0 14px; }
+.ejemplos button { background:var(--panel); color:var(--text); border:1px solid var(--line); font-weight:500; font-size:14px; padding:6px 12px; }
+.estado { font-size:14px; color:var(--text2); }
+.filtro { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:14px; color:var(--text2); margin:0 0 6px; }
+.filtro select { font:inherit; color:var(--text); background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:5px 10px; }
+.deroga { display:inline-block; font-size:12px; font-weight:600; color:var(--yotext); background:var(--yo); border-radius:99px; padding:0 8px; margin-left:4px; }
+footer { border-top:1px solid var(--line); margin-top:24px; padding:18px 0 32px; font-size:14px; color:var(--text2); }
+a { color:var(--accent); }
+.hero { padding:36px 0 30px; }
+.hero .marca { margin-bottom:18px; } .hero .marca img { width:48px; height:48px; } .hero small { color:var(--text2); }
+.hero h1 { font-size:clamp(30px,6vw,52px); line-height:1.1; margin:0 0 12px; letter-spacing:-.01em; }
+.hero h1 em { font-style:normal; color:var(--pink); }
+.hero .lead { font-size:18px; max-width:640px; }
+form { position:static; padding:6px 0 14px; }
+form textarea { border:2px solid var(--pink); border-radius:16px; padding:14px 16px; font-size:17px; }
+form button { border-radius:16px; background:var(--pinkbtn); color:#fff; }
+h2.sec { text-align:center; font-size:22px; margin:36px 0 14px; }
+.dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
+.dlc { border-radius:16px; padding:18px; color:#fff; }
+.dlc h3 { margin:0 0 6px; } .dlc p { margin:0 0 14px; font-size:15px; opacity:.95; }
+.dlc .sel { display:flex; gap:8px; margin:0 0 10px; }
+.dlc select { flex:1; min-width:0; font:inherit; font-size:14px; color:#3a3536; background:#fff; border:0; border-radius:10px; padding:7px 8px; }
+.dlc .elegida { font-size:14px; margin:0 0 12px; min-height:2.6em; opacity:.95; }
+.dlc .elegida b { display:block; font-size:12px; text-transform:uppercase; letter-spacing:.04em; opacity:.85; }
+.dlc button.bajar { display:inline-block; background:#fff; color:#3a3536; font-weight:600; padding:7px 16px; border-radius:99px; font-size:14px; }
+.dlc button.bajar:disabled { opacity:.6; cursor:not-allowed; }
+.dlc .orig, .dlc .extras a { color:#fff; font-size:13px; }
+.dlc .orig { display:block; margin-top:10px; }
+.dlc .extras { font-size:13px; margin-top:8px; } .dlc .extras a { margin-right:8px; white-space:nowrap; }
+.todo { text-align:center; font-size:14px; color:var(--text2); margin:14px 0 0; }
+.c1 { background:#284b63; } .c2 { background:#8c8486; } .c3 { background:#1f4f52; }
+.heroflex { display:flex; align-items:center; gap:24px; } .mascota { width:190px; flex:none; }
+@media (max-width:640px){ .mascota { width:110px; } .heroflex { gap:10px; } }
+.info { display:grid; grid-template-columns:1fr 1.3fr; gap:24px; align-items:center; margin:36px 0 8px; }
+@media (max-width:700px){ .info { grid-template-columns:1fr; } }
+.rasgos h2 { margin:0 0 4px; font-size:20px; } .rasgos p { margin:0 0 16px; color:var(--text2); }
+h2.v { color:var(--accent); } h2.r { color:var(--pink); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) h2.r { color:#9bb4c9; } }
+:root[data-theme="dark"] h2.r { color:#9bb4c9; }
+.ejemplo { background:var(--hero1); border-radius:20px; padding:18px; }
+.ej-in { background:var(--panel); border-radius:14px; padding:16px; } .ej-in b:first-child { color:var(--accent); }
+.ej-in p { margin:8px 0 12px; }
+.ej-in a { display:block; background:var(--yo); color:var(--yotext); border-radius:10px; padding:8px 12px; font-size:14px; text-decoration:none; }
+.flujo { list-style:none; padding:0; margin:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; }
+.flujo li { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px; text-align:center; }
+.flujo p { text-align:center; margin:4px 0 0; color:var(--text2); font-size:14px; }
+.i { display:grid; place-items:center; width:40px; height:40px; border-radius:50%; color:#fff; font-weight:700; margin:0 auto 8px; }
+.i1 { background:#252122; } .i2 { background:#3c6e71; } .i3 { background:#a69c9e; } .i4 { background:#284b63; }
+.aviso-top { background: var(--panel); border-bottom: 1px solid var(--line); color: var(--text2); font-size: 13.5px; text-align: center; padding: 7px 16px; }
+.tipo-n { display:inline-block; font-size:11.5px; font-weight:700; border-radius:6px; padding:0 6px; margin-right:4px; color:#fff; }
+.tipo-n.dec { background:#284b63; } .tipo-n.res { background:#8c8486; } .tipo-n.dir { background:#1f4f52; }
+.saber { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 18px; margin:24px 0; font-size:14.5px; color:var(--text2); }
+.saber h2 { font-size:17px; margin:0 0 6px; color:var(--text); } .saber ul { margin:6px 0 0; padding-left:20px; } .saber li { margin:4px 0; }
+.corpus { font-size:13.5px; color:var(--text2); margin:-6px 0 14px; }
+.graf { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px; margin:8px 0 6px; }
+.graf svg { width:100%; height:auto; display:block; }
+.graf .ley { display:flex; flex-wrap:wrap; gap:14px; font-size:13.5px; color:var(--text2); margin-bottom:6px; }
+.graf .ley span::before { content:""; display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:5px; vertical-align:-1px; background:var(--c); }
+.nota-g { font-size:13px; color:var(--text2); }
+.tpy { width:100%; border-collapse:collapse; font-size:14px; }
+.tpy th, .tpy td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+.tpy th { color:var(--text2); font-weight:600; }
+.twrap { overflow-x:auto; }
+
+/* Tipografía: Public Sans en todo (títulos, cifras y texto) */
+body, button, input, select, textarea { font-family: "Public Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+h1, h2, h3, .kpi .v, .disp .v, .muestra .v { font-family: "Public Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-weight: 600; letter-spacing: 0; }
+/* Párrafos justificados, con separación en sílabas */
+p { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+/* Gráficos de Datawrapper: interactivos en pantalla */
+.dw-embed { display: block; }
+@media print { .dw-embed { display: none !important; } }
+/* Revisión de diseño: contraste de botones, tamaño de toque y letra mínima */
+.boton { background: #3a3536 !important; }
+.todo, .flujo p { margin-left: auto; margin-right: auto; }
+small { font-size: max(12px, .75em); }
+@media (max-width: 700px) {
+  nav a, nav.toc a, .toc a { display: inline-flex; align-items: center; min-height: 44px; }
+  summary { padding-top: 10px; padding-bottom: 10px; }
+  button, .btn, .boton, select, input[type=search], input[type=text] { min-height: 44px; }
+  .boton-tema { min-height: 40px; }
+}
+</style>
+<script>(function(){try{var x=localStorage.getItem("tema");if(x==="light"||x==="dark")document.documentElement.setAttribute("data-theme",x);}catch(e){}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400..700;1,400&display=swap" rel="stylesheet">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+<style>
+.wrap.ancho { max-width:1100px; }
+.tabs { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin:22px 0 14px; }
+.tabs button { font:inherit; font-size:15px; font-weight:600; border:1px solid var(--line); background:var(--panel); color:var(--text); border-radius:99px; padding:7px 16px; cursor:pointer; }
+.tabs button[aria-pressed="true"] { background:var(--btn); color:#fff; border-color:var(--btn); }
+.controles { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin:0 0 10px; }
+.controles select, .controles input { font:inherit; font-size:15px; color:var(--text); background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:6px 10px; }
+.controles input { flex:1; min-width:200px; }
+.cuenta { font-size:14px; color:var(--text2); margin:6px 0; }
+.ti { width:100%; border-collapse:collapse; font-size:14px; background:var(--panel); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+.ti th, .ti td { text-align:left; padding:7px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+.ti th { background:var(--hero2); color:var(--text2); font-weight:600; position:sticky; top:0; }
+.ti td.n { white-space:nowrap; font-variant-numeric:tabular-nums; }
+.ti td.acc a { white-space:nowrap; display:inline-block; margin:0 8px 2px 0; color:var(--accent); }
+.est { display:inline-block; font-size:12px; font-weight:600; border-radius:6px; padding:0 6px; }
+.est.v { background:#dfeae9; color:#1f4f52; } .est.d { background:#f2dde1; color:#7a3045; } .est.p { background:#fff3d6; color:#6b4e00; }
+:root[data-theme="dark"] .est.v { background:#23393a; color:#b7d0cc; } :root[data-theme="dark"] .est.d { background:#3a2226; color:#f3c4c8; } :root[data-theme="dark"] .est.p { background:#3a3220; color:#f0d99a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .est.v { background:#23393a; color:#b7d0cc; } :root:not([data-theme="light"]) .est.d { background:#3a2226; color:#f3c4c8; } :root:not([data-theme="light"]) .est.p { background:#3a3220; color:#f0d99a; } }
+details.rel summary { cursor:pointer; color:var(--accent); white-space:nowrap; }
+details.rel ul { margin:6px 0 0; padding-left:18px; font-size:13px; } details.rel li { margin:2px 0; }
+details.rel b { font-weight:600; }
+.pag { display:flex; gap:6px; justify-content:flex-end; margin:10px 0; }
+.pag button { font:inherit; font-size:14px; border:1px solid var(--line); background:var(--panel); color:var(--text); border-radius:8px; padding:4px 12px; cursor:pointer; }
+.pag button:disabled { opacity:.5; cursor:default; }
+.em { display:none; }
+@media (max-width:700px) { .ti th.oc, .ti td.oc { display:none; } .em { display:block; margin-top:4px; } .ti { font-size:13.5px; } .ti th, .ti td { padding:6px 7px; } }
+</style>
+</head>
+<body>
+<div class="aviso-top">Proyecto independiente. No representa ni cuenta con el respaldo de la Secretaría del MERCOSUR ni de ningún gobierno.</div>
+<header class="hero">
+  <div class="wrap ancho">
+    <div class="marca"><img src="logo.svg" alt=""><span><b>Normas MERCOSUR</b><br><small><a href="./">Commun[ia]</a> · Índice de normas</small></span></div>
+    <h1>Índice de normas del MERCOSUR</h1>
+    <p class="lead">Todas las decisiones, resoluciones y directivas por año, con su estado y sus relaciones con otras normas: a cuáles cita, modifica o deroga, y cuáles la modifican o la derogan después.</p>
+  </div>
+</header>
+<main class="wrap ancho">
+  <div class="tabs" role="group" aria-label="Tipo de norma">
+    <button type="button" data-t="dec" aria-pressed="true">Decisiones (CMC)</button>
+    <button type="button" data-t="res" aria-pressed="false">Resoluciones (GMC)</button>
+    <button type="button" data-t="dir" aria-pressed="false">Directivas (CCM)</button>
+  </div>
+  <div class="controles">
+    <label>Año <select id="anio" aria-label="Año"></select></label>
+    <label>Mostrar <select id="por" aria-label="Registros por página"><option>25</option><option selected>100</option><option value="100000">todos</option></select> registros</label>
+    <input id="q" type="search" placeholder="Buscar en los títulos (todos los años)…" aria-label="Buscar en los títulos">
+  </div>
+  <p class="cuenta" id="cuenta">Cargando…</p>
+  <div class="twrap"><table class="ti"><thead><tr><th>Número</th><th>Título</th><th class="oc">Estado</th><th class="oc">Relaciones</th><th>Texto</th></tr></thead><tbody id="filas"></tbody></table></div>
+  <div class="pag"><button type="button" id="ant">Anterior</button><span id="pagina" class="cuenta"></span><button type="button" id="sig">Siguiente</button></div>
+  <div class="saber">
+    <h2>Cómo leer este índice</h2>
+    <ul>
+      <li><b>Estado:</b> «vigente» y «derogada» son los que publica la Secretaría del MERCOSUR para resoluciones y directivas; para las decisiones todavía no está cargado. «Posible derogación» significa que el texto de una norma posterior dice que la deroga, aunque el estado oficial no lo refleje: revisalo en el sitio oficial.</li>
+      <li><b>Relaciones:</b> salen automáticamente del texto (por ejemplo «VISTO: la Decisión CMC N° 10/92…» o «Derógase la Resolución GMC N° 35/92»). Son una guía para conectar normas, no un análisis jurídico. Las normas que se mencionan pero no están en este repositorio no aparecen.</li>
+      <li>Normas incluidas hasta el 17/11/2026. Descargá el mapa completo de relaciones: <a href="https://github.com/silvia-mov/normativa-mercosur/raw/main/indices/relaciones_normas.xlsx">Excel</a> · <a href="https://github.com/silvia-mov/normativa-mercosur/raw/main/indices/relaciones_normas.csv">CSV</a>.</li>
+    </ul>
+  </div>
+</main>
+<footer>
+  <div class="wrap">Fuente: Secretaría del MERCOSUR, <a href="https://www.mercosur.int/documentos/normativa/">normativa</a>. Textos y código en <a href="https://github.com/silvia-mov/normativa-mercosur">GitHub</a>. Proyecto independiente: no representa a la Secretaría del MERCOSUR ni a ningún gobierno. Más proyectos en <a href="https://silvia-mov.github.io/">silvia-mov.github.io</a>.
+<p class="cita">Cómo citar: Ortiz Valenzano, S. M. (2026). <i>Normativa del MERCOSUR en texto: decisiones del CMC, resoluciones del GMC y directivas de la CCM, 1991–2026</i>. Zenodo. <a href="https://doi.org/10.5281/zenodo.24782574">https://doi.org/10.5281/zenodo.24782574</a></p>
+<p class="banderas"><a href="https://info.flagcounter.com/tbB2" target="_blank" rel="noopener"><picture><source media="(prefers-color-scheme: dark)" srcset="https://s05.flagcounter.com/count2/tbB2/bg_1D1A1B/txt_F6F1F1/border_3D3738/columns_3/maxflags_15/viewers_0/labels_1/pageviews_1/flags_0/percent_0/"><img src="https://s05.flagcounter.com/count2/tbB2/bg_FCF9F9/txt_3A3536/border_E8DFE0/columns_3/maxflags_15/viewers_0/labels_1/pageviews_1/flags_0/percent_0/" alt="Visitas por país (Flag Counter)" loading="lazy" style="max-width:100%;height:auto;border:0"></picture></a></p>
+  </div>
+</footer>
+<script>
+const $ = (id) => document.getElementById(id);
+const escapar = (t) => String(t).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const sinTildes = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const CARPETA = { dec: "decisiones", res: "resoluciones", dir: "directivas" }, PREF = { dec: "Dec. CMC", res: "Res. GMC", dir: "Dir. CCM" };
+const BLOB = "https://github.com/silvia-mov/normativa-mercosur/blob/main/";
+const SIMFILES = "https://normas.mercosur.int/simfiles/normativas/", FICHA = "https://normas.mercosur.int/public/normativas/";
+const VERBO_SALE = { deroga: "Deroga", modifica: "Modifica", prorroga: "Prorroga", reglamenta: "Reglamenta", cita: "Cita" };
+const VERBO_ENTRA = { deroga: "Derogada por", modifica: "Modificada por", prorroga: "Prorrogada por", reglamenta: "Reglamentada por", cita: "Citada por" };
+const ORDEN = ["deroga", "modifica", "prorroga", "reglamenta", "cita"];
+let CAT = null, REL = {}, tipo = "dec", pagina = 0;
+const cod = (t, x) => `${PREF[t]} ${String(x[1]).padStart(2, "0")}/${String(x[0] % 100).padStart(2, "0")}`;
+const enlaceNorma = (c) => { const m = c.match(/^(Dec\. CMC|Res\. GMC|Dir\. CCM) (\d+)\/(\d+)$/); if (!m) return escapar(c);
+  const t = { "Dec. CMC": "dec", "Res. GMC": "res", "Dir. CCM": "dir" }[m[1]], a = +m[3] + (+m[3] <= 30 ? 2000 : 1900);
+  const x = (CAT[t] || []).find((y) => y[0] === a && y[1] === +m[2]); return x ? `<a href="${BLOB + CARPETA[t] + "/" + a + "/" + encodeURIComponent(x[3])}" target="_blank" rel="noopener">${escapar(c)}</a>` : escapar(c); };
+function relaciones(c) {
+  const r = REL[c]; if (!r) return "";
+  const grupos = [];
+  for (const [lista, V] of [[r.entra, VERBO_ENTRA], [r.sale, VERBO_SALE]]) for (const k of ORDEN) {
+    const xs = lista.filter((e) => e[1] === k).map((e) => e[0]); if (xs.length) grupos.push(`<li><b>${V[k]}:</b> ${xs.map(enlaceNorma).join(", ")}</li>`); }
+  const n = r.entra.length + r.sale.length;
+  return `<details class="rel"><summary>Ver (${n})</summary><ul>${grupos.join("")}</ul></details>`;
+}
+function estado(t, x, c) {
+  const derogadaPor = (REL[c]?.entra || []).filter((e) => e[1] === "deroga").map((e) => e[0]);
+  const of = t === "dec" ? "" : (x[5] || "");
+  if (of === "Derogada") return '<span class="est d">derogada</span>';
+  if (derogadaPor.length) return `<span class="est p" title="Según el texto de ${escapar(derogadaPor.join(", "))}">posible derogación</span>`;
+  if (of === "Vigente") return '<span class="est v">vigente</span>';
+  return "";
+}
+function accesos(t, x) {
+  const txt = `<a href="${BLOB + CARPETA[t] + "/" + x[0] + "/" + encodeURIComponent(x[3])}" target="_blank" rel="noopener">Texto</a>`;
+  const o = t === "dec" ? CAT.orig_dec[`${x[0]}-${x[1]}`] : null;
+  const orig = t === "dec" ? (o ? `<a href="${SIMFILES + encodeURIComponent(o)}" target="_blank" rel="noopener">Original ↗</a>` : "")
+                           : (x[4] ? `<a href="${FICHA + x[4]}" target="_blank" rel="noopener">Ficha oficial ↗</a>` : "");
+  return txt + orig;
+}
+function dibujar() {
+  const q = sinTildes($("q").value.trim()), a = +$("anio").value, por = +$("por").value;
+  let lista = CAT[tipo];
+  lista = q ? lista.filter((x) => sinTildes(x[2]).includes(q) || cod(tipo, x).toLowerCase().includes(q)) : lista.filter((x) => x[0] === a);
+  lista = [...lista].sort((u, v) => q ? (v[0] - u[0] || u[1] - v[1]) : u[1] - v[1]);
+  const paginas = Math.max(1, Math.ceil(lista.length / por)); pagina = Math.min(pagina, paginas - 1);
+  const ver = lista.slice(pagina * por, (pagina + 1) * por);
+  $("filas").innerHTML = ver.map((x) => { const c = cod(tipo, x);
+    return `<tr><td class="n">${x[1]}/${x[0]}</td><td>${escapar(x[2])}<div class="em">${estado(tipo, x, c)} ${relaciones(c)}</div></td><td class="oc">${estado(tipo, x, c)}</td><td class="oc">${relaciones(c)}</td><td class="acc">${accesos(tipo, x)}</td></tr>`; }).join("")
+    || `<tr><td colspan="5">No hay normas que coincidan.</td></tr>`;
+  const nombre = { dec: "decisiones", res: "resoluciones", dir: "directivas" }[tipo];
+  $("cuenta").textContent = q ? `${lista.length} ${nombre} con «${$("q").value.trim()}» en el título (todos los años).` : `${a}: ${lista.length} ${nombre}.`;
+  $("pagina").textContent = `Página ${pagina + 1} de ${paginas}`; $("ant").disabled = pagina === 0; $("sig").disabled = pagina >= paginas - 1;
+}
+function años() {
+  const as = [...new Set(CAT[tipo].map((x) => x[0]))].sort((u, v) => v - u);
+  $("anio").innerHTML = as.map((a) => `<option>${a}</option>`).join(""); pagina = 0; dibujar();
+}
+document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => {
+  document.querySelectorAll(".tabs button").forEach((x) => x.setAttribute("aria-pressed", x === b)); tipo = b.dataset.t; años(); }));
+$("anio").addEventListener("change", () => { pagina = 0; dibujar(); });
+$("por").addEventListener("change", () => { pagina = 0; dibujar(); });
+$("q").addEventListener("input", () => { pagina = 0; dibujar(); });
+$("ant").addEventListener("click", () => { pagina--; dibujar(); });
+$("sig").addEventListener("click", () => { pagina++; dibujar(); });
+Promise.all([fetch("datos/catalogo.json").then((r) => r.json()), fetch("datos/relaciones.json").then((r) => r.json()).catch(() => ({}))])
+  .then(([c, r]) => { CAT = c; REL = r; años(); })
+  .catch(() => { $("cuenta").textContent = "No se pudo cargar el índice. Recargá la página."; });
+</script>
+<script>
+/* Botón Claro / Oscuro: la página recuerda la elección (si el navegador lo permite). */
+(function () {
+  var r = document.documentElement;
+  var b = document.createElement("button");
+  b.type = "button"; b.className = "boton-tema";
+  var st = document.createElement("style");
+  st.textContent = ".boton-tema{position:fixed;top:10px;right:12px;z-index:50;font:600 13px/1 'Public Sans',system-ui,sans-serif;padding:8px 12px;border-radius:99px;border:1px solid var(--line,#ccc);background:var(--panel,#fff);color:var(--text,#222);cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.12)}@media print{.boton-tema{display:none}}@media (min-width:701px){.aviso-top{padding-right:150px!important;padding-left:150px!important}}@media (max-width:700px){.boton-tema{top:6px;right:8px;font-size:12px;padding:6px 9px}.aviso-top{padding-right:108px!important;text-align:left!important}}";
+  document.head.appendChild(st);
+  function sistema() { return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; }
+  function aplicar(t) {
+    if (t) r.setAttribute("data-theme", t); else r.removeAttribute("data-theme");
+    var ef = t || sistema();
+    document.querySelectorAll('picture source[media*="prefers-color-scheme"], picture source[data-orig]').forEach(function (s) {
+      if (!s.dataset.orig) s.dataset.orig = s.media;
+      s.media = t ? (ef === "dark" ? "all" : "not all") : s.dataset.orig;
+    });
+    b.textContent = ef === "dark" ? "Modo claro" : "Modo oscuro";
+    b.setAttribute("aria-label", ef === "dark" ? "Cambiar a modo claro" : "Cambiar a modo oscuro");
+  }
+  var guardado = null;
+  try { guardado = localStorage.getItem("tema"); } catch (e) {}
+  aplicar(guardado === "light" || guardado === "dark" ? guardado : null);
+  b.addEventListener("click", function () {
+    var nuevo = (r.getAttribute("data-theme") || sistema()) === "dark" ? "light" : "dark";
+    try { localStorage.setItem("tema", nuevo); } catch (e) {}
+    aplicar(nuevo);
+  });
+  document.body.appendChild(b);
+})();
+</script>
+</body>
+</html>
