@@ -325,6 +325,8 @@ function formatear(t) {
 
 // Commun[ia] v2: 1) la IA planea búsquedas, 2) el buscador junta candidatas, 3) la IA elige, lee normas completas y responde.
 const ASISTENTE_V2 = new URLSearchParams(location.search).get("worker") || "https://communia-v2.silvia-mov.workers.dev";
+let REL = null; fetch("datos/relaciones.json").then((r) => r.json()).then((j) => { REL = j; }).catch(() => {});
+const ACTUA = { deroga: "deroga", modifica: "modifica", prorroga: "prorroga", reglamenta: "reglamenta" };
 const rutaDe = (url) => url.replace(/^https:\/\/github\.com\/silvia-mov\/normativa-mercosur\/blob\/main\//, "");
 function candidatas(busquedas, filtro, k = 40) {
   // De cada búsqueda, sus mejores normas (primero con todas las palabras; si hay pocas, con cualquiera), intercaladas.
@@ -370,6 +372,11 @@ $("form").addEventListener("submit", async (e) => {
     if (!ns.length) { caja.innerHTML = "<p>No encontré normas que hablen de eso. Probá con otras palabras.</p>"; return; }
     caja.innerHTML = `<p>Commun[ia] buscó: <i>${busquedas.map(escapar).join(" · ") || "tu pregunta"}</i>.<br>Está eligiendo y leyendo las normas completas… (puede tardar hasta un minuto)</p>`;
     const candidatos = ns.map((n) => { const [codigo, titulo, anio, url, , vigencia] = DATOS.normas[n]; return { codigo, titulo, anio, ruta: rutaDe(url), vigencia }; });
+    // Familia de cada candidata (mapa de relaciones): normas posteriores que la derogan, modifican, prorrogan o reglamentan
+    if (REL) { const idx = new Map(DATOS.normas.map((x, i) => [x[0], i]));
+      for (const c of candidatos.slice(0, 30)) for (const [otra, tipoRel] of (REL[c.codigo]?.entra || []).filter((e) => ACTUA[e[1]]).slice(-4)) {
+        const i = idx.get(otra); if (i == null) continue; const [codigo, titulo, anio, url, , vigencia] = DATOS.normas[i];
+        candidatos.push({ codigo, titulo, anio, ruta: rutaDe(url), vigencia, de: c.codigo, rel: tipoRel }); } }
     const r = await pedir({ paso: "responder", pregunta, candidatos }, 110);
     const info = r.j.modelo ? `<p class="nota-ia">Respondió: ${escapar(r.j.modelo)}${(r.j.saltadas || []).length ? " · saturadas: " + escapar(r.j.saltadas.join(", ")) : ""}</p>` : "";
     caja.innerHTML = r.ok ? formatear(r.j.respuesta) + fuentesV2(r.j.usadas || []) + info

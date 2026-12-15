@@ -14,7 +14,8 @@ const ORIGENES = ["https://silvia-mov.github.io"];
 const RAW = "https://raw.githubusercontent.com/silvia-mov/normativa-mercosur/main/";
 const RUTA_OK = /^(decisiones|resoluciones|directivas)\/\d{4}\/[A-Za-z0-9_.\-]+\.txt$/;
 const MAX_NORMAS = 8;          // normas completas que lee por pregunta
-const MAX_CAR_NORMA = 24000;   // caracteres por norma (las muy largas se recortan y se avisa)
+const MAX_CAR_NORMA = 24000;
+const MAX_FAMILIA = 4;        // normas relacionadas que se suman a las elegidas   // caracteres por norma (las muy largas se recortan y se avisa)
 
 // Proveedores, en orden. "car" = cuánto texto de normas acepta cada uno (los gratuitos más chicos reciben menos).
 function proveedores(env) {
@@ -56,6 +57,7 @@ Cómo trabajar:
 Reglas:
 - Usá SOLO lo que dicen estas normas (el título también cuenta). No uses conocimiento propio ni inventes artículos.
 - Citá cada dato con el código entre corchetes y, si podés, el artículo: [Dec. CMC 32/00, art. 1].
+- Algunas normas vienen marcadas [RELACIONADA: deroga/modifica/prorroga/reglamenta X]: son posteriores y actúan sobre X. Usalas para decir si X sigue igual, cambió o fue derogada.
 - Si una norma figura como DEROGADA o pudo ser modificada por otra posterior que no está acá, avisalo.
 - Si las normas no alcanzan para responder del todo, decí qué parte sí responden y qué falta. Solo si ninguna trata el tema,
   decí: "No encontré esa información en las normas cargadas."
@@ -152,17 +154,23 @@ export default {
 
     // Paso 2: elegir, leer y responder
     if (d.paso !== "responder") return resp({ error: "Paso desconocido." }, 400);
-    const cands = (Array.isArray(d.candidatos) ? d.candidatos : []).slice(0, 50).map((c) => ({
+    const cands = (Array.isArray(d.candidatos) ? d.candidatos : []).slice(0, 170).map((c) => ({
       codigo: corto(c.codigo, 30), titulo: corto(c.titulo, 300), anio: corto(c.anio, 4), ruta: corto(c.ruta, 200),
-      vigencia: corto(c.vigencia, 20) })).filter((c) => c.codigo && RUTA_OK.test(c.ruta));
+      vigencia: corto(c.vigencia, 20), de: corto(c.de, 30), rel: corto(c.rel, 20) })).filter((c) => c.codigo && RUTA_OK.test(c.ruta));
     if (!cands.length) return resp({ error: "No hay normas candidatas." }, 400);
 
-    const lista = cands.map((c) => `${c.codigo} (${c.anio}): ${c.titulo}${c.vigencia === "Derogada" ? " [DEROGADA]" : ""}`).join("\n");
+    const principales = cands.filter((c) => !c.de);
+    const lista = principales.map((c) => `${c.codigo} (${c.anio}): ${c.titulo}${c.vigencia === "Derogada" ? " [DEROGADA]" : ""}`).join("\n");
     const el = await cadena(env, ELEGIR, () => `PREGUNTA: ${pregunta}\n\nCANDIDATAS:\n${lista}`, { json: true, maxTok: 400, segundos: 25 });
     let elegidas = el.error ? [] : (leerJSON(el.texto)?.normas || []).map((x) => String(x).trim());
-    let usar = elegidas.map((x) => cands.find((c) => c.codigo === x)).filter(Boolean);
-    if (!usar.length) usar = cands.slice(0, 6);               // si la elección falla, las primeras del buscador
+    let usar = elegidas.map((x) => principales.find((c) => c.codigo === x)).filter(Boolean);
+    if (!usar.length) usar = principales.slice(0, 6);         // si la elección falla, las primeras del buscador
     usar = [...new Set(usar)].slice(0, MAX_NORMAS);
+    // Familia (mapa de relaciones): las normas que modifican, prorrogan, reglamentan o derogan a las elegidas
+    const familia = [];
+    for (const u of usar) for (const c of cands.filter((x) => x.de === u.codigo))
+      if (!usar.some((y) => y.codigo === c.codigo) && !familia.some((y) => y.codigo === c.codigo)) familia.push(c);
+    usar = usar.concat(familia.slice(0, MAX_FAMILIA));
 
     const textos = await Promise.all(usar.map((c) => traerNorma(c.ruta)));
     const normas = usar.map((c, i) => ({ ...c, texto: textos[i] })).filter((c) => c.texto);
@@ -172,7 +180,8 @@ export default {
       const porNorma = Math.min(MAX_CAR_NORMA, Math.floor(p.car / normas.length));
       const bloque = normas.map((c) => {
         const t = c.texto.length > porNorma ? c.texto.slice(0, porNorma) + "\n[… texto recortado: leer la norma completa en el enlace]" : c.texto;
-        return `===== ${c.codigo} (${c.anio})${c.vigencia === "Derogada" ? " — DEROGADA" : ""}: ${c.titulo}\n${t}`;
+        const rel = c.de ? ` [RELACIONADA: ${c.rel} ${c.de}]` : "";
+        return `===== ${c.codigo} (${c.anio})${c.vigencia === "Derogada" ? " — DEROGADA" : ""}${rel}: ${c.titulo}\n${t}`;
       }).join("\n\n");
       return `NORMAS:\n\n${bloque}\n\nPREGUNTA: ${pregunta}`;
     };
