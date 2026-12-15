@@ -20,9 +20,9 @@ const MAX_FAMILIA = 12;       // normas relacionadas que se suman a las elegidas
 // Proveedores, en orden. "car" = cuánto texto de normas acepta cada uno (los gratuitos más chicos reciben menos).
 function proveedores(env) {
   return [
-    { id: "gemini", clave: env.GEMINI_API_KEY, modelo: env.MODELO_GEMINI || "gemini-flash-latest", car: 400000, tipo: "openai",
+    { id: "gemini", clave: env.GEMINI_API_KEY || env.GEMINI_API_KEY_2, modelo: env.MODELO_GEMINI || "gemini-flash-latest", car: 400000, tipo: "openai",
       url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions" },
-    { id: "gemini-lite", clave: env.GEMINI_API_KEY, modelo: "gemini-flash-lite-latest", car: 400000, tipo: "openai",
+    { id: "gemini-lite", clave: env.GEMINI_API_KEY || env.GEMINI_API_KEY_2, modelo: "gemini-flash-lite-latest", car: 400000, tipo: "openai",
       url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions" },
     { id: "cerebras", clave: env.CEREBRAS_API_KEY, modelo: env.MODELO_CEREBRAS || "gpt-oss-120b", car: 90000, tipo: "openai",
       url: "https://api.cerebras.ai/v1/chat/completions" },
