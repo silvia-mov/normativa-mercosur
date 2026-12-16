@@ -372,18 +372,28 @@ $("form").addEventListener("submit", async (e) => {
     if (m) { const t = m[1].toLowerCase().startsWith("dec") ? "Dec. CMC" : m[1].toLowerCase().startsWith("res") ? "Res. GMC" : "Dir. CCM";
       const n = DATOS.normas.findIndex((x) => x[0] === `${t} ${String(+m[2]).padStart(2, "0")}/${String(+m[3] % 100).padStart(2, "0")}`); if (n >= 0) nombradas.push(n); }
     const tratados = DATOS.normas.map((x, i) => x[4] === "trat" ? i : -1).filter((i) => i >= 0);   // los tratados siempre son candidatos
-    const ns = [...new Set([...nombradas, ...candidatas(todas, filtro)])].slice(0, 45);
+    // Candidatas por tipo, para que cada agente tenga las suyas (si el usuario filtró un tipo, solo ese)
+    const deTipo = (t) => ({ filter: (r) => DATOS.normas[DATOS.fragmentos[r.id][0]][4] === t });
+    const porTipo = tipo ? candidatas(todas, filtro, 40) : ["dec", "res", "dir"].flatMap((t) => candidatas(todas, deTipo(t), 25));
+    const ns = [...new Set([...nombradas, ...porTipo])];
     for (const i of tratados) if (!ns.includes(i)) ns.push(i);
     if (!ns.length) { caja.innerHTML = "<p>No encontré normas que hablen de eso. Probá con otras palabras.</p>"; return; }
-    caja.innerHTML = `<p>Commun[ia] buscó: <i>${busquedas.map(escapar).join(" · ") || "tu pregunta"}</i>.<br>Está eligiendo y leyendo las normas completas… (puede tardar hasta un minuto)</p>`;
-    const candidatos = ns.map((n) => { const [codigo, titulo, anio, url, , vigencia] = DATOS.normas[n]; return { codigo, titulo, anio, ruta: rutaDe(url), vigencia }; });
+    caja.innerHTML = `<p>Commun[ia] buscó: <i>${busquedas.map(escapar).join(" · ") || "tu pregunta"}</i>.<br>Los agentes están leyendo las decisiones, resoluciones y directivas, y después las conectan… (puede tardar uno o dos minutos)</p>`;
+    // Mapa de relaciones de cada norma, en texto corto para el agente enlazador
+    const rels = (cod) => { const x = REL && REL[cod]; if (!x) return "";
+      const fuertes = (l) => l.filter((e) => e[1] !== "cita").slice(-8);
+      return [...fuertes(x.sale).map(([o, r]) => `${r} ${o}`), ...fuertes(x.entra).map(([o, r]) => `${r === "deroga" ? "derogada" : r === "modifica" ? "modificada" : r === "prorroga" ? "prorrogada" : "reglamentada"} por ${o}`)].join("; "); };
+    const cand = (n, extra = {}) => { const [codigo, titulo, anio, url, tipoN, vigencia] = DATOS.normas[n];
+      return { codigo, titulo, anio, ruta: rutaDe(url), vigencia, tipo: tipoN, rels: rels(codigo), ...extra }; };
+    const candidatos = ns.map((n) => cand(n));
     // Familia de cada candidata (mapa de relaciones): normas posteriores que la derogan, modifican, prorrogan o reglamentan
     if (REL) { const idx = new Map(DATOS.normas.map((x, i) => [x[0], i]));
       for (const c of candidatos.slice(0, 30)) for (const [otra, tipoRel] of (REL[c.codigo]?.entra || []).filter((e) => ACTUA[e[1]]).slice(-12)) {
-        const i = idx.get(otra); if (i == null) continue; const [codigo, titulo, anio, url, , vigencia] = DATOS.normas[i];
-        candidatos.push({ codigo, titulo, anio, ruta: rutaDe(url), vigencia, de: c.codigo, rel: tipoRel }); } }
-    const r = await pedir({ paso: "responder", pregunta, candidatos }, 110);
-    const info = r.j.modelo ? `<p class="nota-ia">Respondió: ${escapar(r.j.modelo)}${(r.j.saltadas || []).length ? " · saturadas: " + escapar(r.j.saltadas.join(", ")) : ""}</p>` : "";
+        const i = idx.get(otra); if (i == null) continue;
+        candidatos.push(cand(i, { de: c.codigo, rel: tipoRel })); } }
+    const r = await pedir({ paso: "responder", pregunta, candidatos: candidatos.slice(0, 200) }, 170);
+    const ag = (r.j.agentes || []).map((a) => `${escapar(a.grupo)} (${a.normas.length})`).join(", ");
+    const info = r.j.modelo ? `<p class="nota-ia">${ag ? "Agentes lectores: " + ag + " · " : ""}Respondió: ${escapar(r.j.modelo)}${(r.j.saltadas || []).length ? " · saturadas: " + escapar(r.j.saltadas.join(", ")) : ""}</p>` : "";
     caja.innerHTML = r.ok ? formatear(r.j.respuesta) + fuentesV2(r.j.usadas || []) + info
                           : `<p>${escapar(r.j.error || "El asistente no pudo responder.")}</p>` + fuentesV2(r.j.usadas || candidatos.slice(0, 6).map((c) => c.codigo));
   } catch {
