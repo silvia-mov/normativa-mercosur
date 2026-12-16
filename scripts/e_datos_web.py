@@ -37,14 +37,14 @@ datos = {t: {"normas": [], "fragmentos": []} for t in ("dec", "res", "dir")}
 RECORTADAS = {"dec": 0, "res": 0, "dir": 0}
 
 
-def agregar(codigo, titulo, anio, ruta, tipo, vig=""):
+def agregar(codigo, titulo, anio, ruta, tipo, vig="", etiqueta=None):
     completo = limpiar((RAIZ / ruta).read_text(encoding="utf-8"), 10**9)
     texto = completo[:TOPE[tipo]]
     if len(completo) > len(texto):                              # se avisa que el texto sigue en la norma completa
         texto += "\n[… texto recortado: el resto está en la norma completa]"
         RECORTADAS[tipo] += 1
     normas, fragmentos = datos[tipo]["normas"], datos[tipo]["fragmentos"]
-    normas.append([codigo, titulo, anio, BASE_URL + ruta, tipo, vig])
+    normas.append([codigo, titulo, anio, BASE_URL + ruta, etiqueta or tipo, vig])
     actual = ""
     for p in texto.split("\n"):
         if len(actual) + len(p) > LARGO and actual:
@@ -65,6 +65,14 @@ for (anio, num), rs in sorted(por_dec.items()):
     r = sorted(rs, key=lambda x: (x["TIPO"] != "fe-de-erratas", -int(x["CARACTERES"])))[0]
     titulo = re.sub(r"\s*\(título del nombre del archivo\)", "", r["TITULO"]).strip().strip("'\" ")
     agregar(f"Dec. CMC {num:02d}/{str(anio)[2:]}", titulo, anio, r["TEXTO"], "dec")
+
+# Tratados y protocolos (no son decisiones; van en el mismo archivo para buscarlos juntos)
+TRATADOS = [("Protocolo de Olivos", "PROTOCOLO DE OLIVOS PARA LA SOLUCIÓN DE CONTROVERSIAS EN EL MERCOSUR (deroga el Protocolo de Brasilia)",
+             2002, "tratados/2002/protocolo_de_olivos.txt", "Vigente"),
+            ("Protocolo Modificatorio de Olivos", "PROTOCOLO MODIFICATORIO DEL PROTOCOLO DE OLIVOS PARA LA SOLUCIÓN DE CONTROVERSIAS EN EL MERCOSUR",
+             2007, "tratados/2007/protocolo_modificatorio_de_olivos.txt", "Vigente")]
+for cod, tit, anio, ruta, vig in TRATADOS:
+    agregar(cod, tit, anio, ruta, "dec", vig, etiqueta="trat")
 
 # Resoluciones GMC y Directivas CCM
 for r in csv.DictReader(open(RAIZ / "indices" / "indice_normativa_mercosur.csv", encoding="utf-8-sig")):

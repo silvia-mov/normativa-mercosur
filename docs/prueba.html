@@ -302,7 +302,7 @@ function agregar(clase, html) { const d = document.createElement("div"); d.class
 
 function fuentesHTML(frags, respuesta) {
   // Una entrada por norma (con todos sus fragmentos). Si la respuesta cita normas, se muestran solo esas.
-  const TIPOS = { dec: "Decisión CMC", res: "Resolución GMC", dir: "Directiva CCM" };
+  const TIPOS = { dec: "Decisión CMC", res: "Resolución GMC", dir: "Directiva CCM", trat: "Tratado" };
   const grupos = [];
   for (const f of frags) { const g = grupos.find((x) => x.codigo === f.codigo); if (g) g.textos.push(f.texto); else grupos.push({ ...f, textos: [f.texto] }); }
   const citadas = respuesta ? grupos.filter((g) => respuesta.includes(g.codigo)) : [];
@@ -344,7 +344,7 @@ function candidatas(busquedas, filtro, k = 40) {
 const pedir = (cuerpo, seg) => fetch(ASISTENTE_V2, { method: "POST", headers: { "Content-Type": "application/json" },
   signal: AbortSignal.timeout(seg * 1000), body: JSON.stringify(cuerpo) }).then(async (r) => ({ ok: r.ok, j: await r.json() }));
 function fuentesV2(codigos) {
-  const TIPOS = { dec: "Decisión CMC", res: "Resolución GMC", dir: "Directiva CCM" };
+  const TIPOS = { dec: "Decisión CMC", res: "Resolución GMC", dir: "Directiva CCM", trat: "Tratado" };
   const items = codigos.map((c) => DATOS.normas.find((x) => x[0] === c)).filter(Boolean).map(([codigo, titulo, , url, tipo, vig]) =>
     `<li><span class="tipo-n ${tipo}">${TIPOS[tipo]}</span><a href="${url}" target="_blank" rel="noopener">${escapar(codigo)}</a>: ${escapar(titulo)}${vig === "Derogada" ? ' <span class="deroga">derogada</span>' : ""}</li>`).join("");
   return items ? `<div class="fuentes"><b>Normas que leyó</b><ol>${items}</ol></div>` : "";

@@ -303,7 +303,7 @@ function agregar(clase, html) { const d = document.createElement("div"); d.class
 
 function fuentesHTML(frags, respuesta) {
   // Una entrada por norma (con todos sus fragmentos). Si la respuesta cita normas, se muestran solo esas.
-  const TIPOS = { dec: "Decisión CMC", res: "Resolución GMC", dir: "Directiva CCM" };
+  const TIPOS = { dec: "Decisión CMC", res: "Resolución GMC", dir: "Directiva CCM", trat: "Tratado" };
   const grupos = [];
   for (const f of frags) { const g = grupos.find((x) => x.codigo === f.codigo); if (g) g.textos.push(f.texto); else grupos.push({ ...f, textos: [f.texto] }); }
   const citadas = respuesta ? grupos.filter((g) => respuesta.includes(g.codigo)) : [];
