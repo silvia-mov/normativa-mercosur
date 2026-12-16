@@ -98,6 +98,13 @@ def main():
                 orden = ["cita", "reglamenta", "prorroga", "modifica", "deroga"]   # se queda con la relación más fuerte
                 if k not in aristas or orden.index(c) > orden.index(aristas[k]):
                     aristas[k] = c
+    # Relaciones de los tratados de la carpeta tratados/ (no salen del texto de las decisiones)
+    MANUAL = {("Protocolo de Olivos", "Dec. CMC 01/91"): "deroga",          # art. 55.1 (Protocolo de Brasilia)
+              ("Protocolo de Olivos", "Dec. CMC 17/98"): "deroga",          # art. 55.1 (Reglamento de Brasilia)
+              ("Protocolo Modificatorio de Olivos", "Protocolo de Olivos"): "modifica",   # arts. 18, 20 y 43
+              ("Dec. CMC 37/03", "Protocolo de Olivos"): "reglamenta",
+              ("Dec. CMC 05/22", "Protocolo de Olivos"): "reglamenta"}
+    aristas.update(MANUAL)
     # JSON compacto: por norma, lo que hace y lo que le hacen
     mapa = defaultdict(lambda: {"sale": [], "entra": []})
     for (o, d), c in sorted(aristas.items()):

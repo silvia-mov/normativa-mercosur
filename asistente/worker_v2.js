@@ -193,7 +193,8 @@ export default {
     const armar = (p) => {                                       // reparte el espacio del proveedor entre las normas
       const porNorma = Math.min(MAX_CAR_NORMA, Math.floor(p.car / normas.length));
       const bloque = normas.map((c) => {
-        const t = c.texto.length > porNorma ? c.texto.slice(0, porNorma) + "\n[… texto recortado: leer la norma completa en el enlace]" : c.texto;
+        const tope = c.ruta.startsWith("tratados/") ? Math.min(60000, Math.floor(p.car / 3)) : porNorma;   // los tratados se leen enteros
+        const t = c.texto.length > tope ? c.texto.slice(0, tope) + "\n[… texto recortado: leer la norma completa en el enlace]" : c.texto;
         const rel = c.de ? ` [RELACIONADA: ${c.rel} ${c.de}]` : "";
         return `===== ${c.codigo} (${c.anio})${c.vigencia === "Derogada" ? " — DEROGADA" : ""}${rel}: ${c.titulo}\n${t}`;
       }).join("\n\n");
