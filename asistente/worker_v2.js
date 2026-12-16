@@ -105,7 +105,9 @@ async function llamar(p, sistema, usuario, { json = false, maxTok = 1800, segund
 // Prueba la cadena hasta que uno conteste. armar(p) arma el mensaje del usuario según cuánto texto acepta p.
 async function cadena(env, sistema, armar, opciones) {
   const errores = [];
-  for (const p of proveedores(env)) {
+  let lista = proveedores(env);
+  if (opciones.primero) lista = [...lista.filter((p) => p.id === opciones.primero), ...lista.filter((p) => p.id !== opciones.primero)];
+  for (const p of lista) {
     const res = await llamar(p, sistema, armar(p), opciones);
     if (!res.error) return { ...res, modelo: `${p.id} (${p.modelo})`, errores };
     errores.push(`${p.id} ${res.estado}`);
@@ -192,7 +194,8 @@ export default {
       }).join("\n\n");
       return `NORMAS:\n\n${bloque}\n\nPREGUNTA: ${pregunta}`;
     };
-    const r = await cadena(env, RESPONDER, armar, { maxTok: 1800, segundos: 45 });
+    // La respuesta final la escribe DeepSeek si tiene clave (responde mejor); planear y elegir quedan en Gemini (gratis).
+    const r = await cadena(env, RESPONDER, armar, { maxTok: 1800, segundos: 60, primero: env.PRIMERO_RESPONDER || "deepseek" });
     if (r.error) return resp({ error: "Las IA gratuitas están saturadas en este momento. Probá en un rato; mientras, revisá las normas de abajo.",
       usadas: normas.map((c) => c.codigo) }, 502);
     return resp({ respuesta: r.texto, usadas: normas.map((c) => c.codigo), modelo: r.modelo,
