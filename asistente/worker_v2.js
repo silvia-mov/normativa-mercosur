@@ -225,7 +225,11 @@ export default {
           if (!usar.some((y) => y.codigo === c.codigo)) usar.push(c);
       }
       await Promise.all(usar.filter((c) => !c.texto).map(async (c) => { c.texto = (await traerNorma(c.ruta)) || ""; }));
-      const conTexto = usar.filter((c) => c.texto);
+      // Tratados primero y siempre en el mismo orden: así el comienzo del mensaje se repite entre preguntas
+      // y DeepSeek lo cobra como "cache hit" (50 veces más barato que leerlo de nuevo).
+      const conTexto = usar.filter((c) => c.texto).sort((a, b) =>
+        (b.ruta.startsWith("tratados/") - a.ruta.startsWith("tratados/")) ||
+        (a.ruta.startsWith("tratados/") ? a.ruta.localeCompare(b.ruta) : 0));
       // Bloque de cada norma (las muy largas se recortan); los tratados se leen enteros
       const bloque = (c) => {
         const tope = c.ruta.startsWith("tratados/") ? 60000 : MAX_CAR_NORMA;
