@@ -359,7 +359,7 @@ function candidatas(busquedas, filtro, k = 40) {
   return out;
 }
 // Contador de consultas respondidas (lo guarda el Worker)
-function mostrarContador(n) { const c = $("contador-c"); c.textContent = `Commun[ia] ya respondió ${Number(n).toLocaleString("es-PY")} consultas.`; c.hidden = false; }
+function mostrarContador(n) { const c = $("contador-c"); c.textContent = `Commun[ia] ya respondió ${Number(n).toLocaleString("es-PY")} ${Number(n) === 1 ? "consulta" : "consultas"}.`; c.hidden = false; }
 fetch(new URL("contador", ASISTENTE_V2.replace(/\/?$/, "/")), { method: "POST" }).then((r) => r.json()).then((j) => { if (j.total) mostrarContador(j.total); }).catch(() => {});
 const pedir = (cuerpo, seg) => fetch(ASISTENTE_V2, { method: "POST", headers: { "Content-Type": "application/json" },
   signal: AbortSignal.timeout(seg * 1000), body: JSON.stringify(cuerpo) }).then(async (r) => ({ ok: r.ok, j: await r.json() }));
