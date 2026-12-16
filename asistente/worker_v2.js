@@ -15,13 +15,13 @@
 
 const ORIGENES = ["https://silvia-mov.github.io"];
 const RAW = "https://raw.githubusercontent.com/silvia-mov/normativa-mercosur/main/";
-const RUTA_OK = /^(decisiones|resoluciones|directivas|tratados)\/\d{4}\/[A-Za-z0-9_.\-]+\.txt$/;
+const RUTA_OK = /^(decisiones|resoluciones|directivas|tratados|tpr)\/\d{4}\/[A-Za-z0-9_.\-]+\.txt$/;
 const MAX_CAR_NORMA = 30000;  // caracteres por norma (las muy largas se recortan y se avisa)
 const MAX_CAR_AGENTE = 300000; // texto que lee cada agente lector (≈ 90.000 tokens)
 // Grupos de agentes lectores: tipo de norma -> grupo
 const GRUPO_DE = { dec: "dec", trat: "dec", res: "res", dir: "dir", tpr: "tpr" };
 const NOMBRE_GRUPO = { dec: "decisiones del CMC y tratados", res: "resoluciones del GMC", dir: "directivas de la CCM",
-  tpr: "laudos y opiniones consultivas del Tribunal Permanente de Revisión" };
+  tpr: "documentos del Tribunal Permanente de Revisión (laudos, opiniones consultivas, resoluciones del TPR, sentencias del Tribunal Administrativo-Laboral e informes anuales)" };
 
 // Proveedores, en orden. "car" = cuánto texto de normas acepta cada uno (los gratuitos más chicos reciben menos).
 function proveedores(env) {
@@ -232,7 +232,7 @@ export default {
         (a.ruta.startsWith("tratados/") ? a.ruta.localeCompare(b.ruta) : 0));
       // Bloque de cada norma (las muy largas se recortan); los tratados se leen enteros
       const bloque = (c) => {
-        const tope = c.ruta.startsWith("tratados/") ? 60000 : MAX_CAR_NORMA;
+        const tope = /^(tratados|tpr)\//.test(c.ruta) ? 60000 : MAX_CAR_NORMA;
         const t = c.texto.length > tope ? c.texto.slice(0, tope) + "\n[… texto recortado]" : c.texto;
         const rel = c.de ? ` [RELACIONADA: ${c.rel} ${c.de}]` : "";
         return `===== ${c.codigo} (${c.anio})${c.vigencia === "Derogada" ? " — DEROGADA" : ""}${rel}: ${c.titulo}\n${t}`;

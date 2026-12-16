@@ -99,7 +99,7 @@ h2.v { color:var(--accent); } h2.r { color:var(--pink); }
 .i1 { background:#252122; } .i2 { background:#3c6e71; } .i3 { background:#a69c9e; } .i4 { background:#284b63; }
 .aviso-top { background: var(--panel); border-bottom: 1px solid var(--line); color: var(--text2); font-size: 13.5px; text-align: center; padding: 7px 16px; }
 .tipo-n { display:inline-block; font-size:11.5px; font-weight:700; border-radius:6px; padding:0 6px; margin-right:4px; color:#fff; }
-.tipo-n.dec { background:#284b63; } .tipo-n.res { background:#8c8486; } .tipo-n.dir { background:#1f4f52; }
+.tipo-n.dec { background:#284b63; } .tipo-n.res { background:#8c8486; } .tipo-n.dir { background:#1f4f52; } .tipo-n.tpr { background:#a4546b; } .tipo-n.trat { background:#3a3536; }
 .aporte { background:var(--panel); border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:12px; padding:14px 18px; margin:24px 0; font-size:14.5px; color:var(--text2); }
 .aporte h2 { font-size:17px; margin:0 0 6px; color:var(--text); }
 .aporte button { margin-top:8px; }
@@ -164,7 +164,7 @@ small { font-size: max(12px, .75em); }
     <button type="button">¿Qué directivas redujeron aranceles por razones de abastecimiento?</button>
   </div>
   <div class="filtro"><label for="tipo">Buscar en</label>
-    <select id="tipo"><option value="">todas las normas</option><option value="dec">Decisiones del CMC</option><option value="res">Resoluciones del GMC</option><option value="dir">Directivas de la CCM</option></select></div>
+    <select id="tipo"><option value="">todas las normas</option><option value="dec">Decisiones del CMC</option><option value="res">Resoluciones del GMC</option><option value="dir">Directivas de la CCM</option><option value="tpr">Tribunal Permanente de Revisión</option></select></div>
   <p class="espera" role="note"><b>Paciencia:</b> Commun[ia] no responde al instante. Antes de contestar busca y lee las normas, así que la respuesta puede tardar unos segundos, y a veces hasta un minuto.</p>
   <form id="form">
     <textarea id="pregunta" rows="2" maxlength="500" placeholder="Preguntale a Commun[ia] sobre la normativa del MERCOSUR…" aria-label="Tu pregunta" disabled></textarea>
@@ -301,8 +301,8 @@ function avisar() {
 const cargar = (archivo) => fetch(archivo).then((r) => { if (!r.ok) throw new Error(archivo); return r.json(); });
 // Se habilita la pregunta recién cuando cargaron las tres colecciones, para no buscar en una parte.
 const TEXTO = [];
-const ARCHIVOS = ["datos/fragmentos.json", "datos/fragmentos_res.json", "datos/fragmentos_dir.json"];
-Promise.all(ARCHIVOS.map((a) => cargar(a).then((x) => { cargadas++; $("estado").textContent = `Cargando las normas… (${cargadas} de 3)`; return x; })))
+const ARCHIVOS = ["datos/fragmentos.json", "datos/fragmentos_res.json", "datos/fragmentos_dir.json", "datos/fragmentos_tpr.json"];
+Promise.all(ARCHIVOS.map((a) => cargar(a).then((x) => { cargadas++; $("estado").textContent = `Cargando las normas… (${cargadas} de 4)`; return x; })))
   .then((todos) => {
     todos.forEach(sumar);
     for (const [n, t] of DATOS.fragmentos) TEXTO[n] = (TEXTO[n] ? TEXTO[n] + "\n" : "") + t;   // texto de cada norma, para los agentes
@@ -318,7 +318,7 @@ function agregar(clase, html) { const d = document.createElement("div"); d.class
 
 function fuentesHTML(frags, respuesta) {
   // Una entrada por norma (con todos sus fragmentos). Si la respuesta cita normas, se muestran solo esas.
-  const TIPOS = { dec: "Decisión CMC", res: "Resolución GMC", dir: "Directiva CCM", trat: "Tratado" };
+  const TIPOS = { dec: "Decisión CMC", res: "Resolución GMC", dir: "Directiva CCM", trat: "Tratado", tpr: "TPR" };
   const grupos = [];
   for (const f of frags) { const g = grupos.find((x) => x.codigo === f.codigo); if (g) g.textos.push(f.texto); else grupos.push({ ...f, textos: [f.texto] }); }
   const citadas = respuesta ? grupos.filter((g) => respuesta.includes(g.codigo)) : [];
@@ -360,7 +360,7 @@ function candidatas(busquedas, filtro, k = 40) {
 const pedir = (cuerpo, seg) => fetch(ASISTENTE_V2, { method: "POST", headers: { "Content-Type": "application/json" },
   signal: AbortSignal.timeout(seg * 1000), body: JSON.stringify(cuerpo) }).then(async (r) => ({ ok: r.ok, j: await r.json() }));
 function fuentesV2(codigos) {
-  const TIPOS = { dec: "Decisión CMC", res: "Resolución GMC", dir: "Directiva CCM", trat: "Tratado" };
+  const TIPOS = { dec: "Decisión CMC", res: "Resolución GMC", dir: "Directiva CCM", trat: "Tratado", tpr: "TPR" };
   const items = codigos.map((c) => DATOS.normas.find((x) => x[0] === c)).filter(Boolean).map(([codigo, titulo, , url, tipo, vig]) =>
     `<li><span class="tipo-n ${tipo}">${TIPOS[tipo]}</span><a href="${url}" target="_blank" rel="noopener">${escapar(codigo)}</a>: ${escapar(titulo)}${vig === "Derogada" ? ' <span class="deroga">derogada</span>' : ""}</li>`).join("");
   return items ? `<div class="fuentes"><b>Normas en las que se basó</b><ol>${items}</ol></div>` : "";
@@ -390,11 +390,11 @@ $("form").addEventListener("submit", async (e) => {
     const tratados = DATOS.normas.map((x, i) => x[4] === "trat" ? i : -1).filter((i) => i >= 0);   // los tratados siempre son candidatos
     // Candidatas por tipo, para que cada agente tenga las suyas (si el usuario filtró un tipo, solo ese)
     const deTipo = (t) => ({ filter: (r) => DATOS.normas[DATOS.fragmentos[r.id][0]][4] === t });
-    const porTipo = tipo ? candidatas(todas, filtro, 40) : ["dec", "res", "dir"].flatMap((t) => candidatas(todas, deTipo(t), 25));
+    const porTipo = tipo ? candidatas(todas, filtro, 40) : ["dec", "res", "dir", "tpr"].flatMap((t) => candidatas(todas, deTipo(t), 25));
     const ns = [...new Set([...nombradas, ...porTipo])];
     for (const i of tratados) if (!ns.includes(i)) ns.push(i);
     if (!ns.length) { caja.innerHTML = "<p>No encontré normas que hablen de eso. Probá con otras palabras.</p>"; return; }
-    caja.innerHTML = `<p>Commun[ia] buscó: <i>${busquedas.map(escapar).join(" · ") || "tu pregunta"}</i>.<br>Los agentes están leyendo las decisiones, resoluciones y directivas, y después las conectan… (puede tardar uno o dos minutos)</p>`;
+    caja.innerHTML = `<p>Commun[ia] buscó: <i>${busquedas.map(escapar).join(" · ") || "tu pregunta"}</i>.<br>Los agentes están leyendo las decisiones, resoluciones, directivas y documentos del TPR, y después las conectan… (puede tardar uno o dos minutos)</p>`;
     // Mapa de relaciones de cada norma, en texto corto para el agente enlazador
     const rels = (cod) => { const x = REL && REL[cod]; if (!x) return "";
       const fuertes = (l) => l.filter((e) => e[1] !== "cita").slice(-8);

@@ -10,14 +10,16 @@
   "dir": 1933
  },
  "en_buscador": {
-  "dec": 1132,
+  "dec": 1135,
   "res": 2174,
-  "dir": 1932
+  "dir": 1932,
+  "tpr": 66
  },
  "recortadas": {
   "dec": 31,
   "res": 258,
-  "dir": 40
+  "dir": 40,
+  "tpr": 2
  },
  "en_portugues": {
   "res": 16,

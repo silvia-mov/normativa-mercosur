@@ -21,7 +21,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 BASE_URL = "https://github.com/silvia-mov/normativa-mercosur/blob/main/"
-TOPE = {"dec": 60_000, "res": 20_000, "dir": 15_000}   # los textos larguísimos son listas y tablas; se recortan
+TOPE = {"dec": 60_000, "res": 20_000, "dir": 15_000, "tpr": 120_000}   # los textos larguísimos son listas y tablas; se recortan
 LARGO = 1200
 SIGLA = {"Resolución GMC": ("res", "Res. GMC"), "Directiva CCM": ("dir", "Dir. CCM")}
 
@@ -33,8 +33,8 @@ def limpiar(texto, tope):
     return re.sub(r"\n\s*\n+", "\n", texto).strip()[:tope]
 
 
-datos = {t: {"normas": [], "fragmentos": []} for t in ("dec", "res", "dir")}
-RECORTADAS = {"dec": 0, "res": 0, "dir": 0}
+datos = {t: {"normas": [], "fragmentos": []} for t in ("dec", "res", "dir", "tpr")}
+RECORTADAS = {"dec": 0, "res": 0, "dir": 0, "tpr": 0}
 
 
 def agregar(codigo, titulo, anio, ruta, tipo, vig="", etiqueta=None):
@@ -70,7 +70,13 @@ for (anio, num), rs in sorted(por_dec.items()):
 TRATADOS = [("Protocolo de Olivos", "PROTOCOLO DE OLIVOS PARA LA SOLUCIÓN DE CONTROVERSIAS EN EL MERCOSUR (deroga el Protocolo de Brasilia)",
              2002, "tratados/2002/protocolo_de_olivos.txt", "Vigente"),
             ("Protocolo Modificatorio de Olivos", "PROTOCOLO MODIFICATORIO DEL PROTOCOLO DE OLIVOS PARA LA SOLUCIÓN DE CONTROVERSIAS EN EL MERCOSUR",
-             2007, "tratados/2007/protocolo_modificatorio_de_olivos.txt", "Vigente")]
+             2007, "tratados/2007/protocolo_modificatorio_de_olivos.txt", "Vigente"),
+            ("Tratado de Asunción", "TRATADO PARA LA CONSTITUCIÓN DE UN MERCADO COMÚN (TRATADO DE ASUNCIÓN) Y SUS ANEXOS",
+             1991, "tratados/1991/tratado_de_asuncion.txt", "Vigente"),
+            ("Protocolo de Ouro Preto", "PROTOCOLO ADICIONAL AL TRATADO DE ASUNCIÓN SOBRE LA ESTRUCTURA INSTITUCIONAL DEL MERCOSUR (PROTOCOLO DE OURO PRETO)",
+             1994, "tratados/1994/protocolo_de_ouro_preto.txt", "Vigente"),
+            ("Protocolo de Brasilia", "PROTOCOLO DE BRASILIA PARA LA SOLUCIÓN DE CONTROVERSIAS (derogado por el Protocolo de Olivos)",
+             1991, "tratados/1991/protocolo_de_brasilia.txt", "Derogada")]
 for cod, tit, anio, ruta, vig in TRATADOS:
     agregar(cod, tit, anio, ruta, "dec", vig, etiqueta="trat")
 
@@ -84,7 +90,32 @@ for r in csv.DictReader(open(RAIZ / "indices" / "indice_normativa_mercosur.csv",
     agregar(f"{sigla} {num:02d}/{anio % 100:02d}", titulo, anio, r["TEXTO"], tipo,
             r["VIGENCIA"] if r["VIGENCIA"] in ("Vigente", "Derogada") else "")
 
-for tipo, nombre in (("dec", "fragmentos.json"), ("res", "fragmentos_res.json"), ("dir", "fragmentos_dir.json")):
+# Tribunal Permanente de Revisión (scripts/j_tpr.py): laudos, opiniones consultivas, resoluciones, TAL, informes
+def codigo_tpr(r):
+    t, a = r["titulo"], r["anio"]
+    m = re.search(r"(\d+)\D+(\d{4})", t)
+    n = f"{int(m.group(1)):02d}/{m.group(2)}" if m else ""
+    if r["tipo"] == "Laudo del TPR": return f"Laudo TPR {n}"
+    if r["tipo"].startswith("Laudo arbitral ad hoc (Protocolo de Brasilia)"):
+        k = re.search(r"br (\d+)", t).group(1)
+        return f"Laudo ad hoc {int(k):02d} ({a})" + (" aclaratoria" if "Aclarac" in t else "")
+    if r["tipo"].startswith("Laudo arbitral ad hoc"): return f"Laudo ad hoc ({a}) " + ("puentes" if "omision" in t else "neumáticos")
+    if r["tipo"].startswith("Opinión"): return f"Opinión Consultiva {n}"
+    if r["tipo"] == "Resolución del TPR": return f"Res. TPR {n}"
+    if r["tipo"].startswith("Sentencia"): return f"Sentencia TAL {int(re.search(r'Sent(\d+)', t).group(1)):02d}/{a}"
+    otros = {"Circular Corte uy": "Circular SCJ Uruguay 86/2007", "Acordada Corte ar": "Acordada CSJN Argentina 13/2008",
+             "Acordada Corte py": "Acordada CSJ Paraguay 549/2008", "Enmienda regimental": "Enmienda regimental STF Brasil 48/2012",
+             "acta instalacion": "Acta de instalación del TPR (2004)", "Memoria de actividades": "Informe anual TPR 2008",
+             "Informe 2009": "Informe anual TPR 2009", "Informe 2010": "Informe anual TPR 2010", "InformeAnual": "Informe anual TPR 2018",
+             "Mat OC Parlasur": "Guía de opiniones consultivas para el Parlasur", "Mat OC jueces": "Guía de opiniones consultivas para jueces",
+             "Decreto 2070": "Decreto PY 2070/2004 (sede del TPR)", "Ley 3035": "Ley PY 3035 (Acuerdo de Sede del TPR)"}
+    if t.startswith("Reglas tal"): return f"Reglas del TAL ({a})"
+    return next((v for k, v in otros.items() if k in t), t)
+for r in csv.DictReader(open(RAIZ / "indices" / "tpr.csv", encoding="utf-8")):
+    if r["tipo"] == "Tratado": continue
+    agregar(codigo_tpr(r), f'{r["tipo"]}: {r["titulo"]}', int(r["anio"]), r["archivo"], "tpr")
+
+for tipo, nombre in (("dec", "fragmentos.json"), ("res", "fragmentos_res.json"), ("dir", "fragmentos_dir.json"), ("tpr", "fragmentos_tpr.json")):
     salida = RAIZ / "docs" / "datos" / nombre
     salida.parent.mkdir(parents=True, exist_ok=True)
     salida.write_text(json.dumps(datos[tipo], ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
