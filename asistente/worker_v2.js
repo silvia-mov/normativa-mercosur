@@ -140,8 +140,15 @@ async function cadena(env, sistema, armar, opciones) {
 }
 
 function leerJSON(t) {
-  const m = String(t).match(/\{[\s\S]*\}/);
-  try { return m ? JSON.parse(m[0]) : null; } catch { return null; }
+  const x = String(t).replace(/```(?:json)?/g, "").trim();
+  try { return JSON.parse(x); } catch {}
+  const ini = x.indexOf("{"); if (ini < 0) return null;
+  let n = 0;                                                 // primer bloque JSON con llaves balanceadas
+  for (let i = ini; i < x.length; i++) {
+    if (x[i] === "{") n++;
+    else if (x[i] === "}" && --n === 0) { try { return JSON.parse(x.slice(ini, i + 1)); } catch { return null; } }
+  }
+  return null;
 }
 
 async function traerNorma(ruta) {
@@ -176,7 +183,8 @@ export default {
     // Paso 1: planear las búsquedas
     if (d.paso === "planear") {
       const r = await cadena(env, PLANEAR, () => `PREGUNTA: ${pregunta}`, { json: true, maxTok: 400, segundos: 30 });
-      const busquedas = r.error ? [] : (leerJSON(r.texto)?.busquedas || []).map((b) => corto(b, 150)).filter(Boolean).slice(0, 5);
+      const lista = r.error ? null : leerJSON(r.texto)?.busquedas;
+      const busquedas = Array.isArray(lista) ? [...new Set(lista.filter((b) => typeof b === "string").map((b) => corto(b, 150).trim()).filter(Boolean))].slice(0, 5) : [];
       return resp({ busquedas, modelo: r.modelo || null, saltadas: r.errores || [] });   // sin búsquedas, la página usa la pregunta tal cual
     }
 
@@ -201,32 +209,48 @@ export default {
         for (const c of cands.filter((x) => x.de === u.codigo).sort((a, b) => (peso[a.rel] ?? 9) - (peso[b.rel] ?? 9)))
           if (!usar.some((y) => y.codigo === c.codigo)) usar.push(c);
       }
-      for (const c of usar) if (!c.texto) c.texto = (await traerNorma(c.ruta)) || "";   // por si la página no mandó el texto
-      const armar = (p) => {
-        let resto = Math.min(MAX_CAR_AGENTE, p.car);
-        const partes = [];
-        for (const c of usar) {
-          if (!c.texto || resto < 2000) continue;
-          const tope = Math.min(resto, c.ruta.startsWith("tratados/") ? 60000 : MAX_CAR_NORMA);   // los tratados se leen enteros
-          const t = c.texto.length > tope ? c.texto.slice(0, tope) + "\n[… texto recortado]" : c.texto;
-          resto -= t.length;
-          const rel = c.de ? ` [RELACIONADA: ${c.rel} ${c.de}]` : "";
-          partes.push(`===== ${c.codigo} (${c.anio})${c.vigencia === "Derogada" ? " — DEROGADA" : ""}${rel}: ${c.titulo}\n${t}`);
-        }
-        return "NORMAS:\n\n" + partes.join("\n\n") + `\n\nPREGUNTA: ${pregunta}`;
+      await Promise.all(usar.filter((c) => !c.texto).map(async (c) => { c.texto = (await traerNorma(c.ruta)) || ""; }));
+      const conTexto = usar.filter((c) => c.texto);
+      // Bloque de cada norma (las muy largas se recortan); los tratados se leen enteros
+      const bloque = (c) => {
+        const tope = c.ruta.startsWith("tratados/") ? 60000 : MAX_CAR_NORMA;
+        const t = c.texto.length > tope ? c.texto.slice(0, tope) + "\n[… texto recortado]" : c.texto;
+        const rel = c.de ? ` [RELACIONADA: ${c.rel} ${c.de}]` : "";
+        return `===== ${c.codigo} (${c.anio})${c.vigencia === "Derogada" ? " — DEROGADA" : ""}${rel}: ${c.titulo}\n${t}`;
       };
-      const r = await cadena(env, LEER(NOMBRE_GRUPO[g]), armar, { maxTok: 2000, segundos: 90 });
-      saltadas.push(...(r.errores || []));
-      if (r.error) return null;
-      // normas citadas en las notas (las que el agente usó)
-      const citadas = usar.filter((c) => r.texto.includes(c.codigo));
-      return { grupo: g, normas: citadas, leidas: usar.filter((c) => c.texto).length, notas: r.texto, modelo: r.modelo };
+      // Lotes: si no entran todas en una lectura, se reparten en varias lecturas en paralelo (ninguna queda afuera)
+      const lotes = [[]]; let suma = 0;
+      for (const c of conTexto) {
+        const largo = bloque(c).length;
+        if (suma + largo > MAX_CAR_AGENTE && lotes.at(-1).length) { lotes.push([]); suma = 0; }
+        lotes.at(-1).push(c); suma += largo;
+      }
+      const leerLote = async (lote) => {
+        const r = await cadena(env, LEER(NOMBRE_GRUPO[g]), (p) => {   // si el proveedor acepta menos texto, se recorta el lote
+          let resto = p.car; const partes = [];
+          for (const c of lote) { const b = bloque(c); if (b.length > resto) break; partes.push(b); resto -= b.length; }
+          return "NORMAS:\n\n" + partes.join("\n\n") + `\n\nPREGUNTA: ${pregunta}`;
+        }, { maxTok: 2000, segundos: 90 });
+        saltadas.push(...(r.errores || []));
+        return r;
+      };
+      const rs = (await Promise.all(lotes.filter((l) => l.length).map(leerLote))).filter((r) => !r.error);
+      if (!rs.length) return { grupo: g, error: true };
+      const notas = rs.map((r) => r.texto).filter((t) => !/^\s*SIN DATOS\b/i.test(t)).join("\n\n");
+      // normas citadas en las notas (con límites, para que "32/00" no coincida dentro de "132/00")
+      const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\\\.\s*/g, "\\.?\\s*");
+      const citadas = conTexto.filter((c) => new RegExp(`(^|[^0-9A-Za-z])${esc(c.codigo)}(?![0-9])`).test(notas));
+      return { grupo: g, normas: citadas, leidas: conTexto.length, notas, modelo: rs[0].modelo };
     };
-    const lectores = (await Promise.all(grupos.map(agente))).filter((a) => a && !/^\s*SIN DATOS\s*$/i.test(a.notas));
-    if (!lectores.length) return resp({ error: "Los agentes no pudieron leer normas sobre esto. Probá con otras palabras.",
-      usadas: [], saltadas }, 502);
+    const todos = await Promise.all(grupos.map(agente));
+    const fallidos = todos.filter((a) => a && a.error).map((a) => NOMBRE_GRUPO[a.grupo]);
+    const lectores = todos.filter((a) => a && !a.error && a.notas.trim());
+    if (!lectores.length) return fallidos.length
+      ? resp({ error: "Las IA están saturadas en este momento. Probá en un rato.", usadas: [] }, 503)
+      : resp({ respuesta: "No encontré esa información en las normas cargadas. Probá con otras palabras.", usadas: [], agentes: [] });
     const usadas = [...new Set(lectores.flatMap((a) => a.normas.map((c) => c.codigo)))];
-    const notas = lectores.map((a) => `### Notas del agente de ${NOMBRE_GRUPO[a.grupo]}\n${a.notas}`).join("\n\n");
+    const notas = lectores.map((a) => `### Notas del agente de ${NOMBRE_GRUPO[a.grupo]}\n${a.notas}`).join("\n\n")
+      + (fallidos.length ? `\n\n(AVISO: no se pudieron leer las ${fallidos.join(" ni las ")}; mencioná que esa parte no se revisó.)` : "");
 
     // Agente enlazador: notas + mapa de relaciones de las normas leídas
     const mapa = lectores.flatMap((a) => a.normas).map((c) => c.rels ? `${c.codigo}: ${c.rels}` : "").filter(Boolean).join("\n") || "(sin relaciones registradas)";
@@ -240,7 +264,7 @@ export default {
       { maxTok: 1800, segundos: 90, pensar: "high" });
     if (r.error) return resp({ error: "Las IA están saturadas en este momento. Probá en un rato; mientras, revisá las normas de abajo.",
       usadas, saltadas: saltadas.concat(r.errores || []) }, 502);
-    return resp({ respuesta: r.texto, usadas, modelo: r.modelo, saltadas: saltadas.concat(r.errores || []),
+    return resp({ respuesta: r.texto, usadas, modelo: r.modelo, saltadas: [...new Set(saltadas.concat(r.errores || []))],
       agentes: lectores.map((a) => ({ grupo: NOMBRE_GRUPO[a.grupo], leidas: a.leidas, normas: a.normas.map((c) => c.codigo), modelo: a.modelo })),
       enlazador: en.modelo || null });
   },
