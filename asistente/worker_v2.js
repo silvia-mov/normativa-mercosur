@@ -24,7 +24,7 @@ function proveedores(env) {
       url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions" },
     { id: "gemini-lite", clave: env.GEMINI_API_KEY || env.GEMINI_API_KEY_2, modelo: "gemini-flash-lite-latest", car: 400000, tipo: "openai",
       url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions" },
-    // DeepSeek es pago pero barato (deepseek-flash, contexto de 1M); va después de Gemini para gastar solo cuando Gemini falla
+    // DeepSeek (pago, barato; deepseek-flash, contexto de 1M) va primero en todas las tareas (ver cadena)
     { id: "deepseek", clave: env.DEEPSEEK_API_KEY, modelo: env.MODELO_DEEPSEEK || "deepseek-flash", car: 200000, tipo: "openai",
       url: "https://api.deepseek.com/chat/completions" },
     { id: "cerebras", clave: env.CEREBRAS_API_KEY, modelo: env.MODELO_CEREBRAS || "gpt-oss-120b", car: 90000, tipo: "openai",
@@ -92,6 +92,10 @@ async function llamar(p, sistema, usuario, { json = false, maxTok = 1800, segund
         messages: [{ role: "system", content: sistema }, { role: "user", content: usuario }] };
       if (json) cuerpo.response_format = { type: "json_object" };
       if (p.id.startsWith("gemini")) cuerpo.reasoning_effort = "low";   // menos "pensamiento" = menos cortes por tiempo
+      if (p.id === "deepseek") {   // planear y elegir: sin pensamiento (rápido, JSON); responder: piensa
+        cuerpo.thinking = { type: json ? "disabled" : "enabled" };
+        if (!json) { cuerpo.reasoning_effort = "high"; cuerpo.max_tokens = maxTok + 8000; }
+      }
       r = await fetch(p.url, { method: "POST", signal: AbortSignal.timeout(segundos * 1000),
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${p.clave}` }, body: JSON.stringify(cuerpo) });
       if (!r.ok) return { error: true, estado: r.status };
@@ -196,7 +200,7 @@ export default {
       return `NORMAS:\n\n${bloque}\n\nPREGUNTA: ${pregunta}`;
     };
     // La respuesta final la escribe DeepSeek si tiene clave (responde mejor); planear y elegir quedan en Gemini (gratis).
-    const r = await cadena(env, RESPONDER, armar, { maxTok: 1800, segundos: 60 });
+    const r = await cadena(env, RESPONDER, armar, { maxTok: 1800, segundos: 90 });
     if (r.error) return resp({ error: "Las IA gratuitas están saturadas en este momento. Probá en un rato; mientras, revisá las normas de abajo.",
       usadas: normas.map((c) => c.codigo) }, 502);
     return resp({ respuesta: r.texto, usadas: normas.map((c) => c.codigo), modelo: r.modelo,
