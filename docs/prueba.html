@@ -371,7 +371,9 @@ $("form").addEventListener("submit", async (e) => {
     const m = pregunta.match(/\b(dec(?:isi[oó]n)?|res(?:oluci[oó]n)?|dir(?:ectiva)?)\.?\s*(?:cmc|gmc|ccm)?\s*(?:n\s*[°º.o]*\s*)?(\d{1,3})\s*\/\s*(\d{2}|\d{4})\b/i);
     if (m) { const t = m[1].toLowerCase().startsWith("dec") ? "Dec. CMC" : m[1].toLowerCase().startsWith("res") ? "Res. GMC" : "Dir. CCM";
       const n = DATOS.normas.findIndex((x) => x[0] === `${t} ${String(+m[2]).padStart(2, "0")}/${String(+m[3] % 100).padStart(2, "0")}`); if (n >= 0) nombradas.push(n); }
+    const tratados = DATOS.normas.map((x, i) => x[4] === "trat" ? i : -1).filter((i) => i >= 0);   // los tratados siempre son candidatos
     const ns = [...new Set([...nombradas, ...candidatas(todas, filtro)])].slice(0, 45);
+    for (const i of tratados) if (!ns.includes(i)) ns.push(i);
     if (!ns.length) { caja.innerHTML = "<p>No encontré normas que hablen de eso. Probá con otras palabras.</p>"; return; }
     caja.innerHTML = `<p>Commun[ia] buscó: <i>${busquedas.map(escapar).join(" · ") || "tu pregunta"}</i>.<br>Está eligiendo y leyendo las normas completas… (puede tardar hasta un minuto)</p>`;
     const candidatos = ns.map((n) => { const [codigo, titulo, anio, url, , vigencia] = DATOS.normas[n]; return { codigo, titulo, anio, ruta: rutaDe(url), vigencia }; });
