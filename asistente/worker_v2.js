@@ -11,6 +11,7 @@
 //   GEMINI_API_KEY, DEEPSEEK_API_KEY (pago), CEREBRAS_API_KEY, OPENROUTER_API_KEY, NVIDIA_API_KEY, GROQ_API_KEY
 // Variables opcionales para cambiar de modelo sin tocar el código: MODELO_GEMINI, MODELO_DEEPSEEK, MODELO_CEREBRAS, MODELO_OPENROUTER,
 //   MODELO_NVIDIA, MODELO_GROQ. Binding opcional LIMITE (Rate Limiting) como en la versión 1.
+// Aporte voluntario: {paso: "alias", token} -> verifica el captcha (TURNSTILE_SECRET) y devuelve ALIAS_DONACION.
 
 const ORIGENES = ["https://silvia-mov.github.io"];
 const RAW = "https://raw.githubusercontent.com/silvia-mov/normativa-mercosur/main/";
@@ -173,10 +174,24 @@ export default {
       const { success } = await env.LIMITE.limit({ key: request.headers.get("CF-Connecting-IP") || "sin-ip" });
       if (!success) return resp({ error: "Hiciste muchas preguntas seguidas. Esperá un minuto y probá de nuevo." }, 429);
     }
-    if (!proveedores(env).length) return resp({ error: "El asistente no está configurado (faltan las claves)." }, 500);
-
     let d;
     try { d = (await request.json()) ?? {}; } catch { return resp({ error: "Pedido inválido." }, 400); }
+
+    // Aporte voluntario: el alias bancario se muestra solo después del captcha (Cloudflare Turnstile).
+    // Secretos: TURNSTILE_SECRET (clave secreta del widget) y ALIAS_DONACION (texto a mostrar).
+    if (d.paso === "alias") {
+      if (!env.TURNSTILE_SECRET || !env.ALIAS_DONACION) return resp({ error: "Todavía no está configurado." }, 500);
+      const form = new FormData();
+      form.append("secret", env.TURNSTILE_SECRET);
+      form.append("response", corto(d.token, 2048));
+      const ip = request.headers.get("CF-Connecting-IP"); if (ip) form.append("remoteip", ip);
+      try {
+        const v = await (await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body: form })).json();
+        if (!v.success) return resp({ error: "No se pudo verificar el captcha. Probá de nuevo." }, 403);
+      } catch { return resp({ error: "No se pudo verificar el captcha. Probá de nuevo." }, 502); }
+      return resp({ alias: env.ALIAS_DONACION });
+    }
+    if (!proveedores(env).length) return resp({ error: "El asistente no está configurado (faltan las claves)." }, 500);
     const pregunta = corto(d.pregunta, 600).trim();
     if (!pregunta) return resp({ error: "Falta la pregunta." }, 400);
 
