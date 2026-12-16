@@ -154,6 +154,7 @@ small { font-size: max(12px, .75em); }
 
 <main class="wrap">
   <div class="aviso">Orientativo y <b>no oficial</b>: puede equivocarse al interpretar. Revisá siempre el texto de la norma (enlace en cada respuesta). No escribas datos personales: las preguntas se procesan con un servicio de IA de Google (Gemini) y pueden usarse para mejorarlo.</div>
+  <p id="contador-c" class="nota-ia" hidden></p>
   <p class="corpus" id="corpus">Normas incluidas hasta el 17/11/2026 (la última: Directiva CCM 244/2026).</p>
   <p class="estado" id="estado">Cargando las normas…</p>
   <div class="ejemplos" id="ejemplos" hidden>
@@ -357,6 +358,9 @@ function candidatas(busquedas, filtro, k = 40) {
   for (let i = 0; i < k && out.length < k; i++) for (const l of listas) { if (l[i] != null && !out.includes(l[i])) out.push(l[i]); if (out.length >= k) break; }
   return out;
 }
+// Contador de consultas respondidas (lo guarda el Worker)
+function mostrarContador(n) { const c = $("contador-c"); c.textContent = `Commun[ia] ya respondió ${Number(n).toLocaleString("es-PY")} consultas.`; c.hidden = false; }
+fetch(new URL("contador", ASISTENTE_V2.replace(/\/?$/, "/")), { method: "POST" }).then((r) => r.json()).then((j) => { if (j.total) mostrarContador(j.total); }).catch(() => {});
 const pedir = (cuerpo, seg) => fetch(ASISTENTE_V2, { method: "POST", headers: { "Content-Type": "application/json" },
   signal: AbortSignal.timeout(seg * 1000), body: JSON.stringify(cuerpo) }).then(async (r) => ({ ok: r.ok, j: await r.json() }));
 function fuentesV2(codigos) {
@@ -408,6 +412,7 @@ $("form").addEventListener("submit", async (e) => {
         const i = idx.get(otra); if (i == null) continue;
         candidatos.push(cand(i, { de: c.codigo, rel: tipoRel })); } }
     const r = await pedir({ paso: "responder", pregunta, candidatos: candidatos.slice(0, 160) }, 200);
+    if (r.ok && r.j.total) mostrarContador(r.j.total);
     const ag = (r.j.agentes || []).map((a) => `${escapar(a.grupo)} (leyó ${a.leidas ?? "?"}, usó ${a.normas.length})`).join(" · ");
     const info = r.j.modelo ? `<p class="nota-ia">${ag ? "Agentes lectores: " + ag + " · " : ""}Respondió: ${escapar(r.j.modelo)}${(r.j.saltadas || []).length ? " · saturadas: " + escapar(r.j.saltadas.join(", ")) : ""}</p>` : "";
     caja.innerHTML = r.ok ? formatear(r.j.respuesta) + fuentesV2(r.j.usadas || []) + info

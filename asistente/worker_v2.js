@@ -11,6 +11,7 @@
 //   GEMINI_API_KEY, DEEPSEEK_API_KEY (pago), CEREBRAS_API_KEY, OPENROUTER_API_KEY, NVIDIA_API_KEY, GROQ_API_KEY
 // Variables opcionales para cambiar de modelo sin tocar el código: MODELO_GEMINI, MODELO_DEEPSEEK, MODELO_CEREBRAS, MODELO_OPENROUTER,
 //   MODELO_NVIDIA, MODELO_GROQ. Binding opcional LIMITE (Rate Limiting) como en la versión 1.
+// Contador: POST /contador -> {total} (KV CONTADOR, clave "respondidas"), se suma 1 por respuesta.
 // Aporte voluntario: {paso: "alias", token} -> verifica el captcha (TURNSTILE_SECRET) y devuelve ALIAS_DONACION.
 
 const ORIGENES = ["https://silvia-mov.github.io"];
@@ -161,7 +162,7 @@ async function traerNorma(ruta) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const origen = request.headers.get("Origin") || "";
     const permitido = ORIGENES.includes(origen) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origen);
     const cab = CAB(permitido ? origen : ORIGENES[0]);
@@ -170,6 +171,11 @@ export default {
     if (request.method !== "POST") return resp({ error: "Usá POST." }, 405);
     if (origen && !permitido) return resp({ error: "Origen no permitido." }, 403);
     if (Number(request.headers.get("Content-Length") || 0) > 6000000) return resp({ error: "Pedido demasiado grande." }, 413);
+    // Contador de consultas respondidas (KV con el nombre CONTADOR; si no está, no cuenta nada)
+    if (new URL(request.url).pathname === "/contador") {
+      const total = env.CONTADOR ? Number(await env.CONTADOR.get("respondidas")) || 0 : null;
+      return resp({ total });
+    }
     if (env.LIMITE) {
       const { success } = await env.LIMITE.limit({ key: request.headers.get("CF-Connecting-IP") || "sin-ip" });
       if (!success) return resp({ error: "Hiciste muchas preguntas seguidas. Esperá un minuto y probá de nuevo." }, 429);
@@ -283,7 +289,12 @@ export default {
       { maxTok: 1800, segundos: 90, pensar: "high" });
     if (r.error) return resp({ error: "Las IA están saturadas en este momento. Probá en un rato; mientras, revisá las normas de abajo.",
       usadas, saltadas: saltadas.concat(r.errores || []) }, 502);
-    return resp({ respuesta: r.texto, usadas, modelo: r.modelo, saltadas: [...new Set(saltadas.concat(r.errores || []))],
+    let total = null;
+    if (env.CONTADOR) {
+      total = (Number(await env.CONTADOR.get("respondidas")) || 0) + 1;
+      ctx.waitUntil(env.CONTADOR.put("respondidas", String(total)));
+    }
+    return resp({ total, respuesta: r.texto, usadas, modelo: r.modelo, saltadas: [...new Set(saltadas.concat(r.errores || []))],
       agentes: lectores.map((a) => ({ grupo: NOMBRE_GRUPO[a.grupo], leidas: a.leidas, normas: a.normas.map((c) => c.codigo), modelo: a.modelo })),
       enlazador: en.modelo || null });
   },
