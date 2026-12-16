@@ -111,9 +111,32 @@ def codigo_tpr(r):
              "Decreto 2070": "Decreto PY 2070/2004 (sede del TPR)", "Ley 3035": "Ley PY 3035 (Acuerdo de Sede del TPR)"}
     if t.startswith("Reglas tal"): return f"Reglas del TAL ({a})"
     return next((v for k, v in otros.items() if k in t), t)
+CASOS = {"Laudo br 01": "Licencias de importación: Comunicados DECEX 37/97 y SECEX 7/98 (Argentina c/ Brasil)",
+         "Laudo br 02": "Subsidios a la producción y exportación de carne de cerdo (Argentina c/ Brasil)",
+         "Laudo br 03": "Salvaguardia sobre productos textiles, Res. 861/99 (Brasil c/ Argentina)",
+         "Laudo br 04": "Antidumping a pollos enteros de Brasil, Res. 574/2000 (Brasil c/ Argentina)",
+         "Laudo br 05": "Restricciones de acceso al mercado argentino de bicicletas uruguayas (Uruguay c/ Argentina)",
+         "Laudo br 06": "Prohibición de importar neumáticos remoldeados (Uruguay c/ Brasil)",
+         "Laudo br 07": "Obstáculos al ingreso de fitosanitarios argentinos; no incorporación de Res. GMC (Argentina c/ Brasil)",
+         "Laudo br 08": "IMESI (impuesto específico interno) a los cigarrillos (Paraguay c/ Uruguay)",
+         "Laudo br 09": "Régimen de estímulo a la industrialización de lana (Argentina c/ Uruguay)",
+         "Laudo br 10": "Medidas discriminatorias y restrictivas al comercio de tabaco (Uruguay c/ Brasil)",
+         "Laudo arb revocado": "Prohibición de importar neumáticos remoldeados (Uruguay c/ Argentina); revocado por el Laudo TPR 01/2005",
+         "Laudo arb omision": "Cortes de rutas de acceso a los puentes internacionales San Martín y Artigas (Uruguay c/ Argentina)",
+         "Laudo 01 2005": "Neumáticos remoldeados (Uruguay c/ Argentina): recurso de revisión",
+         "Laudo 01 2006": "Neumáticos remoldeados (Uruguay c/ Argentina): aclaratoria",
+         "Laudo 02 2006": "Cortes de rutas de acceso a los puentes internacionales (Uruguay c/ Argentina): recurso de revisión",
+         "Laudo 01 2007": "Neumáticos remoldeados: proporcionalidad de las medidas compensatorias de Uruguay",
+         "Laudo 01 2008": "Neumáticos remoldeados: divergencia sobre el cumplimiento del Laudo 01/2005 (Ley argentina 26.329)",
+         "Laudo 01 2012": "Suspensión de Paraguay e incorporación de Venezuela: pedido de medidas de urgencia (Paraguay)"}
+def titulo_tpr(r):
+    t = r["titulo"]
+    caso = next((v for k, v in CASOS.items() if t.startswith(k)), None)
+    if caso: return caso + (" — aclaratoria" if "Aclarac" in t else "")
+    return f'{r["tipo"]}: {t}'
 for r in csv.DictReader(open(RAIZ / "indices" / "tpr.csv", encoding="utf-8")):
     if r["tipo"] == "Tratado": continue
-    agregar(codigo_tpr(r), f'{r["tipo"]}: {r["titulo"]}', int(r["anio"]), r["archivo"], "tpr")
+    agregar(codigo_tpr(r), titulo_tpr(r), int(r["anio"]), r["archivo"], "tpr")
 
 for tipo, nombre in (("dec", "fragmentos.json"), ("res", "fragmentos_res.json"), ("dir", "fragmentos_dir.json"), ("tpr", "fragmentos_tpr.json")):
     salida = RAIZ / "docs" / "datos" / nombre
