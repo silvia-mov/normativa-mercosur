@@ -114,6 +114,7 @@ h2.v { color:var(--accent); } h2.r { color:var(--pink); }
 .tpy { width:100%; border-collapse:collapse; font-size:14px; }
 .tpy th, .tpy td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
 .tpy th { color:var(--text2); font-weight:600; }
+.tpy.corta tbody tr:nth-child(n+6) { display:none; }
 .twrap { overflow-x:auto; }
 
 /* Tipografía: Public Sans en todo (títulos, cifras y texto) */
@@ -244,6 +245,7 @@ small { font-size: max(12px, .75em); }
   <h2 class="sec">MERCOSUR en Paraguay</h2>
   <p class="todo">Notas de la Cancillería a la Secretaría del MERCOSUR y decretos del Poder Ejecutivo sobre la incorporación de normas al derecho paraguayo, tal como los publica la Secretaría junto a las decisiones de cada año. Es una muestra, no la lista completa: para saber si una norma está vigente en Paraguay, consultá el sitio oficial. Los datos de cada fila salen del nombre del archivo; abrí el texto para ver qué normas incorpora.</p>
   <div class="twrap"><table class="tpy" id="t-py"><thead><tr><th>Decisiones de</th><th>Documento</th><th>Año</th><th>Decisión que nombra</th><th>Texto</th></tr></thead><tbody></tbody></table></div>
+  <button type="button" id="py-mas" hidden style="margin-top:10px">Ver todas</button>
 </main>
 
 <footer>
@@ -493,6 +495,10 @@ fetch("datos/catalogo.json").then((r) => r.json()).then((cat) => {
 // ---------- MERCOSUR en Paraguay
 fetch("datos/paraguay.json").then((r) => r.json()).then((filas) => {
   $("t-py").querySelector("tbody").innerHTML = filas.map((f) => `<tr><td>${f.anio_decisiones}</td><td>${escapar(f.tipo)}${f.numero ? " N° " + escapar(f.numero) : ""}</td><td>${f.anio_documento || "–"}</td><td>${f.decision_en_el_nombre ? "Dec. CMC " + f.decision_en_el_nombre : "ver texto"}</td><td><a href="${f.url}" target="_blank" rel="noopener">Abrir</a>${f.ocr ? " <small>(escaneado)</small>" : ""}</td></tr>`).join("");
+  // Se muestran las 5 primeras filas; el botón despliega o pliega el resto
+  const t = $("t-py"), b = $("py-mas");
+  if (filas.length > 5) { t.classList.add("corta"); b.hidden = false; b.textContent = `Ver las ${filas.length} filas`;
+    b.onclick = () => { const corta = t.classList.toggle("corta"); b.textContent = corta ? `Ver las ${filas.length} filas` : "Mostrar menos"; }; }
 }).catch(() => {});
 </script>
 <script>
