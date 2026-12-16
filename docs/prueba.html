@@ -286,10 +286,12 @@ function avisar() {
 
 const cargar = (archivo) => fetch(archivo).then((r) => { if (!r.ok) throw new Error(archivo); return r.json(); });
 // Se habilita la pregunta recién cuando cargaron las tres colecciones, para no buscar en una parte.
+const TEXTO = [];
 const ARCHIVOS = ["datos/fragmentos.json", "datos/fragmentos_res.json", "datos/fragmentos_dir.json"];
 Promise.all(ARCHIVOS.map((a) => cargar(a).then((x) => { cargadas++; $("estado").textContent = `Cargando las normas… (${cargadas} de 3)`; return x; })))
   .then((todos) => {
     todos.forEach(sumar);
+    for (const [n, t] of DATOS.fragmentos) TEXTO[n] = (TEXTO[n] ? TEXTO[n] + "\n" : "") + t;   // texto de cada norma, para los agentes
     $("pregunta").disabled = $("enviar").disabled = false;
     $("ejemplos").hidden = false;
     avisar();
@@ -347,7 +349,7 @@ function fuentesV2(codigos) {
   const TIPOS = { dec: "Decisión CMC", res: "Resolución GMC", dir: "Directiva CCM", trat: "Tratado" };
   const items = codigos.map((c) => DATOS.normas.find((x) => x[0] === c)).filter(Boolean).map(([codigo, titulo, , url, tipo, vig]) =>
     `<li><span class="tipo-n ${tipo}">${TIPOS[tipo]}</span><a href="${url}" target="_blank" rel="noopener">${escapar(codigo)}</a>: ${escapar(titulo)}${vig === "Derogada" ? ' <span class="deroga">derogada</span>' : ""}</li>`).join("");
-  return items ? `<div class="fuentes"><b>Normas que leyó</b><ol>${items}</ol></div>` : "";
+  return items ? `<div class="fuentes"><b>Normas en las que se basó</b><ol>${items}</ol></div>` : "";
 }
 $("form").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -384,15 +386,15 @@ $("form").addEventListener("submit", async (e) => {
       const fuertes = (l) => l.filter((e) => e[1] !== "cita").slice(-8);
       return [...fuertes(x.sale).map(([o, r]) => `${r} ${o}`), ...fuertes(x.entra).map(([o, r]) => `${r === "deroga" ? "derogada" : r === "modifica" ? "modificada" : r === "prorroga" ? "prorrogada" : "reglamentada"} por ${o}`)].join("; "); };
     const cand = (n, extra = {}) => { const [codigo, titulo, anio, url, tipoN, vigencia] = DATOS.normas[n];
-      return { codigo, titulo, anio, ruta: rutaDe(url), vigencia, tipo: tipoN, rels: rels(codigo), ...extra }; };
+      return { codigo, titulo, anio, ruta: rutaDe(url), vigencia, tipo: tipoN, rels: rels(codigo), texto: TEXTO[n] || "", ...extra }; };
     const candidatos = ns.map((n) => cand(n));
     // Familia de cada candidata (mapa de relaciones): normas posteriores que la derogan, modifican, prorrogan o reglamentan
     if (REL) { const idx = new Map(DATOS.normas.map((x, i) => [x[0], i]));
-      for (const c of candidatos.slice(0, 30)) for (const [otra, tipoRel] of (REL[c.codigo]?.entra || []).filter((e) => ACTUA[e[1]]).slice(-12)) {
+      for (const c of candidatos.slice()) for (const [otra, tipoRel] of (REL[c.codigo]?.entra || []).filter((e) => ACTUA[e[1]]).slice(-6)) {
         const i = idx.get(otra); if (i == null) continue;
         candidatos.push(cand(i, { de: c.codigo, rel: tipoRel })); } }
-    const r = await pedir({ paso: "responder", pregunta, candidatos: candidatos.slice(0, 200) }, 170);
-    const ag = (r.j.agentes || []).map((a) => `${escapar(a.grupo)} (${a.normas.length})`).join(", ");
+    const r = await pedir({ paso: "responder", pregunta, candidatos: candidatos.slice(0, 160) }, 200);
+    const ag = (r.j.agentes || []).map((a) => `${escapar(a.grupo)} (leyó ${a.leidas ?? "?"}, usó ${a.normas.length})`).join(" · ");
     const info = r.j.modelo ? `<p class="nota-ia">${ag ? "Agentes lectores: " + ag + " · " : ""}Respondió: ${escapar(r.j.modelo)}${(r.j.saltadas || []).length ? " · saturadas: " + escapar(r.j.saltadas.join(", ")) : ""}</p>` : "";
     caja.innerHTML = r.ok ? formatear(r.j.respuesta) + fuentesV2(r.j.usadas || []) + info
                           : `<p>${escapar(r.j.error || "El asistente no pudo responder.")}</p>` + fuentesV2(r.j.usadas || candidatos.slice(0, 6).map((c) => c.codigo));
