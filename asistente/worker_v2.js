@@ -88,6 +88,7 @@ async function llamar(p, sistema, usuario, { json = false, maxTok = 1800, segund
       const cuerpo = { model: p.modelo, temperature: 0.2, max_tokens: maxTok + 1500,
         messages: [{ role: "system", content: sistema }, { role: "user", content: usuario }] };
       if (json) cuerpo.response_format = { type: "json_object" };
+      if (p.id.startsWith("gemini")) cuerpo.reasoning_effort = json ? "none" : "low";   // menos "pensamiento" = menos cortes por tiempo
       r = await fetch(p.url, { method: "POST", signal: AbortSignal.timeout(segundos * 1000),
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${p.clave}` }, body: JSON.stringify(cuerpo) });
       if (!r.ok) return { error: true, estado: r.status };
@@ -147,9 +148,9 @@ export default {
 
     // Paso 1: planear las búsquedas
     if (d.paso === "planear") {
-      const r = await cadena(env, PLANEAR, () => `PREGUNTA: ${pregunta}`, { json: true, maxTok: 400, segundos: 20 });
+      const r = await cadena(env, PLANEAR, () => `PREGUNTA: ${pregunta}`, { json: true, maxTok: 400, segundos: 30 });
       const busquedas = r.error ? [] : (leerJSON(r.texto)?.busquedas || []).map((b) => corto(b, 150)).filter(Boolean).slice(0, 5);
-      return resp({ busquedas, modelo: r.modelo || null });   // sin búsquedas, la página usa la pregunta tal cual
+      return resp({ busquedas, modelo: r.modelo || null, saltadas: r.errores || [] });   // sin búsquedas, la página usa la pregunta tal cual
     }
 
     // Paso 2: elegir, leer y responder

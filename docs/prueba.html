@@ -361,7 +361,10 @@ $("form").addEventListener("submit", async (e) => {
   $("enviar").disabled = true;
   try {
     let busquedas = [];
-    try { const p = await pedir({ paso: "planear", pregunta }, 30); busquedas = p.j.busquedas || []; } catch {}
+    for (let intento = 0; intento < 2 && !busquedas.length; intento++) {   // si la IA está saturada, se intenta una vez más
+      try { const p = await pedir({ paso: "planear", pregunta }, 70); busquedas = p.j.busquedas || []; } catch {}
+      if (!busquedas.length && intento === 0) { caja.innerHTML = "<p>La IA está ocupada; Commun[ia] lo intenta de nuevo…</p>"; await new Promise((ok) => setTimeout(ok, 2500)); }
+    }
     const todas = [pregunta, ...busquedas];
     // Si la pregunta nombra una norma, va primero
     const nombradas = [];
