@@ -106,7 +106,8 @@ async function llamar(p, sistema, usuario, { json = false, maxTok = 1800, segund
 async function cadena(env, sistema, armar, opciones) {
   const errores = [];
   let lista = proveedores(env);
-  if (opciones.primero) lista = [...lista.filter((p) => p.id === opciones.primero), ...lista.filter((p) => p.id !== opciones.primero)];
+  const primero = opciones.primero || env.PRIMERO || "deepseek";
+  lista = [...lista.filter((p) => p.id === primero), ...lista.filter((p) => p.id !== primero)];
   for (const p of lista) {
     const res = await llamar(p, sistema, armar(p), opciones);
     if (!res.error) return { ...res, modelo: `${p.id} (${p.modelo})`, errores };
@@ -195,7 +196,7 @@ export default {
       return `NORMAS:\n\n${bloque}\n\nPREGUNTA: ${pregunta}`;
     };
     // La respuesta final la escribe DeepSeek si tiene clave (responde mejor); planear y elegir quedan en Gemini (gratis).
-    const r = await cadena(env, RESPONDER, armar, { maxTok: 1800, segundos: 60, primero: env.PRIMERO_RESPONDER || "deepseek" });
+    const r = await cadena(env, RESPONDER, armar, { maxTok: 1800, segundos: 60 });
     if (r.error) return resp({ error: "Las IA gratuitas están saturadas en este momento. Probá en un rato; mientras, revisá las normas de abajo.",
       usadas: normas.map((c) => c.codigo) }, 502);
     return resp({ respuesta: r.texto, usadas: normas.map((c) => c.codigo), modelo: r.modelo,
