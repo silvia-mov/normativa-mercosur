@@ -88,7 +88,7 @@ async function llamar(p, sistema, usuario, { json = false, maxTok = 1800, segund
       const cuerpo = { model: p.modelo, temperature: 0.2, max_tokens: maxTok + 1500,
         messages: [{ role: "system", content: sistema }, { role: "user", content: usuario }] };
       if (json) cuerpo.response_format = { type: "json_object" };
-      if (p.id.startsWith("gemini")) cuerpo.reasoning_effort = json ? "none" : "low";   // menos "pensamiento" = menos cortes por tiempo
+      if (p.id.startsWith("gemini")) cuerpo.reasoning_effort = "low";   // menos "pensamiento" = menos cortes por tiempo
       r = await fetch(p.url, { method: "POST", signal: AbortSignal.timeout(segundos * 1000),
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${p.clave}` }, body: JSON.stringify(cuerpo) });
       if (!r.ok) return { error: true, estado: r.status };
