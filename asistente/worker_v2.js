@@ -6,8 +6,8 @@
 //      trae esas normas COMPLETAS desde GitHub, y la IA responde conectándolas y citando cada una.
 // Cadena de IA: si una se satura (429/5xx) o no contesta, se pasa a la siguiente. Solo se usan las que tienen clave.
 // Secretos (Cloudflare > Worker > Settings > Variables and Secrets), todos opcionales salvo al menos uno:
-//   GEMINI_API_KEY, CEREBRAS_API_KEY, OPENROUTER_API_KEY, NVIDIA_API_KEY, GROQ_API_KEY
-// Variables opcionales para cambiar de modelo sin tocar el código: MODELO_GEMINI, MODELO_CEREBRAS, MODELO_OPENROUTER,
+//   GEMINI_API_KEY, DEEPSEEK_API_KEY (pago), CEREBRAS_API_KEY, OPENROUTER_API_KEY, NVIDIA_API_KEY, GROQ_API_KEY
+// Variables opcionales para cambiar de modelo sin tocar el código: MODELO_GEMINI, MODELO_DEEPSEEK, MODELO_CEREBRAS, MODELO_OPENROUTER,
 //   MODELO_NVIDIA, MODELO_GROQ. Binding opcional LIMITE (Rate Limiting) como en la versión 1.
 
 const ORIGENES = ["https://silvia-mov.github.io"];
@@ -24,6 +24,9 @@ function proveedores(env) {
       url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions" },
     { id: "gemini-lite", clave: env.GEMINI_API_KEY || env.GEMINI_API_KEY_2, modelo: "gemini-flash-lite-latest", car: 400000, tipo: "openai",
       url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions" },
+    // DeepSeek es pago pero barato (deepseek-flash, contexto de 1M); va después de Gemini para gastar solo cuando Gemini falla
+    { id: "deepseek", clave: env.DEEPSEEK_API_KEY, modelo: env.MODELO_DEEPSEEK || "deepseek-flash", car: 200000, tipo: "openai",
+      url: "https://api.deepseek.com/chat/completions" },
     { id: "cerebras", clave: env.CEREBRAS_API_KEY, modelo: env.MODELO_CEREBRAS || "gpt-oss-120b", car: 90000, tipo: "openai",
       url: "https://api.cerebras.ai/v1/chat/completions" },
     { id: "openrouter", clave: env.OPENROUTER_API_KEY, modelo: env.MODELO_OPENROUTER || "openrouter/free", car: 90000, tipo: "openai",
