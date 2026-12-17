@@ -11,7 +11,9 @@
 //   GEMINI_API_KEY, DEEPSEEK_API_KEY (pago), CEREBRAS_API_KEY, OPENROUTER_API_KEY, NVIDIA_API_KEY, GROQ_API_KEY
 // Variables opcionales para cambiar de modelo sin tocar el código: MODELO_GEMINI, MODELO_DEEPSEEK, MODELO_CEREBRAS, MODELO_OPENROUTER,
 //   MODELO_NVIDIA, MODELO_GROQ. Binding opcional LIMITE (Rate Limiting) como en la versión 1.
-// Contador: POST /contador -> {total} (KV CONTADOR, clave "respondidas"), se suma 1 por respuesta.
+// Contador: POST /contador -> {total, cupo, usadas_mes, quedan, mes} (KV CONTADOR: "respondidas" y "mes-AAAA-MM").
+// Cupo mensual: variable CUPO_MENSUAL (por defecto 50). Al llegar al cupo, "planear" y "responder" devuelven 429
+// hasta el día 1 del mes siguiente (hora de Paraguay, UTC-3).
 // Aporte voluntario: {paso: "alias", token} -> verifica el captcha (TURNSTILE_SECRET) y devuelve ALIAS_DONACION.
 
 const ORIGENES = ["https://silvia-mov.github.io"];
@@ -171,10 +173,14 @@ export default {
     if (request.method !== "POST") return resp({ error: "Usá POST." }, 405);
     if (origen && !permitido) return resp({ error: "Origen no permitido." }, 403);
     if (Number(request.headers.get("Content-Length") || 0) > 6000000) return resp({ error: "Pedido demasiado grande." }, 413);
-    // Contador de consultas respondidas (KV con el nombre CONTADOR; si no está, no cuenta nada)
+    // Contador de consultas respondidas y cupo del mes (KV con el nombre CONTADOR; si no está, no cuenta nada)
+    const ahoraPY = new Date(Date.now() - 3 * 3600 * 1000);
+    const claveMes = "mes-" + ahoraPY.toISOString().slice(0, 7);
+    const cupo = Number(env.CUPO_MENSUAL) || 50;
+    const usadasMes = env.CONTADOR ? Number(await env.CONTADOR.get(claveMes)) || 0 : 0;
     if (new URL(request.url).pathname === "/contador") {
       const total = env.CONTADOR ? Number(await env.CONTADOR.get("respondidas")) || 0 : null;
-      return resp({ total });
+      return resp({ total, cupo, usadas_mes: usadasMes, quedan: Math.max(0, cupo - usadasMes), mes: claveMes.slice(4) });
     }
     if (env.LIMITE) {
       const { success } = await env.LIMITE.limit({ key: request.headers.get("CF-Connecting-IP") || "sin-ip" });
@@ -202,6 +208,8 @@ export default {
     if (!pregunta) return resp({ error: "Falta la pregunta." }, 400);
 
     // Paso 1: planear las búsquedas
+    if ((d.paso === "planear" || d.paso === "responder") && env.CONTADOR && usadasMes >= cupo)
+      return resp({ error: `Ya se usaron las ${cupo} consultas de este mes. Commun[ia] vuelve a responder el día 1 del mes que viene; mientras, podés buscar y descargar las normas más abajo.`, agotado: true, cupo, quedan: 0 }, 429);
     if (d.paso === "planear") {
       const r = await cadena(env, PLANEAR, () => `PREGUNTA: ${pregunta}`, { json: true, maxTok: 400, segundos: 30 });
       const lista = r.error ? null : leerJSON(r.texto)?.busquedas;
@@ -289,12 +297,14 @@ export default {
       { maxTok: 1800, segundos: 90, pensar: "high" });
     if (r.error) return resp({ error: "Las IA están saturadas en este momento. Probá en un rato; mientras, revisá las normas de abajo.",
       usadas, saltadas: saltadas.concat(r.errores || []) }, 502);
-    let total = null;
+    let total = null, quedan = null;
     if (env.CONTADOR) {
       total = (Number(await env.CONTADOR.get("respondidas")) || 0) + 1;
-      ctx.waitUntil(env.CONTADOR.put("respondidas", String(total)));
+      quedan = Math.max(0, cupo - (usadasMes + 1));
+      ctx.waitUntil(Promise.all([env.CONTADOR.put("respondidas", String(total)),
+        env.CONTADOR.put(claveMes, String(usadasMes + 1), { expirationTtl: 60 * 60 * 24 * 70 })]));
     }
-    return resp({ total, respuesta: r.texto, usadas, modelo: r.modelo, saltadas: [...new Set(saltadas.concat(r.errores || []))],
+    return resp({ total, cupo, quedan, respuesta: r.texto, usadas, modelo: r.modelo, saltadas: [...new Set(saltadas.concat(r.errores || []))],
       agentes: lectores.map((a) => ({ grupo: NOMBRE_GRUPO[a.grupo], leidas: a.leidas, normas: a.normas.map((c) => c.codigo), modelo: a.modelo })),
       enlazador: en.modelo || null });
   },
