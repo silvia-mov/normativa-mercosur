@@ -1,23 +1,23 @@
 {
- "ultima_norma": "Directiva CCM 244/2026",
- "ultima_fecha": "17/11/2026",
+ "ultima_norma": "Directiva CCM 266/2026",
+ "ultima_fecha": "15/12/2026",
  "publicadas": {
-  "res": 2183,
-  "dir": 1934
+  "res": 2199,
+  "dir": 1956
  },
  "con_texto": {
-  "res": 2181,
-  "dir": 1933
+  "res": 2197,
+  "dir": 1955
  },
  "en_buscador": {
-  "dec": 1135,
-  "res": 2174,
-  "dir": 1932,
+  "dec": 1144,
+  "res": 2190,
+  "dir": 1954,
   "tpr": 66
  },
  "recortadas": {
   "dec": 31,
-  "res": 258,
+  "res": 260,
   "dir": 40,
   "tpr": 2
  },

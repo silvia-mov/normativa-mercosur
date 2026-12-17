@@ -8,12 +8,12 @@ ordenadas con nombres claros, para leerlas, buscarlas y analizarlas con cualquie
 
 | | |
 |---|---|
-| Decisiones | 1.130 (1991–2026), todas con su texto completo en español |
+| Decisiones | 1.139 (1991–2026), todas con su texto completo en español |
 | Archivos de texto | 1.322 (textos, fe de erratas, anexos y planillas) |
 | Notas y decretos de incorporación de Paraguay | 24 |
 | Índice de decisiones | [`indice_decisiones.csv`](indice_decisiones.csv) y [`indice_decisiones.xlsx`](indice_decisiones.xlsx) |
-| Resoluciones GMC | 2.183 publicadas (1991–2026); 2.181 con archivo y texto (2.165 en español) |
-| Directivas CCM | 1.934 publicadas (1994–2026); 1.933 con archivo y texto (1.931 en español) |
+| Resoluciones GMC | 2.199 publicadas (1991–2026); 2.197 con archivo y texto (2.181 en español) |
+| Directivas CCM | 1.956 publicadas (1994–2026); 1.955 con archivo y texto (1.953 en español) |
 | Índice de resoluciones y directivas | [`indices/indice_normativa_mercosur.xlsx`](indices/indice_normativa_mercosur.xlsx) y [`.csv`](indices/indice_normativa_mercosur.csv): fecha, vigencia, idioma, archivo, texto y números faltantes por año |
 | Archivos originales (Word/PDF) | releases [`resoluciones_gmc`](https://github.com/silvia-mov/normativa-mercosur/releases/tag/resoluciones_gmc) y [`directivas_ccm`](https://github.com/silvia-mov/normativa-mercosur/releases/tag/directivas_ccm), un zip por década |
 

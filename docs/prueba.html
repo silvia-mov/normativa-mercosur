@@ -147,7 +147,7 @@ small { font-size: max(12px, .75em); }
   <div class="wrap">
     <div class="marca"><img src="logo.svg" alt=""><span><b>Normas MERCOSUR</b><br><small>Asistente de consultas · proyecto independiente</small></span></div>
     <div class="heroflex"><div><h1>Hola, soy <em>Commun[ia]</em>: tu asistente para la normativa MERCOSUR</h1>
-    <p class="lead">Preguntá y obtené respuestas basadas solo en el texto de las normas del MERCOSUR (1991–2026), con la norma citada: 1.130 decisiones del Consejo del Mercado Común, 2.181 resoluciones del Grupo Mercado Común (de 2.183 publicadas; 2 sin archivo) y 1.933 directivas de la Comisión de Comercio (de 1.934 publicadas).</p>
+    <p class="lead">Preguntá y obtené respuestas basadas solo en el texto de las normas del MERCOSUR (1991–2026), con la norma citada: 1.139 decisiones del Consejo del Mercado Común, 2.197 resoluciones del Grupo Mercado Común (de 2.183 publicadas; 2 sin archivo) y 1.955 directivas de la Comisión de Comercio (de 1.934 publicadas).</p>
     <p style="margin-top:6px;font-size:15px;color:var(--text2,#615a5b)">Commun[ia] viene del latín <i>communia</i>, «las cosas comunes», y sale del nombre del bloque: Mercado <b>COMÚN</b> + <b>IA</b>.</p></div><img class="mascota" src="communia.svg?v=2" alt="Commun[ia], la asistente"></div>
   </div>
 </header>
@@ -212,19 +212,19 @@ small { font-size: max(12px, .75em); }
 
   <h2 class="sec">Descargá una norma en texto</h2>
   <div class="dl">
-    <div class="dlc c1" data-tipo="dec"><h3>Decisiones</h3><p>Consejo del Mercado Común: 1.130 decisiones (1991–2026).</p>
+    <div class="dlc c1" data-tipo="dec"><h3>Decisiones</h3><p>Consejo del Mercado Común: 1.139 decisiones (1991–2026).</p>
       <div class="sel"><select class="anio" aria-label="Año de la norma (decisiones)" disabled><option value="">Año</option></select><select class="num" aria-label="Número de la norma (decisiones)" disabled><option value="">Número</option></select></div>
       <p class="elegida"></p>
       <button type="button" class="bajar" disabled>Descargar .txt</button>
       <div class="extras"></div>
       <a class="orig" hidden target="_blank" rel="noopener">Ver el original (PDF/Word) en el sitio del MERCOSUR ↗</a></div>
-    <div class="dlc c2" data-tipo="res"><h3>Resoluciones</h3><p>Grupo Mercado Común: 2.181 resoluciones (1991–2026).</p>
+    <div class="dlc c2" data-tipo="res"><h3>Resoluciones</h3><p>Grupo Mercado Común: 2.197 resoluciones (1991–2026).</p>
       <div class="sel"><select class="anio" aria-label="Año de la norma (resoluciones)" disabled><option value="">Año</option></select><select class="num" aria-label="Número de la norma (resoluciones)" disabled><option value="">Número</option></select></div>
       <p class="elegida"></p>
       <button type="button" class="bajar" disabled>Descargar .txt</button>
       <div class="extras"></div>
       <a class="orig" hidden target="_blank" rel="noopener">Ver el original (PDF/Word) en el sitio del MERCOSUR ↗</a></div>
-    <div class="dlc c3" data-tipo="dir"><h3>Directivas</h3><p>Comisión de Comercio: 1.933 directivas (1994–2026).</p>
+    <div class="dlc c3" data-tipo="dir"><h3>Directivas</h3><p>Comisión de Comercio: 1.955 directivas (1994–2026).</p>
       <div class="sel"><select class="anio" aria-label="Año de la norma (directivas)" disabled><option value="">Año</option></select><select class="num" aria-label="Número de la norma (directivas)" disabled><option value="">Número</option></select></div>
       <p class="elegida"></p>
       <button type="button" class="bajar" disabled>Descargar .txt</button>
@@ -237,7 +237,7 @@ small { font-size: max(12px, .75em); }
     <div class="ley"><span style="--c:#284b63">Decisiones (CMC)</span><span style="--c:#8c8486">Resoluciones (GMC)</span><span style="--c:#1f4f52">Directivas (CCM)</span></div>
     <div id="g-anios" role="img" aria-label="Gráfico de barras apiladas: normas aprobadas por año, 1991 a 2026, por tipo"></div>
   </div>
-  <p class="nota-g" id="g-nota">Normas con texto disponible, por año de aprobación. 2026: hasta el 17 de noviembre. Fuente: elaboración propia con la normativa publicada por la Secretaría del MERCOSUR.</p>
+  <p class="nota-g" id="g-nota">Normas con texto disponible, por año de aprobación. 2026: hasta el 15 de diciembre. Fuente: elaboración propia con la normativa publicada por la Secretaría del MERCOSUR.</p>
 
   <div class="graf" style="margin-top:22px"><iframe class="dw-embed" data-dw="https://datawrapper.dwcdn.net/ldctX/" title="Normas del MERCOSUR vigentes y derogadas por año (gráfico interactivo)" aria-label="Gráfico interactivo" src="https://datawrapper.dwcdn.net/ldctX/" scrolling="no" frameborder="0" style="width:0;min-width:100% !important;border:none;" height="520" loading="lazy"></iframe></div>
   <p class="nota-g">Más gráficos en <a href="https://silvia-mov.github.io/graficos/">El comercio exterior de Paraguay en gráficos</a>.</p>
@@ -490,7 +490,7 @@ fetch("datos/catalogo.json").then((r) => r.json()).then((cat) => {
   });
   $("g-anios").innerHTML = svg + "</svg>";
   const imax = tot.indexOf(Math.max(...tot));
-  $("g-nota").textContent = `Normas con texto disponible, por año de aprobación (el año con más normas fue ${anios[imax]}, con ${tot[imax]}). 2026: hasta el 17 de noviembre, en color más claro. Pasá el mouse por una barra para ver el número. Fuente: elaboración propia con la normativa publicada por la Secretaría del MERCOSUR.`;
+  $("g-nota").textContent = `Normas con texto disponible, por año de aprobación (el año con más normas fue ${anios[imax]}, con ${tot[imax]}). 2026: hasta el 15 de diciembre, en color más claro. Pasá el mouse por una barra para ver el número. Fuente: elaboración propia con la normativa publicada por la Secretaría del MERCOSUR.`;
 }).catch(() => {});
 
 // ---------- MERCOSUR en Paraguay

@@ -1,0 +1,513 @@
+Decisión CMC N° 13/26
+Título: REGLAMENTO DE ORGANIZACIÓN Y FUNCIONAMIENTO DEL SISTEMA DE INTERCAMBIO DE INFORMACIÓN DE SEGURIDAD DEL MERCOSUR (SISME) (DEROGACIÓN DE LA DECISIÓN CMC N° 19/18)
+Tipo de documento: texto
+Archivo original: 116401_ATTKMEP4.docx
+Conversión a texto: Word
+Fuente: Secretaría del MERCOSUR, normativa (https://www.mercosur.int/documentos/normativa/).
+----------------------------------------------------------------------
+﻿
+
+MERCOSUR/CMC/DEC. Nº 13/26
+
+REGLAMENTO DE ORGANIZACIÓN Y FUNCIONAMIENTO DEL SISTEMA DE INTERCAMBIO DE INFORMACIÓN DE SEGURIDAD DEL
+MERCOSUR (SISME)
+(DEROGACIÓN DE LA DECISIÓN CMC N° 19/18)
+
+VISTO: El Tratado de Asunción, el Protocolo de Ouro Preto y las Decisiones N° 36/04, 17/17 y 19/18 del Consejo del Mercado Común.
+
+CONSIDERANDO:
+
+Que el Sistema de Intercambio de Información de Seguridad del MERCOSUR (SISME) fue creado como herramienta de cooperación y asistencia recíproca entre los Estados Partes, por medio de las fuerzas de seguridad, policiales y demás organismos comprometidos con la seguridad de la región, con vistas a combatir todas las formas de crimen organizado.
+
+Que es necesario actualizar el Reglamento de Organización y Funcionamiento del SISME en función de los nuevos desarrollos tecnológicos. 
+
+
+EL CONSEJO DEL MERCADO COMÚN
+DECIDE:
+
+Art. 1 - Aprobar el “Reglamento de organización y funcionamiento del Sistema de intercambio de Información de Seguridad del MERCOSUR (SISME)”, que consta como Anexo y forma parte de la presente Decisión.
+
+Art. 2 - Derogar la Decisión CMC N° 19/18.
+
+Art. 3 - Esta Decisión no necesita ser incorporada al ordenamiento jurídico de los Estados Partes, por reglamentar aspectos de la organización o del funcionamiento del MERCOSUR.
+
+LXIX CMC - Montevideo, 03/XII/26
+
+ANEXO 
+
+REGLAMENTO DE ORGANIZACIÓN Y FUNCIONAMIENTO DEL SISTEMA DE INTERCAMBIO DE INFORMACIÓN DE SEGURIDAD DEL
+MERCOSUR (SISME)
+
+CAPÍTULO I - CONSIDERACIONES GENERALES
+
+Artículo 1 - Objeto y alcance
+
+La organización y funcionamiento del Sistema de Intercambio de Información de Seguridad del MERCOSUR (SISME), se rige por las disposiciones del presente Reglamento.
+
+El presente Reglamento tiene por objetivo optimizar y actualizar el funcionamiento del SISME, mediante procedimientos administrativos y de seguridad, apoyados en medios informáticos y de comunicaciones de última tecnología que permitan organizar, controlar y dinamizar sus actividades operativas.
+
+El alcance del sistema comprende el procesamiento de información relacionada con personas, vehículos, armas y otros requerimientos que se determinen, asegurando intercambios oportunos, relevantes, válidos y confiables.
+
+Artículo 2 - Principios rectores
+
+El SISME se rige por los principios de legalidad, cooperación, reciprocidad, proporcionalidad, finalidad legítima, protección de los derechos humanos, tutela de datos personales, integridad, coherencia, consistencia y accesibilidad permanente de la información, así como la seguridad, disponibilidad, y redundancia y neutralidad tecnológica.
+
+Estos principios son complementarios de los principios específicos en materia de protección de datos establecidos en el Capítulo VI del presente Reglamento.
+
+Artículo 3 - Definiciones
+
+A los efectos del presente Reglamento se entiende por:
+
+    a) Consultado: el Nodo Enlace, Nodo Gestor o usuario autorizado que recibe una consulta a través del SISME, y que responde dentro de los plazos y condiciones establecidas en el presente Reglamento.
+
+    b) Consultante: el Nodo Enlace, Nodo Gestor o usuario autorizado que inicia una consulta a través del SISME respecto de datos o verificaciones bajo su competencia, identificando al usuario, la finalidad y el marco jurídico habilitante conforme el presente Reglamento.
+
+    c) Datos biométricos: datos personales obtenidos mediante técnicas específicas relacionadas con características físicas, fisiológicas o conductuales de una persona, que permitan o confirmen la identificación única de dicha persona.
+
+    d) Datos personales: toda información relativa a una persona física identificada o identificable que sea objeto de tratamiento en el marco del SISME.
+
+    e) Incidente de seguridad con impacto regional: acontecimiento adverso o amenaza que comprometa la confidencialidad, integridad o disponibilidad de la información o de los sistemas del SISME y que afecte simultáneamente a más de un Estado Parte, interrumpiendo o poniendo en riesgo las operaciones del sistema, la coordinación entre los Estados o la continuidad del servicio en el nivel regional.
+
+    f) Información estructurada: información contenida en bases de datos o registros electrónicos con formato definido, susceptible de ser consultada y transmitida de manera automatizada a través del SISME.
+
+    g) Información no estructurada: información que no se encuentra en formato de base de datos o carece de estructura digital uniforme pero que puede ser intercambiada a través del SISME mediante procedimientos compatibles y medidas de seguridad adecuadas.
+
+    h) Partes: Estados Partes del MERCOSUR y, eventualmente, Estados Asociados u otros organismos que oportunamente firmen convenio de intercambio de información con el MERCOSUR, de conformidad con lo establecido en el artículo 2 de la Decisión CMC N° 36/04.
+
+    i) Sistema de Intercambio de Información de Seguridad del MERCOSUR (SISME): plataforma de interoperabilidad que conecta los sistemas nacionales de las Partes para el intercambio de información en tiempo real con un mecanismo seguro y estandarizado de interconexión entre nodos nacionales.
+
+CAPÍTULO II - ESTRUCTURA DEL SISTEMA
+
+Artículo 4 - Composición del SISME
+
+El SISME está integrado por:
+
+a) Nodo Central SISME: ubicado en la Secretaría del MERCOSUR, centraliza las comunicaciones desde y hacia los Nodos Enlace y presta los servicios de intercambio de información. Es responsable de la administración tecnológica central, el mantenimiento de la plataforma, la coordinación operativa y la aplicación de medidas de seguridad a nivel regional.
+
+b) Nodos Enlace: estructuras designadas por cada Parte, encargadas de concentrar la comunicación desde y hacia el Nodo Central SISME e internamente con las bases de datos propias y/o descentralizadas de sus Nodos Gestores. Actúan como punto único de contacto para el intercambio de información entre la Parte y el sistema.
+
+c) Nodos Gestores: instituciones u organismos que proporcionan y/o acceden a información en el SISME, bajo la coordinación de su respectivo Nodo Enlace, y que son responsables de la exactitud, pertinencia y actualización de los datos que cargan.
+
+d) Usuarios: personas debidamente autorizadas por los organismos competentes para acceder a la información y utilizar los servicios del SISME, conforme a los perfiles y niveles de acceso asignados.
+
+Artículo 5 - Estándares técnicos mínimos
+
+El SISME debe operar sobre una infraestructura tecnológica que cumpla con los estándares de seguridad, disponibilidad, redundancia, trazabilidad y neutralidad tecnológica definidos por el Grupo de Trabajo Especializado Informática y Comunicaciones (GTEIC) dependiente de la Comisión Técnica de la Reunión de Ministros del Interior y de Seguridad (RMIS-CT).
+
+Dichos estándares se actualizarán periódicamente a fin de garantizar la interoperabilidad entre Nodos y la protección adecuada de la información intercambiada.
+
+Artículo 6 - Acceso a la plataforma
+
+Las Partes se comprometen a establecer procedimientos internos armonizados para asegurar el acceso al sistema.
+
+Artículo 7 - Fuentes para interconexión
+
+En caso de que los Estados utilizaran una copia nacional para interconexión con el SISME, deberán garantizar que los datos almacenados en la copia nacional sean idénticos y coherentes con la base de datos fuente y que una búsqueda en su copia nacional produzca un resultado equivalente al de una búsqueda en aquella.
+
+CAPÍTULO III - GERENCIA DEL SISTEMA
+
+Artículo 8 - Grupo de Trabajo Especializado Informática y Comunicaciones (GTEIC)
+
+El GTEIC es el grupo de trabajo encargado de administrar y coordinar el funcionamiento del Nodo Central SISME, sus actualizaciones, su auditoría general y la aplicación de estándares adecuados de seguridad de la información.
+
+También establecerá mecanismos para garantizar el flujo expedito, seguro, ágil y estandarizado de la información en toda la extensión del sistema. Para ello, desarrollará las acciones necesarias que permitan establecer los procedimientos administrativos y operativos, así como gerenciar eficientemente los recursos.
+
+Asimismo, será el encargado de analizar, implementar y diseñar las actualizaciones necesarias en la estructura tecnológica del SISME, entendiendo por esta, el hardware, software y los recursos que permitan satisfacer las necesidades operacionales del sistema.
+
+
+
+
+Artículo 9 - Modificaciones al Sistema
+
+El GTEIC tiene facultades para modificar la arquitectura, el sistema de intercambio de datos y los procedimientos en sus sesiones ordinarias o extraordinarias, debiendo informar tal situación, en forma previa a su implementación, a la Reunión de Ministros del Interior y de Seguridad (RMIS), de acuerdo con su cronograma de prioridades definido.
+
+Artículo 10 - Monitoreo
+
+El GTEIC tiene facultades de monitoreo para asegurar que la información estructurada en toda la extensión del sistema se encuentre disponible en tiempo real.
+
+El monitoreo del Nodo Central SISME podrá ser llevado a cabo por el Nodo Enlace del Estado Parte en ejercicio de la Presidencia Pro Tempore (PPT) o por quien designe la RMIS.
+
+Artículo 11 - Nodo Enlace
+
+Cada Nodo Enlace será administrado por el organismo u organismos que cada Parte designe a tales efectos, como responsable del correcto funcionamiento y de la consistencia, congruencia y accesibilidad de los datos.
+
+El Nodo Enlace designará un funcionario titular y un alterno, especialistas en materia tecnológica, notificando su designación a la PPT y a la gerencia del Nodo Central SISME mediante nota oficial.
+
+Artículo 12 - Nodos Gestores
+
+Los Nodos Gestores serán administrados por cada organismo integrante del sistema, siendo responsables ante el Nodo Enlace de la consistencia y congruencia de la información proporcionada.
+
+El Nodo Gestor designará un funcionario titular y un alterno, especialistas en materia tecnológica, notificando su designación al responsable del Nodo Enlace.
+
+CAPÍTULO IV - SERVICIOS DISPONIBLES
+
+Artículo 13 - Servicios vigentes en la plataforma
+
+El SISME permitirá consultas en tiempo real, de carácter automatizado, entre las autoridades migratorias y de seguridad de las Partes, a fin de verificar de manera inmediata la información contenida en sus respectivos sistemas.
+
+Cada Nodo Enlace deberá proveer una infraestructura informática que permita sistematizar los tipos de información conforme a los términos y condiciones del presente Reglamento sobre personas, vehículos, armas, bienes y otras que se acuerden.
+
+
+Artículo 14 - Intercambio de información complementaria
+
+Los Nodos Enlace y Gestores podrán intercambiar, a través del SISME, información complementaria necesaria para garantizar una cooperación eficaz en materia de seguridad y gestión migratoria.
+
+Cuando la infraestructura de comunicación del SISME no se encuentre disponible, podrán emplearse medios técnicos alternativos, siempre que cuenten con medidas adecuadas de protección de la información.
+
+La información complementaria se utilizará únicamente para los fines que motivaron su transmisión, salvo consentimiento expreso del Estado emisor para un uso diferente.
+Artículo 15 - Incorporación y ampliación de servicios
+
+La incorporación de nuevas categorías de datos o servicios al SISME debe ser aprobada por la RMIS previa evaluación técnica del GTEIC en cuanto a la pertinencia, necesidad, proporcionalidad y seguridad de la información, la cual deberá ser informada al Consejo del Mercado Común (CMC).
+
+Artículo 16 - Información no estructurada
+
+Para el caso de intercambio de información no estructurada, es decir, la que no se encuentre en formato de base de datos o no contenga otro tipo de estructura de datos, las Partes deben implementar todas las medidas necesarias para adecuar sus servicios para que el intercambio de información se realice mediante la plataforma del SISME.
+
+Artículo 17 - Resultados de consultas efectuadas al sistema
+
+Cuando el resultado de una consulta al SISME dé cuenta de una restricción o impedimento no internacional, el consultante comunicará inmediatamente al consultado dicha circunstancia. En caso contrario, el consultado podrá requerir un informe respecto de los motivos de la consulta y de las acciones tomadas basándose en las informaciones obtenidas.
+
+Cuando el resultado de la consulta no indique la existencia de un impedimento o restricción, el consultado, cuando existan razones que lo justifiquen, podrá solicitar al consultante un informe sobre los motivos de la consulta.
+
+Artículo 18 - Nomenclatura común
+
+Los Nodos Gestores deben impulsar todas las medidas necesarias tendientes a establecer una nomenclatura común en sus sistemas nacionales con el fin de facilitar la comprensión de todos los usuarios del SISME al momento de efectuar consultas o verificaciones de información, evitando utilizar un lenguaje o referencias técnicas o normativas que sean difíciles de comprender por todos los involucrados.
+
+
+
+Para interpretar las respuestas obtenidas del SISME respecto de la calificación jurídica de hechos punibles y de las medidas administrativas y/o judiciales que surjan de las mismas, deberá recurrirse a los documentos ya elaborados sobre homologación de delitos del MERCOSUR y glosarios de términos asociados de seguridad del MERCOSUR.
+
+Artículo 19 - Flexibilidad y actualización continua
+
+Los listados de información previstos en los artículos anteriores tienen carácter enunciativo y no limitativo. La evolución de los fenómenos migratorios, las amenazas transnacionales y los avances tecnológicos podrán dar lugar a la ampliación de los servicios del SISME, conforme a los mecanismos de actualización establecidos en el presente Reglamento.
+
+CAPÍTULO V - USO DE LA INFORMACIÓN
+
+Artículo 20 - Uso restringido
+
+La información intercambiada por el SISME es de uso restringido de los organismos competentes.
+
+Artículo 21 - Registro de transacciones sobre el uso del sistema
+
+El sistema debe permitir un registro periódico de la identificación del usuario, el organismo consultante y consultado, la fecha, hora, motivo y contenido de la transacción, conservando los registros durante cinco (5) años en archivos específicos, de forma automática, continua y transparente para los usuarios.
+
+Artículo 22 - Normas aplicables
+
+El uso y tratamiento de la información se hará conforme las disposiciones del Capítulo VI del presente Reglamento, o por la legislación vigente de cada Parte, en caso de que ella establezca un nivel mayor de protección de datos personales. En todos los casos, el uso se realizará sobre la base de la reciprocidad y la celeridad.
+
+CAPÍTULO VI - PROTECCIÓN DE DATOS PERSONALES
+
+Artículo 23 - Marco de regulación y ámbito de aplicación
+
+Respecto a la protección de datos personales, el sistema se rige de acuerdo con las normas vigentes que rigen el SISME, el MERCOSUR y la legislación nacional vigente de cada Estado.
+
+Las disposiciones de este Capítulo se aplicarán a todo tratamiento de datos personales realizado en el marco del SISME, con independencia del lugar de procesamiento. 
+
+
+
+
+Artículo 24 - Principios aplicables al tratamiento de datos personales
+
+El tratamiento de datos personales en el marco del SISME se rige por los siguientes principios:
+
+a) Licitud, lealtad y transparencia: los datos deben ser tratados de manera lícita, leal y transparente, con fundamento normativo válido y conforme a los fines legítimos del sistema.
+
+b) Finalidad determinada y legítima: los datos deben ser recogidos para fines específicos, explícitos y legítimos vinculados a la seguridad pública, la gestión migratoria y la cooperación entre las Partes. No podrán ser tratados ulteriormente de manera incompatible con tales fines.
+
+c) Proporcionalidad y minimización de datos: los datos deben ser adecuados, pertinentes y limitados a lo estrictamente necesario en relación con las finalidades para las que se traten.
+
+d) Exactitud y actualización: los datos deben ser exactos y, cuando sea necesario, actualizados. Las Partes adoptarán todas las medidas razonables para que los datos inexactos o incompletos sean rectificados o suprimidos sin dilación.
+
+e) Calidad: los datos deben ser ciertos, adecuados, pertinentes y no excesivos en relación con la finalidad de cooperación internacional en materia de seguridad. 
+
+f) Limitación temporal: los datos deben conservarse únicamente durante el período necesario para cumplir la finalidad para la cual fueron recogidos.
+
+g) Integridad y confidencialidad: los datos deben ser tratados con medidas técnicas y organizativas adecuadas para garantizar su seguridad, incluida la protección contra el tratamiento no autorizado o ilícito, la pérdida, destrucción o daño accidental, así como contra el acceso, divulgación o modificación no autorizados.
+
+Los Nodos Enlace y Gestores serán responsables del cumplimiento de estas disposiciones.
+
+Artículo 25 - Consentimiento del titular de los datos
+
+Conforme lo disponga el ordenamiento jurídico nacional de cada Estado Parte, podrá no ser necesario el consentimiento del titular de los datos personales tratados en el marco del SISME cuando estos hayan sido obtenidos de fuentes de acceso público irrestricto, recabados en el ejercicio de funciones propias de los poderes del Estado, u obtenidos directamente entre reparticiones de los órganos del Estado, en la medida del cumplimiento de sus respectivas competencias.
+
+Artículo 26 - Categorías especiales de datos
+
+El tratamiento de datos biométricos, datos relativos a condenas penales, medidas cautelares o antecedentes judiciales requiere medidas de seguridad reforzadas y autorización expresa de la autoridad nacional competente.
+Artículo 27 - Obligaciones de los organismos involucrados
+
+Los Nodos Enlace y Gestores deben adoptar medidas técnicas y organizativas apropiadas detalladas en el Capítulo VII del presente Reglamento, mantener un registro de todas las operaciones de tratamiento y establecer sistemas de sanciones adecuadas para las personas que vulneren dichas medidas.
+
+Asimismo, deben actuar de manera diligente y rápida para proponer el resguardo de dicha información y la mitigación de riesgos.
+
+Artículo 28 - Conservación y supresión
+
+Los datos de auditoría se conservarán únicamente durante el tiempo necesario para cumplir la finalidad que motivó su incorporación. Al vencimiento de dicho plazo, deberán ser suprimidos o anonimizados, salvo obligación legal expresa de conservación en alguna de las Partes.
+
+En ausencia de normativa nacional aplicable, el plazo general de conservación será definido por la RMIS a propuesta del GTEIC, sobre la base de criterios de proporcionalidad, finalidad legítima y estándares internacionales en materia de protección de datos personales.
+
+Artículo 29 - Transferencias a terceros Estados u organismos
+
+Las transferencias de la información obtenida como consecuencia de consultas realizadas al SISME requerirán autorización expresa de la RMIS y garantías de un nivel de protección equivalente al presente Reglamento.
+
+Artículo 30 - Supervisión y control independiente
+
+Cada Parte designará un responsable del monitoreo de las disposiciones de este Capítulo, con competencias para supervisar su cumplimiento, atender reclamos y cooperar con las autoridades homólogas. 
+
+CAPÍTULO VII – SEGURIDAD DE LA INFORMACIÓN
+
+Artículo 31 - Medidas de seguridad
+
+Cada Estado u organización que forme parte del SISME debe adoptar medidas técnicas y organizativas adecuadas para proteger la información contra accesos no autorizados, pérdidas, alteraciones, destrucción o divulgación indebida.
+
+Como mínimo, dichas medidas deben incluir:
+
+a) mecanismos de cifrado y transmisión segura de datos;
+b) sistemas de autenticación y control de accesos proporcionales al nivel de riesgo;
+c) registros y trazabilidad de operaciones; y
+d) planes de contingencia y continuidad del servicio.
+
+Los detalles técnicos y operativos relativos a estas medidas serán establecidos en los manuales y protocolos aprobados por el GTEIC, que tendrán carácter vinculante para los Nodos Enlace y Gestores.
+
+Artículo 32 - Autosupervisión 
+
+Cada Estado u organización que forme parte del SISME debe supervisar la eficacia de las medidas de seguridad a que se refiere el presente apartado y adoptar aquellas organizativas necesarias para una correcta supervisión interna que permita garantizar el cumplimiento del presente Reglamento.
+
+Artículo 33 - Notificación de incidentes de seguridad
+
+Todo incidente que comprometa la confidencialidad, integridad o disponibilidad de los datos personales, deberá notificarse sin dilación indebida, y en un plazo no superior a setenta y dos (72) horas desde su detección, a la autoridad de control y al GTEIC para que tomen las medidas adecuadas.
+
+CAPÍTULO VIII - AUDITORÍA DEL SISTEMA
+
+Artículo 34 - Principios generales
+
+Las auditorías deben basarse en principios de independencia, objetividad, trazabilidad y periodicidad, con el fin de garantizar la correcta utilización del sistema y la protección de la información.
+
+Artículo 35 - Tipos de auditoría
+
+El GTEIC realizará auditorías al menos una vez al año, con un plan aprobado y comunicado a la RMIS-CT.
+
+También podrá realizar auditorías extraordinarias cuando se detecten incidentes de seguridad, incumplimientos o accesos indebidos, las que también podrán realizarse a solicitud fundada de uno o más Estados Partes o adheridos al SISME.
+
+Artículo 36 - Alcance de las auditorías
+
+Las auditorías comprenderán, como mínimo:
+
+1) la verificación de la legalidad y pertinencia de las transacciones realizadas;
+2) la revisión de la exactitud, actualización y coherencia de los datos procesados;
+3) el control de los accesos autorizados y de la asignación de perfiles de usuario;
+4) la verificación de la implementación de medidas técnicas y organizativas de seguridad; 
+5) el análisis de incidentes de seguridad, accesos indebidos o irregularidades detectadas; y
+6) cualquier otro dato o información necesaria que establezca el GTEIC para llevar adelante un adecuado control sobre el uso y funcionamiento del sistema.
+
+Artículo 37 - Procedimiento
+
+Las auditorías deben ser incluidas en el marco de un plan anual con objetivos, alcance y cronograma. Dicho plan deberá tener en cuenta la revisión de los registros mencionados en el artículo 21 del presente Reglamento, documentación interna y medidas de seguridad; la realización de pruebas técnicas para verificar el funcionamiento del sistema; la elaboración de un informe preliminar con observaciones y hallazgos; entrevistas y consultas con responsables de Nodos Enlace y Gestores, en caso de ser necesarias; y la presentación de un informe final que se remitirá a la RMIS con recomendaciones y plazos de cumplimiento.
+
+Artículo 38 - Responsabilidades de las Partes intervinientes
+ 
+El GTEIC es responsable de la realización de las auditorías ordinarias y de aquellas extraordinarias que se realicen cuando se detecten incidentes de seguridad, incumplimientos o accesos indebidos.
+
+En todos los casos, la RMIS-CT supervisará los resultados y recomendará acciones correctivas sobre la base de las sugerencias efectuadas por el GTEIC.
+
+Los Nodos Enlace y Gestores deberán brindar toda la cooperación y acceso a la información requerida a los fines de que se realice un procedimiento adecuado.
+
+Artículo 39 - Resultados y clasificación de los hallazgos
+
+Los resultados de las auditorías podrán clasificarse en observaciones, disconformidades o irregularidades. Las primeras implican aspectos menores que requieren mejoras del sistema; las segundas, fallas o incumplimientos que requieren medidas correctivas en plazos determinados; y las terceras, situaciones que comprometen la integridad, confidencialidad o legalidad del sistema.
+
+Artículo 40 - Medidas posteriores
+
+Las observaciones y disconformidades deben ser subsanadas en los plazos fijados en el informe de auditoría. En caso de irregularidades, el GTEIC podrá recomendar a la RMIS la suspensión temporal del acceso al SISME del organismo o usuario involucrado, hasta que se adopten medidas correctivas.
+
+El incumplimiento reiterado por parte de un organismo u usuario será evaluado por la RMIS, quien podrá recomendar sanciones adicionales o medidas de restricción más prolongadas de acceso al sistema.
+
+Artículo 41 - Confidencialidad y difusión
+ 
+Los informes de auditoría tienen carácter reservado, salvo las recomendaciones generales que serán comunicadas a todas las Partes.
+
+Los resultados específicos respecto de incidentes de seguridad, incumplimientos o accesos indebidos se comunicarán al Estado involucrado y a la RMIS para la toma de medidas adecuadas.
+
+Los acontecimientos adversos o amenazas que comprometen la confidencialidad, integridad o disponibilidad de la información o del SISME y que afectan simultáneamente a más de un Estado Parte del MERCOSUR, interrumpiendo o poniendo en riesgo las operaciones del sistema, la coordinación entre los distintos países, o la continuidad del servicio a nivel regional, deben ser comunicados de inmediato a todos los Estados Partes del sistema.
+
+Artículo 42 – Resolución de inconvenientes técnico-operativos 
+
+Los inconvenientes de naturaleza técnico-operativa relativos al funcionamiento del SISME que no configuren un incidente de seguridad deben ser puestos en conocimiento del GTEIC por el Nodo Enlace afectado, para que este adopte las medidas necesarias para su solución. De no resolverse el inconveniente en un plazo razonable, se requerirá la intervención de la RMIS-CT, que recomendará los pasos a seguir.
+
+Artículo 43 - Registro y conservación de logs de consulta
+
+El sistema debe registrar la identificación del usuario, el organismo consultante y consultado, la fecha, hora, motivo y contenido de la transacción, conservando los registros durante cinco (5) años en archivos específicos, de forma automática, continua y transparente para los usuarios.
+
+El registro de las transacciones debe conservarse de forma independiente en el Nodo Enlace consultante, en el Nodo Enlace consultado y en el Nodo Central SISME, a los efectos de garantizar su disponibilidad para comparaciones periódicas y auditorías cruzadas.
+
+CAPÍTULO IX - GESTIÓN DE RIESGOS EN EL SISME
+
+Artículo 44 - Principios de gestión de riesgos
+
+La gestión de riesgos en el SISME se basa en criterios de prevención, proporcionalidad, continuidad del servicio y protección de los derechos humanos. Todos los organismos participantes deben identificar, evaluar y gestionar los riesgos derivados del uso y funcionamiento del sistema.
+
+Artículo 45 - Identificación y evaluación periódica de riesgos
+
+El GTEIC debe elaborar y mantener un marco común de gestión de riesgos aplicable a todos los Nodos Enlace y Nodos Gestores, conforme a estándares internacionales.
+
+Cada Parte debe realizar, al menos una vez al año, una evaluación de riesgos que contemple aspectos técnicos, operativos, jurídicos y de derechos fundamentales en el uso del SISME.
+
+
+
+
+
+Artículo 46 - Planes de mitigación y continuidad
+
+Los Nodos Enlace y Gestores deben implementar planes de mitigación para los riesgos identificados, incluyendo medidas preventivas, correctivas y de contingencia.
+
+Los planes deben contemplar escenarios de interrupción del servicio, incidentes de seguridad, pérdida de datos y fallas tecnológicas, garantizando la continuidad operativa del sistema.
+
+Artículo 47 - Informe y seguimiento de riesgos
+
+Los resultados de las evaluaciones de riesgos y los planes de mitigación deben ser remitidos anualmente al GTEIC.
+
+El GTEIC debe consolidar esta información y elaborar un informe regional de riesgos, que debe ser presentado a la RMIS-CT con recomendaciones de acción.
+
+El informe regional podrá incluir alertas sobre riesgos emergentes (nuevas tipologías delictivas, vulnerabilidades tecnológicas y amenazas a la protección de datos).
+
+Artículo 48 - Revisión y mejora continua.
+
+La gestión de riesgos es un proceso dinámico y permanente. El GTEIC debe revisar periódicamente la eficacia de las medidas implementadas, proponer ajustes y fomentar la mejora continua de los procedimientos y controles aplicables al SISME.
+
+CAPÍTULO X - DESARROLLO TECNOLÓGICO
+
+Artículo 49 - Incorporación de nuevas tecnologías
+
+Una vez realizado el análisis de viabilidad técnica por parte del GTEIC y luego de la aprobación de la RMIS, se podrán incorporar al SISME tecnologías de reconocimiento facial, huellas dactilares, análisis predictivo e interoperabilidad con otros sistemas, garantizando en todos los casos la protección de los derechos fundamentales de las personas y la aplicación de las disposiciones establecidas en el Capítulo VI del presente Reglamento.
+
+A tal fin: 
+
+1) El uso de herramientas de análisis predictivo queda condicionado a la prohibición de perfilamiento discriminatorio basado en origen étnico o racial, nacionalidad, religión, opinión política, orientación sexual o condición migratoria. 
+
+2) Toda decisión administrativa que produzca efectos jurídicos relevantes sobre una persona con base, exclusiva o principalmente, en el resultado de un análisis predictivo automatizado deberá ser objeto de revisión humana antes de su efectivización, observando aspectos de trazabilidad y auditoría, así como medidas destinadas a prevenir sesgos indebidos o decisiones basadas en datos inexactos o insuficientes.
+
+3) Ninguna decisión que produzca efectos jurídicos o afecte significativamente los derechos de una persona podrá fundarse exclusivamente en un resultado generado de manera automatizada, debiendo existir intervención y responsabilidad de una autoridad competente.
+
+Artículo 50 - Interoperabilidad con las bases nacionales y actualización
+
+Los Nodos Enlace y Nodos Gestores de cada Parte deben realizar las actualizaciones técnicas, operativas y de seguridad necesarias para asegurar en todo momento la plena interoperabilidad del SISME. Dichas actualizaciones deben efectuarse conforme a los estándares y cronogramas definidos por el GTEIC, y comunicarse oportunamente a la RMIS-CT.
+
+El incumplimiento de esta obligación podrá dar lugar a medidas correctivas en el marco de las auditorías del sistema, incluyendo la limitación temporal de accesos, hasta tanto se restablezca la interoperabilidad.
+
+Artículo 51 - Interoperabilidad con otros sistemas de información
+
+El SISME podrá interoperar con otros sistemas internacionales, regionales o subregionales de intercambio de información en materia de seguridad y gestión migratoria, siempre que:
+
+    • se cumplan las condiciones técnicas y de seguridad mínimas establecidas en el presente Reglamento;
+    • se establezca un marco normativo claro para las condiciones y funcionamiento de dicha interoperabilidad;
+    • se garantice un nivel de protección de datos personales equivalente o superior al establecido en el presente Reglamento:
+    • la interoperabilidad se limite a los fines de seguridad pública, gestión migratoria y cooperación en la lucha contra delitos transnacionales; y
+    • se implementen salvaguardas técnicas y organizativas que aseguren la trazabilidad, proporcionalidad y control de todas las operaciones.
+
+La autorización para la interoperabilidad deberá ser aprobada por la RMIS y, posteriormente por el CMC, previo informe técnico del GTEIC sobre su factibilidad y condiciones de seguridad, debiendo cumplir con lo establecido en el presente Reglamento.
+
+Artículo 52 - Verificación o búsqueda con fotografías, imágenes o datos biométricos
+
+Cuando sea técnicamente posible, y garantizando un alto grado de fiabilidad en la identificación, el SISME podrá incorporar el uso de fotografías, imágenes faciales, datos dactiloscópicos, perfiles de ADN u otros datos biométricos, conforme a lo dispuesto en los manuales técnicos aprobados por el GTEIC.
+
+El uso de datos biométricos se limitará a la confirmación de identidad de una persona localizada como resultado de una búsqueda en el sistema y se regirá por los principios de finalidad, minimización, exactitud, integridad y limitación temporal.
+
+El GTEIC deberá elaborar y mantener actualizado un Manual Técnico de Especificaciones Biométricas del SISME, que definirá formatos, algoritmos, umbrales de coincidencia, auditorías periódicas y requisitos mínimos de calidad e interoperabilidad, asegurando en todos los casos la protección de los derechos fundamentales de las personas.
+
+CAPÍTULO XI – SANCIONES
+
+Artículo 53 - Obligación de las Partes en materia sancionatoria  
+
+Las Partes deben velar para que cualquier uso o tratamiento indebido de los datos del SISME o cualquier intercambio de información complementaria contrario al presente Reglamento sea sancionado de conformidad con sus respectivas legislaciones nacionales.
+
+Las sanciones previstas deben ser efectivas, proporcionadas y disuasorias.
+
+Artículo 54 - Seguimiento regional de sanciones
+
+Cada una de las Partes debe informar anualmente a la RMIS las sanciones impuestas en el marco de su legislación nacional por infracciones relacionadas con el uso indebido de la información o el incumplimiento de las disposiciones del presente Reglamento.
+
+La RMIS debe consolidar dicha información en un informe regional, que incluirá recomendaciones orientadas a fortalecer la aplicación uniforme y efectiva de las sanciones.
+
+El informe regional debe ser elevado al CMC para su conocimiento y, en su caso, para la adopción de medidas complementarias destinadas a reforzar el cumplimiento del presente Reglamento.
+
+CAPÍTULO XII - ESTADÍSTICAS
+
+Artículo 55 - Finalidad estadística
+
+El SISME podrá ser utilizado para la generación de estadísticas regionales confiables en materia migratoria y de seguridad, destinadas a fortalecer la formulación de políticas públicas, la cooperación entre los Estados y la transparencia en la gestión regional.
+
+Artículo 56 - Datos utilizados
+
+Las estadísticas se elaborarán exclusivamente a partir de datos anonimizados y agregados, sin identificación individual de personas, conforme los principios de protección de datos personales establecidos en el presente Reglamento y el estándar técnico de anonimización definido por el GTEIC en un manual específico, quedando expresamente prohibida la reidentificación de los titulares de los datos.
+
+Artículo 57 - Acceso y difusión de estadísticas
+
+Los informes estadísticos regionales producidos a partir del SISME serán compartidos con todas las Partes.
+
+El MERCOSUR podrá publicar reportes agregados, garantizando la anonimización de los datos, en todos los casos.
+
+Artículo 58 - Cooperación con organismos internacionales y regionales
+
+En el ámbito del SISME, las Partes podrán cooperar con organismos internacionales y regionales competentes en materia migratoria y de seguridad para el intercambio de estadísticas comparables, siempre que se respete el nivel de protección de datos exigido en el presente Reglamento.
+
+CAPÍTULO XIII - PARTICIPACIÓN DE ESTADOS ASOCIADOS Y OTROS ORGANISMOS
+
+Artículo 59 - Condiciones
+
+Los Estados Asociados y otros Organismos que deseen participar del SISME deben cumplir las normas, protocolos y procedimientos técnicos comunes establecidos para garantizar la compatibilidad con el Nodo Central, con el fin de permitir una transmisión rápida y eficaz de los datos.
+
+Artículo 60 - Procedimiento
+ 
+Los Estados Asociados y otros organismos que deseen participar del SISME deberán presentar su solicitud a la RMIS. 
+
+La RMIS deberá solicitar dictamen técnico al GTEIC, quien evaluará el cumplimiento de las condiciones técnicas y de seguridad establecidas en el presente Reglamento y recomendará su participación o propondrá adaptaciones.
+
+Artículo 61 - Adaptaciones técnicas, organizativas y de seguridad
+
+El GTEIC podrá recomendar al solicitante que realice las adaptaciones técnicas, organizativas o de seguridad necesarias para garantizar la plena interoperabilidad con el SISME y el cumplimiento de los estándares establecidos en el presente Reglamento.
+
+El solicitante deberá implementar dichas adaptaciones y acreditar su cumplimiento en un plazo razonable, antes de que la RMIS decida sobre la procedencia de la participación.
+
+Artículo 62 - Aprobación
+
+La RMIS decidirá sobre la procedencia de la participación y comunicará tal situación al solicitante, previo dictamen técnico del GTEIC.
+
+La participación en el SISME de Estados Asociados y otros organismos se formalizará mediante la suscripción del convenio de intercambio de información con el MERCOSUR, de conformidad con el artículo 2 de la Decisión CMC N° 36/04.
+
+CAPÍTULO XIV - FINANCIAMIENTO DEL SISTEMA
+
+Artículo 63 - Necesidad de recursos
+
+La Gerencia del Nodo Central SISME debe informar a la RMIS de las necesidades de recursos que permitan el normal funcionamiento del Nodo Central SISME. La RMIS analizará dichas necesidades y evaluará elevarlas a consideración del correspondiente órgano decisorio del MERCOSUR.
+
+Artículo 64 - Sostenibilidad financiera
+ 
+Las Partes deben realizar sus mayores esfuerzos para asegurar el financiamiento oportuno y suficiente del SISME, a fin de garantizar su continuidad operativa, seguridad y evolución tecnológica.
+
+El financiamiento podrá provenir de contribuciones de los Estados, asignaciones presupuestarias del MERCOSUR y/o cooperación internacional, u otras fuentes que establezcan las Partes, siempre que no comprometan la independencia operativa, la protección de datos personales ni la seguridad de la información.
+
+La RMIS elaborará, en un plazo de doce (12) meses desde la entrada en vigor del presente Reglamento, un plan de sostenibilidad financiera del SISME para asegurar la continuidad operativa. 
+
+CAPÍTULO XV - DISPOSICIONES FINALES
+
+Artículo 65 - Prevalencia normativa
+
+En lo relativo al uso y funcionamiento del SISME, el presente Reglamento prevalece sobre cualquier otra norma que resulte contraria, incompatible o contradictoria.
+
+Artículo 66 - Aspectos no previstos
+ 
+Los casos no previstos de naturaleza estrictamente operativa, que no impliquen alteración de derechos u obligaciones entre las Partes, serán sometidos por el GTEIC a la RMIS-CT para ser resueltos.
+
+Artículo 67 - Manuales técnicos y documentos operativos
+
+El GTEIC podrá elaborar, aprobar y actualizar manuales técnicos, protocolos operativos, guías y demás documentos necesarios para establecer, de manera uniforme, los estándares técnicos, de seguridad y de funcionamiento del SISME.
+
+Dichos manuales y documentos complementarios tendrán carácter vinculante para todos los Nodos Enlace y Nodos Gestores, quienes deberán adecuar sus sistemas y procedimientos conforme a lo dispuesto en ellos.
+El GTEIC debe informar a la RMIS sobre la aprobación y actualización de estos documentos, a fin de garantizar la coherencia regional y la compatibilidad técnica del SISME.
+
+Artículo 68 - Implementación
+
+El GTEIC debe elaborar un cronograma progresivo de implementación del presente Reglamento, que contemple la adecuación técnica de los Nodos Enlace y Nodos Gestores.
+
+Artículo 69 - Evaluación periódica
+
+El presente Reglamento será evaluado al menos cada cinco (5) años para incorporar mejoras técnicas y normativas.

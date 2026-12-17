@@ -1,0 +1,239 @@
+Decisión CMC N° 14/26
+Título: FONDO PARA LA CONVERGENCIA ESTRUCTURAL DEL MERCOSUR PROYECTO “Modernización y Evolución del Sistema de Intercambio de Información de Seguridad del MERCOSUR (SISME)”
+Tipo de documento: anexo-1
+Archivo original: 116402_ATTQYY3L.docx
+Conversión a texto: Word
+Fuente: Secretaría del MERCOSUR, normativa (https://www.mercosur.int/documentos/normativa/).
+----------------------------------------------------------------------
+﻿
+
+
+
+
+
+ANEXOS
+Proyecto de Modernización y Evolución del Sistema de Intercambio de Información de Seguridad del MERCOSUR (SISME)
+Programa IV FOCEM
+Organismo Ejecutor: Secretaría del MERCOSUR
+Sector de Tecnologías de la Información y Comunicación (STIC)
+en coordinación con el Grupo de Trabajo Especializado Informática y Comunicaciones (GTEIC)
+Montevideo, Uruguay – 2026
+Contenido
+Anexo I – Normativa de Referencia
+      I.1 Tratado de Asunción (1991)
+      I.2 Protocolo de Ouro Preto (1994)
+      I.3 Decisión CMC N° 15/15 – Normas Generales para Funcionarios MERCOSUR
+      I.4 Acuerdos RMI N° 8/98 y sucesivos – Definición y configuración del SISME
+      I.5 Acuerdo RMI N° 1/98 – Proyecto de Ejecución y Reglamentación del SISME
+      I.6 Decisión CMC N° 36/04 – Sistema de Intercambio de Información de Seguridad del MERCOSUR
+      I.7 Decisión CMC N° 17/17 – Actualización del SISME
+      I.8 Decisión CMC N° 19/18 – Reglamento de Organización y Funcionamiento del SISME
+      I.9 Resolución GMC N° 60/18 – Reglas básicas de ejecución presupuestal
+      I.10 Decisión CMC N° 16/06 – Acuerdo Marco sobre Cooperación en Materia de Seguridad Regional
+      I.11 Decisión CMC N° 02/19 – Acuerdo Operativo de intercambio de información migratoria
+Anexo II – Documentos de Referencia Técnica
+      II.1 SISME Consultoría | Relevamiento y propuesta de mejora (diciembre de 2024)
+      II.2 Propuesta de servicios profesionales para la Modernización y Evolución del SISME (mayo de 2026)
+Anexo I – Normativa de Referencia
+El presente anexo reúne la normativa de referencia citada en el proyecto, en el mismo orden en que figura en el Anexo I del documento del proyecto. Para cada instrumento se presenta una ficha de identificación y, a continuación, la reproducción del texto oficial.
+I.1 Tratado de Asunción (1991)
+Instrumento
+Tratado para la Constitución de un Mercado Común entre la República Argentina, la República Federativa del Brasil, la República del Paraguay y la República Oriental del Uruguay
+Fecha y lugar
+26 de marzo de 1991, Asunción
+Relevancia
+Crea la Secretaría Administrativa del Grupo Mercado Común, antecedente de la Secretaría del MERCOSUR (Organismo Ejecutor). Se transcribe el artículo pertinente.
+
+Art. 15
+«El Grupo Mercado Común contará con una Secretaría Administrativa, cuyas principales funciones consistirán en la guarda de documentos y comunicación de actividades del mismo. Tendrá su sede en la ciudad de Montevideo.»
+I.2 Protocolo de Ouro Preto (1994)
+Instrumento
+Protocolo Adicional al Tratado de Asunción sobre la Estructura Institucional del MERCOSUR
+Fecha y lugar
+17 de diciembre de 1994, Ouro Preto
+Relevancia
+Arts. 31 a 33: define a la Secretaría Administrativa del MERCOSUR como órgano de apoyo operativo, responsable de la prestación de servicios a los demás órganos del MERCOSUR.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+I.3 Decisión CMC N° 15/15 – Normas Generales para Funcionarios MERCOSUR
+Instrumento
+MERCOSUR/CMC/DEC. N° 15/15
+Relevancia
+Su Apéndice I (texto actualizado) dispone la estructura organizativa de la Secretaría del MERCOSUR y las funciones del Sector de Tecnologías de la Información y la Comunicación (STIC). Se transcribe el artículo pertinente.
+
+Apéndice I – Art. 13 – Del Sector de Tecnologías de la Información y la Comunicación (STIC)
+«El Sector de Tecnologías de la Información y la Comunicación es responsable del cumplimiento de las siguientes funciones: a) En materia de Gestión: diseñar, crear e implementar un Plan General de Informática y realizar su seguimiento, en función de las necesidades de la SM y de los requerimientos de los Estados Partes; gestionar los proyectos relacionados a las Tecnologías de la Información y la Comunicación (TIC); analizar, diseñar e implementar los procesos de renovación tecnológica. b) En materia de Soporte: realizar la instalación y mantenimiento de software y hardware; prestar apoyo a los órganos y foros del MERCOSUR, cuando le sea solicitado; […] c) En materia de Sistemas: analizar, diseñar e implementar soluciones tecnológicas en el Centro de Procesamiento de Datos (CPD) de la SM y realizar su mantenimiento; analizar, diseñar e implementar políticas de seguridad informática y procesos para la protección de la información; administrar y configurar la plataforma de virtualización del CPD y la infraestructura de red; realizar el monitoreo de la infraestructura informática. d) En materia de Desarrollo de Software: […] actuar como contraparte en el desarrollo de sistemas realizados por terceros; elaborar manuales de usuario y de procedimiento; realizar el mantenimiento de las aplicaciones de software desarrolladas por o para la SM […]»
+I.4 Acuerdos RMI N° 8/98 y sucesivos – Definición y configuración del SISME
+Instrumento
+Definición y Configuración del Sistema de Intercambio de Información de Seguridad del MERCOSUR, Bolivia y Chile
+Aprobación
+Acuerdos N° 8/98 y N° 9/98 – IV RMI, Brasilia, 20/XI/98. Actualizado por los Acuerdos N° 13/99 y 14/99 (VI RMI, Montevideo, 17/XI/99) y N° 1/00, 2/00, 13/00 y 14/00 (VII RMI, Buenos Aires, 16/VI/00).
+Contenido
+Documento técnico de 40 páginas que define el sistema: premisas de autonomía de los países sobre sus bases de datos; arquitectura de seguridad (control de acceso, firma digital, criptografía); red integrada de Nodos Nacionales y Nodos Usuarios; módulos nacional, gerenciador y usuario; flujo de una consulta; bases de datos e informaciones a procesar (personas, armas, automotores, visas denegadas, interdicciones en frontera, menores, licencias, contenedores); procedimientos de seguridad y auditoría; y especificaciones técnicas de mensajes y rutinas.
+Delegación
+Su aprobación delega en el Grupo de Trabajo de Informática y Comunicaciones la facultad de modificarlo en lo que refiere a la inclusión de nueva información a procesar, tanto en la faz operativa como tecnológica.
+
+I.5 Acuerdo RMI N° 1/98 – Normas generales para la implementación del SISME
+Instrumento
+MERCOSUR/RMI/ACTA N° 1/98 y MERCOSUR/RMI/ACUERDO N° 1/98
+Fecha y lugar
+27 de marzo de 1998, Buenos Aires – Reunión Extraordinaria de Ministros del Interior del MERCOSUR, Bolivia y Chile
+Contenido
+El Acta N° 1/98 aprueba el «Plan Sistema de Intercambio de Información de Seguridad del MERCOSUR, Bolivia y Chile». El Acuerdo N° 1/98 da cumplimiento al Acuerdo N° 1/97, que creó el grupo de trabajo encargado del proyecto de ejecución y reglamentación de la red de intercambio de información.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+I.6 Decisión CMC N° 36/04 – Sistema de Intercambio de Información de Seguridad del MERCOSUR (SISME)
+Instrumento
+MERCOSUR/CMC/DEC. N° 36/04 (texto actualizado conforme a la Decisión CMC N° 17/17)
+Fecha y lugar
+16 de diciembre de 2004, XXVII CMC, Belo Horizonte
+Contenido
+Aprueba el nuevo diseño operacional del SISME y lo abre a la participación de los Estados Asociados; su Anexo define fundamentos, objetivo, alcance, estructura de nodos, administración, principios básicos y servicios de la red, y asigna al grupo especializado de informática y comunicaciones las modificaciones de arquitectura, sistemas de intercambio de datos y procedimientos.
+
+
+
+
+
+
+I.7 Decisión CMC N° 17/17 – Actualización del SISME
+Instrumento
+MERCOSUR/CMC/DEC. N° 17/17
+Fecha y lugar
+20 de julio de 2017, L CMC, Mendoza
+Contenido
+Sustituye el Anexo de la Decisión CMC N° 36/04 (estructura de Nodo Central, Nodos Enlace y Nodos Gestores), modifica su artículo 2 abriendo el SISME a los Estados Asociados y otros organismos que firmen convenio de intercambio de información, y deroga la Decisión CMC N° 30/07.
+
+
+
+
+
+
+I.8 Decisión CMC N° 19/18 – Reglamento de Organización y Funcionamiento del SISME
+Instrumento
+MERCOSUR/CMC/DEC. N° 19/18
+Fecha y lugar
+17 de diciembre de 2018, LIII CMC, Montevideo
+Contenido
+Aprueba el Reglamento de Organización y Funcionamiento vigente del SISME. Se encuentra en tratamiento de la Comisión Técnica de la RMIS una propuesta de nuevo Reglamento, elevada el 1 de octubre de 2026; hasta su aprobación continúa vigente esta Decisión. En mayo de 2026, en Asunción, los Ministros del Interior y de Seguridad del MERCOSUR dieron respaldo unánime a la implementación plena del SISME, sin modificar el texto de esta Decisión.
+
+
+
+
+
+
+
+
+I.9 Resolución GMC N° 60/18 – Reglas básicas de ejecución presupuestal
+Instrumento
+MERCOSUR/GMC/RES. N° 60/18 – Reglas básicas de ejecución presupuestal, contabilidad patrimonial y financiera de los órganos de la estructura institucional del MERCOSUR con presupuesto propio
+Relevancia
+Normativa que aplicará la Secretaría del MERCOSUR en materia de contrataciones, topes de compras, presupuestos, procedimientos internos de autorización, formas de pago, control de inventario y gestión, en los aspectos no regulados especialmente por la normativa FOCEM (punto 6.b del proyecto).
+
+I.10 Decisión CMC N° 16/06 – Acuerdo Marco sobre Cooperación en Materia de Seguridad Regional
+Instrumento
+MERCOSUR/CMC/DEC. N° 16/06 – Acuerdo Marco sobre Cooperación en Materia de Seguridad Regional entre los Estados Partes del MERCOSUR, la República de Bolivia, la República de Colombia, la República de Chile, la República del Ecuador, la República del Perú y la República Bolivariana de Venezuela
+Fecha y lugar
+Córdoba, 20 de julio de 2006
+Contenido relevante
+Establece el intercambio de información como forma de cooperación en materia de seguridad pública y adopta el SISME como sistema oficial para dicho intercambio.
+Aprobación parlamentaria
+Paraguay: Ley N° 3678. Brasil: Decreto Legislativo N° 95 (13/09/2023), promulgado por el Decreto N° 13.010 (09/06/2026).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+I.11 Decisión CMC N° 02/19 – Acuerdo Operativo de intercambio de información migratoria
+Instrumento
+MERCOSUR/CMC/DEC. N° 02/19 – Acuerdo Operativo para la implementación de mecanismos de intercambio de información migratoria entre los Estados Partes del MERCOSUR
+Fecha y lugar
+16 de julio de 2019, LIV CMC, Santa Fe
+Contenido relevante
+Reconoce al SISME como herramienta informática de cooperación internacional. Establece un mecanismo de consulta automática en tiempo real (antecedentes y medidas restrictivas de ingreso y egreso, órdenes de captura, antecedentes penales, policiales y judiciales, alertas sobre documentos de viaje) y un mecanismo de intercambio (registros de movimientos migratorios, situación migratoria, constatación de identidad, información biométrica, patrones o rutas sospechosas). Entra en vigor treinta días después del depósito del segundo instrumento de ratificación.
+Aprobación parlamentaria
+Uruguay: el Poder Ejecutivo remitió a la Asamblea General el proyecto de ley aprobatorio el 26 de mayo de 2020 (Carpeta N° 183/2020, Repartido N° 125, julio de 2020).
+
+
+
+
+
+
+
+Anexo II – Documentos de Referencia Técnica
+II.1 SISME Consultoría | Relevamiento y propuesta de mejora
+Documento elaborado por Intermedia para el Ministerio del Interior de Uruguay (diciembre de 2024). Se reproduce a continuación en su versión original.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+II.2 Propuesta de servicios profesionales para la Modernización y Evolución del SISME
+Propuesta presentada por Intermedia al Ministerio del Interior de Uruguay (22 de mayo de 2026), utilizada como referencia para la estimación de costos y esfuerzo del proyecto. Se reproduce a continuación en su versión original.
