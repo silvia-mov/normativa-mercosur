@@ -28,6 +28,15 @@ LISTA = r"((?:\d{1,3}\s*/\s*\d{2,4}(?:\s*(?:,|y|e|;)\s*(?:N\s*[°º.o]*\s*)?(?=\
 REF = re.compile(TIPO_PAL + ORG + NRO + LISTA, re.I)
 REF_COD = re.compile(r"\b(CMC\s*/\s*DEC|GMC\s*/\s*RES|CCM\s*/\s*DIR)\s*\.?\s*N\s*[°º.o]*\s*(\d{1,3})\s*/\s*(\d{2,4})", re.I)
 NUM = re.compile(r"(\d{1,3})\s*/\s*(\d{2,4})")
+# Tratados que se citan por su nombre (no tienen número). El Modificatorio va primero para no confundirlo con Olivos.
+TRATADOS = [("Protocolo Modificatorio de Olivos", re.compile(r"Protocolo\s+Modificatorio\s+del?\s+Protocolo\s+de\s+Olivos", re.I)),
+            ("Protocolo de Olivos", re.compile(r"Protocolo\s+de\s+Olivos", re.I)),
+            ("Protocolo de Ouro Preto", re.compile(r"Protocolo\s+(?:Adicional\s+al\s+Tratado\s+de\s+Asunci[oó]n\s+sobre\s+la\s+Estructura\s+Institucional\s+del\s+MERCOSUR\s*[-–(]?\s*)?de\s+Ouro\s+Preto", re.I)),
+            ("Protocolo de Brasilia", re.compile(r"Protocolo\s+de\s+Brasilia(?:\s+para\s+la\s+Soluci[oó]n\s+de\s+Controversias)?", re.I)),
+            ("Tratado de Asunción", re.compile(r"Tratado\s+de\s+Asunci[oó]n", re.I))]
+REGL_TRAT = re.compile(r"reglament(?:a|ar|ase|an|aci[oó]n)\b|reglamento\s+del?\s+(?:art[ií]culo|cap[ií]tulo|protocolo|tratado)", re.I)
+TRAT_NOMBRES = {"Tratado de Asunción", "Protocolo de Ouro Preto", "Protocolo de Olivos", "Protocolo de Brasilia", "Protocolo Modificatorio de Olivos"}
+RUTA_URL = re.compile(r"^https://github\.com/silvia-mov/normativa-mercosur/blob/main/")
 CLASES = [("deroga", re.compile(r"der[oó]g|d[eé]j(?:ase|anse|ar)\s+sin\s+efecto|sin\s+efecto", re.I)),
           ("modifica", re.compile(r"modif[ií]c(?:ase|anse|a\b|ar\b|ó\b|aci[oó]n)|sustit[uú]y|reempl[aá]z|incorp[oó]rase\s+(?:al|a\s+la|el)|agr[eé]gase|apru[eé]base\s+la\s+modificaci", re.I)),
           ("prorroga", re.compile(r"prorr[oó]g|pr[oó]rroga|ext[ií]ende(?:se)?\s+(?:el\s+)?plazo", re.I)),
@@ -62,6 +71,11 @@ def textos():
     for t in ("res", "dir"):
         for x in cat[t]:
             yield codigo(t, x[1], x[0]), RAIZ / CARPETA[t] / str(x[0]) / x[3]
+    # tratados (fragmentos.json, etiqueta "trat") y documentos del TPR
+    for a in ("fragmentos.json", "fragmentos_tpr.json"):
+        for n in json.load(open(RAIZ / "docs/datos" / a, encoding="utf-8"))["normas"]:
+            if n[4] in ("trat", "tpr"):
+                yield n[0], RAIZ / RUTA_URL.sub("", n[3])
 
 
 def clase(frase, pos):
@@ -76,10 +90,11 @@ def clase(frase, pos):
 
 def main():
     existentes = {}
-    for a in ("fragmentos.json", "fragmentos_res.json", "fragmentos_dir.json"):
+    for a in ("fragmentos.json", "fragmentos_res.json", "fragmentos_dir.json", "fragmentos_tpr.json"):
         for n in json.load(open(RAIZ / "docs/datos" / a, encoding="utf-8"))["normas"]:
             existentes[n[0]] = n[1]
     aristas = {}
+    normas_comunes = {k for k in existentes if k.startswith(("Dec. CMC", "Res. GMC", "Dir. CCM"))}
     for cod, ruta in textos():
         if not ruta.exists():
             continue
@@ -89,9 +104,31 @@ def main():
         for frase in re.split(r"(?<=[.;:])\s+(?=[A-ZÁÉÍÓÚ\"“])|(?=Art(?:ículo|\.)\s*\d+)", cuerpo):
             refs = [(tipo_de(m.group(1)), n, a, m.start()) for m in REF.finditer(frase) for n, a in NUM.findall(m.group(2))]
             refs += [(tipo_de(m.group(1)), m.group(2), m.group(3), m.start()) for m in REF_COD.finditer(frase)]
+            # tratados por su nombre: se usa el primero que coincide en cada lugar (Modificatorio antes que Olivos)
+            ocupado = []
+            for nombre, rx in TRATADOS:
+                for m in rx.finditer(frase):
+                    if any(a <= m.start() < b for a, b in ocupado):
+                        continue
+                    ocupado.append((m.start(), m.end()))
+                    refs.append(("trat", nombre, None, m.start()))
             for t, n, a, pos in refs:
-                c = clase(frase, pos)
-                destino = codigo(t, n, anio4(a))
+                if t == "trat":
+                    # Para los tratados se mira solo lo que está justo antes (80 caracteres): una decisión no deroga ni
+                    # modifica un tratado (solo otro tratado), y "Reglamento Técnico" no es reglamentar el tratado.
+                    previo = frase[max(0, pos - 80):pos]
+                    c = "reglamenta" if REGL_TRAT.search(previo) and not re.search(r"Partes\s+del?\s*$", previo, re.I) else "cita"
+                    if cod in TRAT_NOMBRES:
+                        c = clase(previo, len(previo))
+                else:
+                    c = clase(frase, pos)
+                if cod not in normas_comunes and cod not in TRAT_NOMBRES:
+                    c = "cita"          # un laudo u opinión del TPR no deroga ni reglamenta normas: solo las cita
+                destino = n if t == "trat" else codigo(t, n, anio4(a))
+                # Casi todas las normas nombran los tratados en el VISTO: esas citas no se guardan (solo deroga/modifica/
+                # prorroga/reglamenta), salvo cuando quien cita es un laudo u otro documento del TPR
+                if t == "trat" and c == "cita" and cod in normas_comunes:
+                    continue
                 if destino == cod or destino not in existentes:
                     continue
                 k = (cod, destino)
@@ -103,7 +140,9 @@ def main():
               ("Protocolo de Olivos", "Dec. CMC 17/98"): "deroga",          # art. 55.1 (Reglamento de Brasilia)
               ("Protocolo Modificatorio de Olivos", "Protocolo de Olivos"): "modifica",   # arts. 18, 20 y 43
               ("Dec. CMC 37/03", "Protocolo de Olivos"): "reglamenta",
-              ("Dec. CMC 05/22", "Protocolo de Olivos"): "reglamenta"}
+              ("Dec. CMC 05/22", "Protocolo de Olivos"): "reglamenta",
+              ("Protocolo de Olivos", "Protocolo de Brasilia"): "deroga",          # art. 55.1
+              ("Protocolo de Ouro Preto", "Tratado de Asunción"): "reglamenta"}     # protocolo adicional (estructura institucional)
     aristas.update(MANUAL)
     # JSON compacto: por norma, lo que hace y lo que le hacen
     mapa = defaultdict(lambda: {"sale": [], "entra": []})
