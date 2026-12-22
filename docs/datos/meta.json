@@ -16,10 +16,17 @@
   "tpr": 66
  },
  "recortadas": {
-  "dec": 31,
-  "res": 260,
-  "dir": 40,
-  "tpr": 2
+  "dec": 0,
+  "res": 0,
+  "dir": 0,
+  "tpr": 0
+ },
+ "version_indice": "cef7a50503cc",
+ "caracteres_indexados": {
+  "dec": 13883620,
+  "res": 24222491,
+  "dir": 5462128,
+  "tpr": 2315030
  },
  "en_portugues": {
   "res": 16,

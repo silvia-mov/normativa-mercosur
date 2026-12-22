@@ -1,0 +1,93 @@
+IA deepseek deepseek-flash: 503
+IA deepseek deepseek-flash: 503
+IA deepseek deepseek-flash: 503
+IA deepseek deepseek-flash: 503
+IA deepseek deepseek-flash: 503
+IA deepseek deepseek-flash: 503
+IA deepseek deepseek-flash: 503
+IA deepseek deepseek-flash: 503
+IA deepseek deepseek-flash: 503
+IA deepseek deepseek-flash: 503
+IA deepseek deepseek-flash: 503
+IA deepseek deepseek-flash: 503
+IA deepseek deepseek-flash: 503
+IA deepseek deepseek-flash: 503
+IA deepseek deepseek-flash: 503
+IA deepseek deepseek-flash: 503
+IA deepseek deepseek-flash: 503
+IA deepseek deepseek-flash: 503
+IA deepseek deepseek-flash: 503
+IA deepseek deepseek-flash: 503
+IA deepseek deepseek-flash: 503
+IA deepseek deepseek-flash: 503
+IA deepseek deepseek-flash: 503
+IA deepseek deepseek-flash: 503
+IA deepseek deepseek-flash: 503
+IA deepseek deepseek-flash: 503
+IA deepseek deepseek-flash: 503
+IA deepseek deepseek-flash: 503
+IA deepseek deepseek-flash: 503
+IA deepseek deepseek-flash: 503
+IA deepseek deepseek-flash: 503
+IA deepseek deepseek-flash: 503
+IA deepseek deepseek-flash: 503
+IA deepseek deepseek-flash: 503
+IA deepseek deepseek-flash: 503
+IA deepseek deepseek-flash: 503
+IA deepseek deepseek-flash: 503
+IA deepseek deepseek-flash: 503
+IA deepseek deepseek-flash: 503
+IA deepseek deepseek-flash: 503
+IA groq openai/gpt-oss-120b: 503
+
+Costo (consulta puntual, 12 candidatas): 187427 caracteres a los lectores en 2 llamadas.
+Antes: 177957 caracteres en 2 llamadas.
+
+Cobertura por caso (antes = ¿el texto buscado llegaba al lector con el Worker anterior?):
+  Dec. CMC 01/92  largo  47422  posición  43704  antes NO  después sí  enviado 29632 (parcial)
+  Dec. CMC 01/93  largo  53142  posición  49568  antes NO  después sí  enviado 29112 (parcial)
+  Dec. CMC 06/93  largo  39567  posición  37842  antes NO  después sí  enviado 29380 (parcial)
+  Dec. CMC 07/93  largo  49371  posición  46636  antes NO  después sí  enviado 29525 (parcial)
+  Dec. CMC 09/93  largo  57169  posición  53090  antes NO  después sí  enviado 29985 (parcial)
+  Dec. CMC 02/94  largo 313677  posición 313669  antes NO  después sí  enviado 28642 (parcial)
+  Dec. CMC 03/94  largo 143059  posición 109145  antes NO  después sí  enviado 28928 (parcial)
+  Dec. CMC 16/94  largo  30770  posición  30590  antes NO  después sí  enviado 24349 (parcial)
+  Dec. CMC 09/95  largo  31466  posición  29187  antes sí  después sí  enviado 27129 (parcial)
+  Dec. CMC 19/94  largo   2581  posición   2404  antes sí  después sí  enviado 2580 (completa)
+
+Resultados:
+  OK    Normalización igual que el índice en las 5354 normas (versión SHA-256 y largo UTF-16)
+  OK    Índice: «5.2 Identificación de asimetrías» + Set/94 en Dec. CMC 01/92  [fragmento en posición 46493–47422 de 47422]
+  OK    Buscador: la consulta «5.2 Identificación de asimetrías» recupera el pasaje en Dec. CMC 01/92  [10 fragmentos de la norma]
+  OK    Índice: «NL/VL826» en Dec. CMC 02/94  [fragmento en posición 313312–313677 de 313677 (archivo del resto)]
+  OK    Buscador: la consulta «NL/VL826» recupera el pasaje en Dec. CMC 02/94  [2 fragmentos de la norma]
+  OK    Índice: «9701 a 9705» en Dec. CMC 03/94  [fragmento en posición 108822–109745 de 143059 (archivo del resto)]
+  OK    Buscador: la consulta «9701 a 9705» recupera el pasaje en Dec. CMC 03/94  [2 fragmentos de la norma]
+  OK    Índice: «ARTICULO 84» en Dec. CMC 16/94  [fragmento en posición 30073–30770 de 30770]
+  OK    Buscador: la consulta «ARTICULO 84» recupera el pasaje en Dec. CMC 16/94  [1 fragmentos de la norma]
+  OK    Índice: fragmentos de tabla de 09/93 conservan filas completas (celdas con |)  [51 fragmentos con tabla]
+  OK    Lectura: Dec. CMC 01/92 — «5.2 Identificación de asimetrías» (posición 43704 de 47422) llega al lector  [antes: NO]
+  OK    Lectura: Dec. CMC 01/93 — «1.2.3 Presentación de propuestas» (posición 49568 de 53142) llega al lector  [antes: NO]
+  OK    Lectura: Dec. CMC 06/93 — «1. El Coordinador del COMITE podrá const» (posición 37842 de 39567) llega al lector  [antes: NO]
+  OK    Lectura: Dec. CMC 07/93 — «3. En caso de que así lo justifique una » (posición 46636 de 49371) llega al lector  [antes: NO]
+  OK    Lectura: Dec. CMC 09/93 — «3.1 Armonización conceptual: conclusione» (posición 53090 de 57169) llega al lector  [antes: NO]
+  OK    Lectura: Dec. CMC 02/94 — «NL/VL826» (posición 313669 de 313677) llega al lector  [antes: NO]
+  OK    Lectura: Dec. CMC 03/94 — «9701 a 9705» (posición 109145 de 143059) llega al lector  [antes: NO]
+  OK    Lectura: Dec. CMC 16/94 — «ARTICULO 84» (posición 30590 de 30770) llega al lector  [antes: NO]
+  OK    Lectura: Dec. CMC 09/95 — «3.4 Salud. El objetivo es mejorar el niv» (posición 29187 de 31466) llega al lector  [antes: sí]
+  OK    Lectura: Dec. CMC 19/94 — «1701.12.00» (posición 2404 de 2581) llega al lector  [antes: sí]
+  OK    Proveedor limitado a 30.000: ningún mensaje de lectura supera 30.000 caracteres (instrucciones + texto)  [24 lotes, máximo 27853]
+  OK    Proveedor limitado a 30.000: ningún lote vacío
+  OK    Pregunta exhaustiva: la 03/94 nombrada se lee completa (todos los bloques)  [{"candidatas":12,"descargadas":12,"enviadas":12,"procesadas":12,"parciales":4,"citadas":12,"con_error":1,"version_distinta":0,"llamadas_lectura":24,"exhaustiva":true}]
+  OK    Pregunta exhaustiva con 30.000: cada bloque enviado se procesó o su norma quedó marcada con el motivo (nada se pierde en silencio)  [183 bloques; sin leer por el tope de costo: Dir. CCM 03/10 (no se leyó: tope de llamadas por consulta)]
+  OK    Cambio de proveedor (300.000 → 30.000): lo que no entra pasa a otro lote; todo se procesa o queda marcado con el motivo  [{"candidatas":12,"descargadas":12,"enviadas":12,"procesadas":12,"parciales":4,"citadas":12,"con_error":1,"version_distinta":0,"llamadas_lectura":24,"exhaustiva":true}]
+  OK    Cambio de proveedor en pregunta puntual: todos los bloques enviados se procesan  [{"candidatas":12,"descargadas":12,"enviadas":12,"procesadas":12,"parciales":7,"citadas":12,"con_error":0,"version_distinta":0,"llamadas_lectura":11,"exhaustiva":false}]
+  OK    Cambio de proveedor: groq nunca recibe más de 30.000
+  OK    Fallo de un lote: la traza lo marca como error y el agente que responde recibe el aviso (no «no existe»)  [estado 200; {"candidatas":12,"descargadas":12,"enviadas":12,"procesadas":8,"parciales":3,"citadas":8,"con_error":4,"version_distinta":0,"llamadas_lectura":4,"exhaustiva":true}]
+  OK    Norma posterior a un bloque que no entra: la 19/94 (última) se lee igual  [{"candidatas":3,"descargadas":3,"enviadas":3,"procesadas":3,"parciales":2,"citadas":3,"con_error":0,"version_distinta":0,"llamadas_lectura":2,"exhaustiva":false}]
+  OK    (antes) con el Worker anterior la 19/94 se perdía detrás de un bloque que no entraba  [esperado: no se leía]
+  OK    25/94: el lector recibe la norma completa con [AVISO DOCUMENTAL] (el Código no está cargado)
+  OK    25/94: el texto enviado no tiene un artículo 185
+  OK    25/94: el agente que responde recibe la cobertura con el faltante  [COSUR (anexo, art. 1) no está en el texto ni en el documento original descargado: su articulado no está cargado. - Dec. CMC 16/94: El formulario de Declaración del Valor Aduanero posterior al artículo 84 es una imagen en el original y no está transcripto en el texto.  ESQUEMA DEL ENLAZADOR: Esquema.]
+
+33 de 33 pruebas OK.

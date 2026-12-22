@@ -279,17 +279,21 @@ const buscador = new MiniSearch({
   processTerm: (t) => { const s = sinTildes(t); return s.length < 2 || VACIAS.has(s) ? null : s; },
   searchOptions: { boost: { titulo: 3 }, fuzzy: 0.15, prefix: true, combineWith: "OR" },
 });
-let cargadas = 0;
+let cargadas = 0, INDICE_COMPLETO = false;
 
-function sumar(d) {
-  const base = DATOS.normas.length, primero = DATOS.fragmentos.length;
-  DATOS.normas.push(...d.normas);
-  const docs = d.fragmentos.map(([n, texto], i) => {
+// Fragmento: [norma, texto, inicio, fin, artículo/anexo]. Las posiciones son del texto normalizado de la norma
+// (scripts/e_datos_web.py); el asistente las usa para leer esos pasajes aunque estén al final de una norma larga.
+const BASE = [];   // primer índice de norma de cada archivo (dec, res, dir, tpr), para el archivo con el resto
+function sumar(d, base = DATOS.normas.length) {
+  const primero = DATOS.fragmentos.length;
+  if (d.normas) DATOS.normas.push(...d.normas);
+  const docs = d.fragmentos.map(([n, texto, ini, fin, ctx], i) => {
     // […] cuando el fragmento no es el principio o el final de la norma: el texto sigue en el enlace
     const antes = i > 0 && d.fragmentos[i - 1][0] === n, despues = i + 1 < d.fragmentos.length && d.fragmentos[i + 1][0] === n;
-    DATOS.fragmentos.push([base + n, (antes ? "[…] " : "") + texto + (despues ? " […]" : "")]);
-    TIT[primero + i] = [terminos(d.normas[n][1]), d.normas[n][2]];
-    return { id: primero + i, texto, titulo: d.normas[n][1] + " " + d.normas[n][0] };
+    DATOS.fragmentos.push([base + n, (antes ? "[…] " : "") + texto + (despues ? " […]" : ""), ini, fin]);
+    const norma = DATOS.normas[base + n];
+    TIT[primero + i] = [terminos(norma[1]), norma[2]];
+    return { id: primero + i, texto: ctx ? ctx + "\n" + texto : texto, titulo: norma[1] + " " + norma[0] };
   });
   buscador.addAll(docs);
 }
@@ -301,12 +305,13 @@ function avisar() {
 
 const cargar = (archivo) => fetch(archivo).then((r) => { if (!r.ok) throw new Error(archivo); return r.json(); });
 // Se habilita la pregunta recién cuando cargaron las tres colecciones, para no buscar en una parte.
-const TEXTO = [];
 const ARCHIVOS = ["datos/fragmentos.json", "datos/fragmentos_res.json", "datos/fragmentos_dir.json", "datos/fragmentos_tpr.json"];
 Promise.all(ARCHIVOS.map((a) => cargar(a).then((x) => { cargadas++; $("estado").textContent = `Cargando las normas… (${cargadas} de 4)`; return x; })))
   .then((todos) => {
-    todos.forEach(sumar);
-    for (const [n, t] of DATOS.fragmentos) TEXTO[n] = (TEXTO[n] ? TEXTO[n] + "\n" : "") + t;   // texto de cada norma, para los agentes
+    todos.forEach((d) => { BASE.push(DATOS.normas.length); sumar(d); });
+    // El resto de las normas largas (lo que no entra en los archivos principales) se suma después, sin frenar la página
+    cargar("datos/fragmentos_resto.json").then((r) => { ["dec", "res", "dir", "tpr"].forEach((t, k) => sumar({ fragmentos: r[t] || [] }, BASE[k])); INDICE_COMPLETO = true; })
+      .catch(() => {});
     $("pregunta").disabled = $("enviar").disabled = false;
     $("ejemplos").hidden = false;
     avisar();
@@ -345,13 +350,16 @@ const ASISTENTE_V2 = new URLSearchParams(location.search).get("worker") || "http
 let REL = null; fetch("datos/relaciones.json").then((r) => r.json()).then((j) => { REL = j; }).catch(() => {});
 const ACTUA = { deroga: "deroga", modifica: "modifica", prorroga: "prorroga", reglamenta: "reglamenta" };
 const rutaDe = (url) => url.replace(/^https:\/\/github\.com\/silvia-mov\/normativa-mercosur\/blob\/main\//, "");
+const PASAJES = new Map();   // norma -> posiciones [inicio, fin] de sus mejores fragmentos (para la última pregunta)
 function candidatas(busquedas, filtro, k = 40) {
   // De cada búsqueda, sus mejores normas (primero con todas las palabras; si hay pocas, con cualquiera), intercaladas.
   const listas = busquedas.map((q) => {
     let rs = buscador.search(q, { ...filtro, combineWith: "AND", fuzzy: 0.1 });
     if (rs.length < 5) rs = rs.concat(buscador.search(q, filtro));
     const v = [];
-    for (const r of rs) { const n = DATOS.fragmentos[r.id][0]; if (!v.includes(n)) v.push(n); if (v.length >= k) break; }
+    for (const r of rs) { const [n, , ini, fin] = DATOS.fragmentos[r.id];
+      if (ini != null) { const p = PASAJES.get(n) || []; if (p.length < 12 && !p.some((x) => x[0] === ini)) p.push([ini, fin]); PASAJES.set(n, p); }
+      if (!v.includes(n)) v.push(n); if (v.length >= k) break; }
     return v;
   });
   const out = [];
@@ -393,6 +401,7 @@ $("form").addEventListener("submit", async (e) => {
       if (!busquedas.length && intento === 0) { caja.innerHTML = "<p>La IA está ocupada; Commun[ia] lo intenta de nuevo…</p>"; await new Promise((ok) => setTimeout(ok, 2500)); }
     }
     const todas = [pregunta, ...busquedas];
+    PASAJES.clear();
     // Si la pregunta nombra una norma, va primero
     const nombradas = [];
     const m = pregunta.match(/\b(dec(?:isi[oó]n)?|res(?:oluci[oó]n)?|dir(?:ectiva)?)\.?\s*(?:cmc|gmc|ccm)?\s*(?:n\s*[°º.o]*\s*)?(\d{1,3})\s*\/\s*(\d{2}|\d{4})\b/i);
@@ -410,18 +419,21 @@ $("form").addEventListener("submit", async (e) => {
     const rels = (cod) => { const x = REL && REL[cod]; if (!x) return "";
       const fuertes = (l) => l.filter((e) => e[1] !== "cita").slice(-8);
       return [...fuertes(x.sale).map(([o, r]) => `${r} ${o}`), ...fuertes(x.entra).map(([o, r]) => `${r === "deroga" ? "derogada" : r === "modifica" ? "modificada" : r === "prorroga" ? "prorrogada" : "reglamentada"} por ${o}`)].join("; "); };
-    const cand = (n, extra = {}) => { const [codigo, titulo, anio, url, tipoN, vigencia] = DATOS.normas[n];
-      return { codigo, titulo, anio, ruta: rutaDe(url), vigencia, tipo: tipoN, rels: rels(codigo), texto: TEXTO[n] || "", ...extra }; };
+    // El texto lo descarga el Worker completo (con la versión del índice); la página manda dónde están los pasajes encontrados
+    const cand = (n, extra = {}) => { const [codigo, titulo, anio, url, tipoN, vigencia, version, , aviso] = DATOS.normas[n];
+      return { codigo, titulo, anio, ruta: rutaDe(url), vigencia, tipo: tipoN, rels: rels(codigo), version, aviso,
+        nombrada: nombradas.includes(n), pasajes: PASAJES.get(n) || [], ...extra }; };
     const candidatos = ns.map((n) => cand(n));
     // Familia de cada candidata (mapa de relaciones): normas posteriores que la derogan, modifican, prorrogan o reglamentan
     if (REL) { const idx = new Map(DATOS.normas.map((x, i) => [x[0], i]));
       for (const c of candidatos.slice()) for (const [otra, tipoRel] of (REL[c.codigo]?.entra || []).filter((e) => ACTUA[e[1]]).slice(-6)) {
         const i = idx.get(otra); if (i == null) continue;
         candidatos.push(cand(i, { de: c.codigo, rel: tipoRel })); } }
-    const r = await pedir({ paso: "responder", pregunta, candidatos: candidatos.slice(0, 160) }, 200);
+    const r = await pedir({ paso: "responder", pregunta, busquedas, candidatos: candidatos.slice(0, 160) }, 200);
     if (r.j && (r.j.total || r.j.cupo)) mostrarContador(r.j);
     const ag = (r.j.agentes || []).map((a) => `${escapar(a.grupo)} (leyó ${a.leidas ?? "?"}, usó ${a.normas.length})`).join(" · ");
-    const info = r.j.modelo ? `<p class="nota-ia">${ag ? "Agentes lectores: " + ag + " · " : ""}Respondió: ${escapar(r.j.modelo)}${(r.j.saltadas || []).length ? " · saturadas: " + escapar(r.j.saltadas.join(", ")) : ""}</p>` : "";
+    const tz = r.j.traza, cob = tz ? `Normas: ${tz.candidatas} candidatas, ${tz.procesadas} leídas${tz.parciales ? ` (${tz.parciales} en parte)` : ""}, ${tz.citadas} citadas${tz.con_error ? `, ${tz.con_error} sin leer por un error` : ""}${INDICE_COMPLETO ? "" : " · índice todavía cargando el final de las normas largas"} · ` : "";
+    const info = r.j.modelo ? `<p class="nota-ia">${cob}${ag ? "Agentes lectores: " + ag + " · " : ""}Respondió: ${escapar(r.j.modelo)}${(r.j.saltadas || []).length ? " · saturadas: " + escapar(r.j.saltadas.join(", ")) : ""}</p>` : "";
     caja.innerHTML = r.ok ? formatear(r.j.respuesta) + fuentesV2(r.j.usadas || []) + info
                           : `<p>${escapar(r.j.error || "El asistente no pudo responder.")}</p>` + fuentesV2(r.j.usadas || candidatos.slice(0, 6).map((c) => c.codigo));
   } catch {
