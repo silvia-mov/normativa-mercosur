@@ -5,16 +5,17 @@ Archivo original: 26399_DEC_004-1994_ES_Protocolo Integración Educativa.DOC
 Conversión a texto: Word
 Fuente: Secretaría del MERCOSUR, normativa (https://www.mercosur.int/documentos/normativa/).
 ----------------------------------------------------------------------
+
 MERCOSUR/CMC/DEC. Nº 4/94
 
-Protocolo de IntegraciÓn Educativa y Reconocimiento de Certificados, TÍtulos y Estudios de Nivel Primario y Medio No TÉcnico 
+Protocolo de IntegraciÓn Educativa y Reconocimiento de Certificados, TÍtulos y Estudios de Nivel Primario y Medio No TÉcnico
 
 
 VISTO: El Art .10 del Tratado de Asunción, las Decisiones Nº 4/91, 5/91 y 7/91 del Consejo del Mercado Común, la Resolución Nº 39/94 del Grupo Mercado Común.
 
 CONSIDERANDO:
 
-Que la necesidad de llegar a un acuerdo común en lo relativo al reconocimiento y equiparación de los estudios primarios y medios no técnicos, cursados en cualquiera de los cuatro Estados Partes del MERCOSUR, específicamente en lo que concierne a su validez académica. 
+Que la necesidad de llegar a un acuerdo común en lo relativo al reconocimiento y equiparación de los estudios primarios y medios no técnicos, cursados en cualquiera de los cuatro Estados Partes del MERCOSUR, específicamente en lo que concierne a su validez académica.
 
 EL CONSEJO MERCADO COMÚN
 DECIDE:
@@ -46,8 +47,8 @@ VI CMC - Buenos Aires, 5/VIII/1994.
 
 ANEXO
 
-PROTOCOLO DE INTEGRACION EDUCATIVA Y RECONOCIMIENTO DE 
-CERTIFICADOS, TITULOS Y ESTUDIOS DE NIVEL PRIMARIO Y MEDIO 
+PROTOCOLO DE INTEGRACION EDUCATIVA Y RECONOCIMIENTO DE
+CERTIFICADOS, TITULOS Y ESTUDIOS DE NIVEL PRIMARIO Y MEDIO
 NO TECNICO
 
 Los Gobiernos de la República Argentina, de la República Federativa del Brasil, de la República del Paraguay y de la República Oriental del Uruguay, en adelante denominados Estados Partes,
@@ -67,11 +68,11 @@ Considerando la necesidad de llegar a un acuerdo común en lo relativo al recono
 En el presente Protocolo se conviene en considerar que el mismo abarca los Niveles Primario Medio no Técnicos, o sus denominaciones equivalentes en cada país.
 
 Acuerdan:
- 
-ARTICULO 1º 
+
+ARTICULO 1º
 
 
-Los  Estados Partes reconocerán los estudios de educación primaria y media no técnica, y otorgar validez a los certificados que los acrediten expedidos por las instituciones oficialmente reconocidas por cada uno de los Estados  Partes, en las mismas condiciones que el país de origen establece para los cursantes o egresados de dichas instituciones.
+Los Estados Partes reconocerán los estudios de educación primaria y media no técnica, y otorgar validez a los certificados que los acrediten expedidos por las instituciones oficialmente reconocidas por cada uno de los Estados Partes, en las mismas condiciones que el país de origen establece para los cursantes o egresados de dichas instituciones.
 
 Dicho reconocimiento se realizará a los efectos de la prosecución de estudios, de acuerdo a la Tabla de Equivalencias que figura como Anexo I y que se considera parte integrante del presente Protocolo.
 
@@ -93,9 +94,9 @@ ARTICULO 4º
 
 Cada uno de los Estados Partes deberá informar a los demás sobre cualquier clase de cambio en su Sistema Educativo.
 
-ARTICULO 5º 
+ARTICULO 5º
 
-En el caso de que entre los Estados Partes existiesen convenios o acuerdos bilaterales con disposiciones más favorables sobre la materia, dichos Estados Partes podrán invocar la  aplicación de las disposiciones que consideren más ventajosas.
+En el caso de que entre los Estados Partes existiesen convenios o acuerdos bilaterales con disposiciones más favorables sobre la materia, dichos Estados Partes podrán invocar la aplicación de las disposiciones que consideren más ventajosas.
 
 ARTICULO 6º
 
@@ -111,9 +112,9 @@ ARTICULO 8º
 
 El presente Protocolo podrá ser revisado de común acuerdo a propuesta de uno de los Estados Partes.
 
-La  adhesión por parte de un Estado al Tratado de Asunción implicará ipso iure la adhesión al presente Protocolo.
+La adhesión por parte de un Estado al Tratado de Asunción implicará ipso iure la adhesión al presente Protocolo.
 
-ARTICULO 9º 
+ARTICULO 9º
 
 El Gobierno de la República del Paraguay será el depositario del presente Protocolo y de los instrumentos de ratificación y enviará copias debidamente autenticadas de los mismos a los Gobiernos de los demás Estados Partes.
 
@@ -124,113 +125,22 @@ ANEXO I
 
 TABELA COMPARATIVA DE ANOS DE ESCOLARIDADE
 
-
-ARGENTINA
-
-BRASIL
-
-PARAGUAI
-
-URUGUAI
-1°
-Primário
-1°
-Fundamental
-1°
-Primário
-1°
-Primário
-2°
-“
-2°
-“
-2°
-“
-2°
-“
-3°
-“
-3°
-“
-3°
-“
-3°
-“
-4°
-“
-4°
-“
-4°
-“
-4°
-“
-5°
-“
-5°
-“
-5°
-“
-5°
-“
-6°
-“
-6°
-“
-6°
-“
-6°
-“
-7°
-“
-7°
-“
-1°
-Básico Médio
-1°
-C. Básico Sec.
-1°
-Secundário
-8°
-“
-2°
-“         “
-2°
-“       “         “
-2°
-“
-1°
-Médio
-3°
-“         “
-3°
-“       “         “
-3°
-“
-2°
-“
-4°
-“Bachillerato”
-1°
-Bachillerato
-4°
-“
-3°
-“      “Bach.”
-5°
-“
-2°
-“
-5°
-“
+ | ARGENTINA |  | BRASIL |  | PARAGUAI |  | URUGUAI
+1° | Primário | 1° | Fundamental | 1° | Primário | 1° | Primário
+2° | “ | 2° | “ | 2° | “ | 2° | “
+3° | “ | 3° | “ | 3° | “ | 3° | “
+4° | “ | 4° | “ | 4° | “ | 4° | “
+5° | “ | 5° | “ | 5° | “ | 5° | “
+6° | “ | 6° | “ | 6° | “ | 6° | “
+7° | “ | 7° | “ | 1° | Básico Médio | 1° | C. Básico Sec.
+1° | Secundário | 8° | “ | 2° | “ “ | 2° | “ “ “
+2° | “ | 1° | Médio | 3° | “ “ | 3° | “ “ “
+3° | “ | 2° | “ | 4° | “Bachillerato” | 1° | Bachillerato
+4° | “ | 3° | “ “Bach.” | 5° | “ | 2° | “
+5° | “ |  |  | 6° | “ | 3° | “
 
 
-6°
-“
-3°
-“
+12 anos | 11 anos | 12 anos | 12 anos
 
 
-12 anos
-               11 anos
-               12 anos
-                    12 anos
+
