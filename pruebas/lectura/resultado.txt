@@ -1,14 +1,14 @@
-{"traza":{"candidatas":12,"descargadas":12,"enviadas":12,"procesadas":12,"parciales":5,"citadas":12,"con_error":0,"version_distinta":0,"llamadas_lectura":3,"pedidos":15,"exhaustiva":false},"errores":[],"saltadas":[]}
-{"traza":{"candidatas":12,"descargadas":12,"enviadas":12,"procesadas":12,"parciales":5,"citadas":12,"con_error":0,"version_distinta":0,"llamadas_lectura":2,"pedidos":14,"exhaustiva":false},"errores":[],"saltadas":[]}
-{"traza":{"candidatas":12,"descargadas":12,"enviadas":12,"procesadas":12,"parciales":2,"citadas":12,"con_error":0,"version_distinta":0,"llamadas_lectura":2,"pedidos":14,"exhaustiva":false},"errores":[],"saltadas":[]}
-{"traza":{"candidatas":12,"descargadas":12,"enviadas":12,"procesadas":12,"parciales":4,"citadas":12,"con_error":0,"version_distinta":0,"llamadas_lectura":1,"pedidos":13,"exhaustiva":false},"errores":[],"saltadas":[]}
-{"traza":{"candidatas":12,"descargadas":12,"enviadas":12,"procesadas":12,"parciales":4,"citadas":12,"con_error":0,"version_distinta":0,"llamadas_lectura":3,"pedidos":15,"exhaustiva":false},"errores":[],"saltadas":[]}
-{"traza":{"candidatas":12,"descargadas":12,"enviadas":12,"procesadas":12,"parciales":3,"citadas":12,"con_error":0,"version_distinta":0,"llamadas_lectura":3,"pedidos":15,"exhaustiva":false},"errores":[],"saltadas":[]}
-{"traza":{"candidatas":12,"descargadas":12,"enviadas":12,"procesadas":12,"parciales":8,"citadas":12,"con_error":0,"version_distinta":0,"llamadas_lectura":3,"pedidos":15,"exhaustiva":false},"errores":[],"saltadas":[]}
-{"traza":{"candidatas":12,"descargadas":12,"enviadas":12,"procesadas":12,"parciales":6,"citadas":12,"con_error":0,"version_distinta":0,"llamadas_lectura":2,"pedidos":14,"exhaustiva":false},"errores":[],"saltadas":[]}
-{"traza":{"candidatas":12,"descargadas":12,"enviadas":12,"procesadas":12,"parciales":1,"citadas":12,"con_error":0,"version_distinta":0,"llamadas_lectura":2,"pedidos":14,"exhaustiva":false},"errores":[],"saltadas":[]}
-{"traza":{"candidatas":12,"descargadas":12,"enviadas":12,"procesadas":12,"parciales":9,"citadas":12,"con_error":0,"version_distinta":0,"llamadas_lectura":3,"pedidos":15,"exhaustiva":false},"errores":[],"saltadas":[]}
-{"traza":{"candidatas":12,"descargadas":12,"enviadas":12,"procesadas":11,"parciales":4,"citadas":11,"con_error":2,"version_distinta":0,"llamadas_lectura":21,"pedidos":33,"exhaustiva":true},"errores":["no se leyó: tope de llamadas por consulta"],"saltadas":[]}
+{"traza":{"candidatas":12,"descargadas":12,"con_bloques_enviados":12,"procesadas":12,"completas":7,"parciales":5,"sin_leer":0,"no_verificadas":0,"citadas":12,"con_error":0,"llamadas_lectura":3,"pedidos":15,"exhaustiva":false,"exhaustiva_incompleta":false,"indice_incompleto":false},"errores":["solo los pasajes más relacionados (tope de 30.000 caracteres por norma en preguntas puntuales)"],"saltadas":[]}
+{"traza":{"candidatas":12,"descargadas":12,"con_bloques_enviados":12,"procesadas":12,"completas":7,"parciales":5,"sin_leer":0,"no_verificadas":0,"citadas":12,"con_error":0,"llamadas_lectura":2,"pedidos":14,"exhaustiva":false,"exhaustiva_incompleta":false,"indice_incompleto":false},"errores":["solo los pasajes más relacionados (tope de 30.000 caracteres por norma en preguntas puntuales)"],"saltadas":[]}
+{"traza":{"candidatas":12,"descargadas":12,"con_bloques_enviados":12,"procesadas":12,"completas":10,"parciales":2,"sin_leer":0,"no_verificadas":0,"citadas":12,"con_error":0,"llamadas_lectura":2,"pedidos":14,"exhaustiva":false,"exhaustiva_incompleta":false,"indice_incompleto":false},"errores":["solo los pasajes más relacionados (tope de 30.000 caracteres por norma en preguntas puntuales)"],"saltadas":[]}
+{"traza":{"candidatas":12,"descargadas":12,"con_bloques_enviados":12,"procesadas":12,"completas":8,"parciales":4,"sin_leer":0,"no_verificadas":0,"citadas":12,"con_error":0,"llamadas_lectura":1,"pedidos":13,"exhaustiva":false,"exhaustiva_incompleta":false,"indice_incompleto":false},"errores":["solo los pasajes más relacionados (tope de 30.000 caracteres por norma en preguntas puntuales)"],"saltadas":[]}
+{"traza":{"candidatas":12,"descargadas":12,"con_bloques_enviados":12,"procesadas":12,"completas":8,"parciales":4,"sin_leer":0,"no_verificadas":0,"citadas":12,"con_error":0,"llamadas_lectura":3,"pedidos":15,"exhaustiva":false,"exhaustiva_incompleta":false,"indice_incompleto":false},"errores":["solo los pasajes más relacionados (tope de 30.000 caracteres por norma en preguntas puntuales)"],"saltadas":[]}
+{"traza":{"candidatas":12,"descargadas":12,"con_bloques_enviados":12,"procesadas":12,"completas":9,"parciales":3,"sin_leer":0,"no_verificadas":0,"citadas":12,"con_error":0,"llamadas_lectura":3,"pedidos":15,"exhaustiva":false,"exhaustiva_incompleta":false,"indice_incompleto":false},"errores":["solo los pasajes más relacionados (tope de 30.000 caracteres por norma en preguntas puntuales)"],"saltadas":[]}
+{"traza":{"candidatas":12,"descargadas":12,"con_bloques_enviados":12,"procesadas":12,"completas":4,"parciales":8,"sin_leer":0,"no_verificadas":0,"citadas":12,"con_error":0,"llamadas_lectura":3,"pedidos":15,"exhaustiva":false,"exhaustiva_incompleta":false,"indice_incompleto":false},"errores":["solo los pasajes más relacionados (tope de 30.000 caracteres por norma en preguntas puntuales)"],"saltadas":[]}
+{"traza":{"candidatas":12,"descargadas":12,"con_bloques_enviados":12,"procesadas":12,"completas":6,"parciales":6,"sin_leer":0,"no_verificadas":0,"citadas":12,"con_error":0,"llamadas_lectura":2,"pedidos":14,"exhaustiva":false,"exhaustiva_incompleta":false,"indice_incompleto":false},"errores":["solo los pasajes más relacionados (tope de 30.000 caracteres por norma en preguntas puntuales)"],"saltadas":[]}
+{"traza":{"candidatas":12,"descargadas":12,"con_bloques_enviados":12,"procesadas":12,"completas":11,"parciales":1,"sin_leer":0,"no_verificadas":0,"citadas":12,"con_error":0,"llamadas_lectura":2,"pedidos":14,"exhaustiva":false,"exhaustiva_incompleta":false,"indice_incompleto":false},"errores":["solo los pasajes más relacionados (tope de 30.000 caracteres por norma en preguntas puntuales)"],"saltadas":[]}
+{"traza":{"candidatas":12,"descargadas":12,"con_bloques_enviados":12,"procesadas":12,"completas":3,"parciales":9,"sin_leer":0,"no_verificadas":0,"citadas":12,"con_error":0,"llamadas_lectura":3,"pedidos":15,"exhaustiva":false,"exhaustiva_incompleta":false,"indice_incompleto":false},"errores":["solo los pasajes más relacionados (tope de 30.000 caracteres por norma en preguntas puntuales)"],"saltadas":[]}
+{"traza":{"candidatas":12,"descargadas":12,"con_bloques_enviados":11,"procesadas":11,"completas":6,"parciales":5,"sin_leer":1,"no_verificadas":0,"citadas":11,"con_error":1,"llamadas_lectura":21,"pedidos":33,"exhaustiva":true,"exhaustiva_incompleta":true,"indice_incompleto":false},"errores":["pregunta exhaustiva: superó el tope de 600.000 caracteres por consulta","solo los pasajes más relacionados (tope de 30.000 caracteres por norma en preguntas puntuales)","límite de pedidos por consulta"],"saltadas":[]}
 IA deepseek deepseek-flash: 503
 IA deepseek deepseek-flash: 503
 IA deepseek deepseek-flash: 503
@@ -24,7 +24,7 @@ IA deepseek deepseek-flash: 503
 IA deepseek deepseek-flash: 503
 IA deepseek deepseek-flash: 503
 IA deepseek deepseek-flash: 503
-{"traza":{"candidatas":12,"descargadas":12,"enviadas":12,"procesadas":12,"parciales":4,"citadas":12,"con_error":2,"version_distinta":0,"llamadas_lectura":15,"pedidos":42,"exhaustiva":true},"errores":["no se leyó: tope de llamadas por consulta"],"saltadas":["deepseek 503"]}
+{"traza":{"candidatas":12,"descargadas":12,"con_bloques_enviados":12,"procesadas":12,"completas":6,"parciales":6,"sin_leer":0,"no_verificadas":0,"citadas":12,"con_error":0,"llamadas_lectura":15,"pedidos":42,"exhaustiva":true,"exhaustiva_incompleta":true,"indice_incompleto":false},"errores":["pregunta exhaustiva: superó el tope de 600.000 caracteres por consulta","solo los pasajes más relacionados (tope de 30.000 caracteres por norma en preguntas puntuales)","límite de pedidos por consulta"],"saltadas":["deepseek 503"]}
 IA deepseek deepseek-flash: 503
 IA deepseek deepseek-flash: 503
 IA deepseek deepseek-flash: 503
@@ -38,14 +38,14 @@ IA deepseek deepseek-flash: 503
 IA deepseek deepseek-flash: 503
 IA deepseek deepseek-flash: 503
 IA deepseek deepseek-flash: 503
-{"traza":{"candidatas":12,"descargadas":12,"enviadas":12,"procesadas":12,"parciales":7,"citadas":12,"con_error":0,"version_distinta":0,"llamadas_lectura":11,"pedidos":34,"exhaustiva":false},"errores":[],"saltadas":["deepseek 503"]}
+{"traza":{"candidatas":12,"descargadas":12,"con_bloques_enviados":12,"procesadas":12,"completas":5,"parciales":7,"sin_leer":0,"no_verificadas":0,"citadas":12,"con_error":0,"llamadas_lectura":11,"pedidos":34,"exhaustiva":false,"exhaustiva_incompleta":false,"indice_incompleto":false},"errores":["solo los pasajes más relacionados (tope de 30.000 caracteres por norma en preguntas puntuales)"],"saltadas":["deepseek 503"]}
 IA deepseek deepseek-flash: 503
 IA deepseek deepseek-flash: 503
 IA deepseek deepseek-flash: 503
 IA groq openai/gpt-oss-120b: 503
-{"traza":{"candidatas":12,"descargadas":12,"enviadas":12,"procesadas":8,"parciales":3,"citadas":8,"con_error":4,"version_distinta":0,"llamadas_lectura":4,"pedidos":17,"exhaustiva":true},"errores":["falló la lectura (error de la IA, no ausencia de normativa)"],"saltadas":["deepseek 503","groq 503"]}
-{"traza":{"candidatas":3,"descargadas":3,"enviadas":3,"procesadas":3,"parciales":2,"citadas":3,"con_error":0,"version_distinta":0,"llamadas_lectura":2,"pedidos":5,"exhaustiva":false},"errores":[],"saltadas":[]}
-{"traza":{"candidatas":160,"descargadas":32,"enviadas":32,"procesadas":32,"parciales":7,"citadas":27,"con_error":128,"version_distinta":0,"llamadas_lectura":4,"pedidos":36,"exhaustiva":false},"errores":["no se descargó: límite de pedidos por consulta (puede tratar el tema)"],"saltadas":[]}
+{"traza":{"candidatas":12,"descargadas":12,"con_bloques_enviados":12,"procesadas":8,"completas":5,"parciales":3,"sin_leer":4,"no_verificadas":0,"citadas":8,"con_error":4,"llamadas_lectura":4,"pedidos":17,"exhaustiva":true,"exhaustiva_incompleta":true,"indice_incompleto":false},"errores":["falló la lectura de un lote (error de la IA, no ausencia de normativa)","pregunta exhaustiva: superó el tope de 600.000 caracteres por consulta","solo los pasajes más relacionados (tope de 30.000 caracteres por norma en preguntas puntuales)"],"saltadas":["deepseek 503","groq 503"]}
+{"traza":{"candidatas":3,"descargadas":3,"con_bloques_enviados":3,"procesadas":3,"completas":1,"parciales":2,"sin_leer":0,"no_verificadas":0,"citadas":3,"con_error":0,"llamadas_lectura":2,"pedidos":5,"exhaustiva":false,"exhaustiva_incompleta":false,"indice_incompleto":false},"errores":["solo los pasajes más relacionados (tope de 30.000 caracteres por norma en preguntas puntuales)"],"saltadas":[]}
+{"traza":{"candidatas":160,"descargadas":32,"con_bloques_enviados":32,"procesadas":32,"completas":25,"parciales":7,"sin_leer":128,"no_verificadas":0,"citadas":27,"con_error":128,"llamadas_lectura":4,"pedidos":36,"exhaustiva":false,"exhaustiva_incompleta":false,"indice_incompleto":false},"errores":["solo los pasajes más relacionados (tope de 30.000 caracteres por norma en preguntas puntuales)","no se descargó: límite de pedidos por consulta (puede tratar el tema)"],"saltadas":[]}
 IA deepseek deepseek-flash: 504
 IA deepseek deepseek-flash: 504
 IA deepseek deepseek-flash: 504
@@ -65,20 +65,36 @@ IA gemini-lite gemini-flash-lite-latest: 504
 IA gemini-lite gemini-flash-lite-latest: 504
 IA gemini-lite gemini-flash-lite-latest: 504
 (antes, 160 candidatas) estado 503, pedidos 105, normas leídas undefined
-{"traza":{"candidatas":12,"descargadas":12,"enviadas":12,"procesadas":12,"parciales":2,"citadas":12,"con_error":0,"version_distinta":0,"llamadas_lectura":3,"pedidos":15,"exhaustiva":false},"errores":[],"saltadas":[]}
-{"traza":{"candidatas":12,"descargadas":12,"enviadas":12,"procesadas":12,"parciales":4,"citadas":12,"con_error":0,"version_distinta":0,"llamadas_lectura":2,"pedidos":14,"exhaustiva":false},"errores":[],"saltadas":[]}
+{"traza":{"candidatas":1,"descargadas":1,"con_bloques_enviados":1,"procesadas":1,"completas":1,"parciales":0,"sin_leer":0,"no_verificadas":0,"citadas":1,"con_error":0,"llamadas_lectura":1,"pedidos":3,"exhaustiva":false,"exhaustiva_incompleta":false,"indice_incompleto":false},"errores":[],"saltadas":[]}
+{"traza":{"candidatas":1,"descargadas":1,"con_bloques_enviados":1,"procesadas":1,"completas":1,"parciales":0,"sin_leer":0,"no_verificadas":1,"citadas":1,"con_error":0,"llamadas_lectura":1,"pedidos":3,"exhaustiva":false,"exhaustiva_incompleta":false,"indice_incompleto":false},"errores":["el texto descargado no coincide con la versión indexada (posiciones descartadas; contenido no verificado)"],"saltadas":[]}
+{"traza":{"candidatas":1,"descargadas":1,"con_bloques_enviados":1,"procesadas":1,"completas":1,"parciales":0,"sin_leer":0,"no_verificadas":1,"citadas":1,"con_error":0,"llamadas_lectura":1,"pedidos":3,"exhaustiva":false,"exhaustiva_incompleta":false,"indice_incompleto":false},"errores":["el texto descargado no coincide con la versión indexada (posiciones descartadas; contenido no verificado)"],"saltadas":[]}
+{"traza":{"candidatas":2,"descargadas":2,"con_bloques_enviados":2,"procesadas":2,"completas":1,"parciales":1,"sin_leer":0,"no_verificadas":0,"citadas":2,"con_error":0,"llamadas_lectura":1,"pedidos":3,"exhaustiva":false,"exhaustiva_incompleta":false,"indice_incompleto":false},"errores":["solo los pasajes más relacionados (tope de 30.000 caracteres por norma en preguntas puntuales)"],"saltadas":[]}
+{"traza":{"candidatas":4,"descargadas":4,"con_bloques_enviados":4,"procesadas":4,"completas":3,"parciales":1,"sin_leer":0,"no_verificadas":0,"citadas":4,"con_error":0,"llamadas_lectura":3,"pedidos":7,"exhaustiva":true,"exhaustiva_incompleta":true,"indice_incompleto":false},"errores":["pregunta exhaustiva: superó el tope de 600.000 caracteres por consulta","solo los pasajes más relacionados (tope de 30.000 caracteres por norma en preguntas puntuales)"],"saltadas":[]}
+{"traza":{"candidatas":12,"descargadas":12,"con_bloques_enviados":12,"procesadas":12,"completas":1,"parciales":11,"sin_leer":0,"no_verificadas":0,"citadas":12,"con_error":0,"llamadas_lectura":3,"pedidos":15,"exhaustiva":false,"exhaustiva_incompleta":false,"indice_incompleto":false},"errores":["solo los pasajes más relacionados (tope de 30.000 caracteres por norma en preguntas puntuales)"],"saltadas":[]}
+{"traza":{"candidatas":12,"descargadas":12,"con_bloques_enviados":12,"procesadas":12,"completas":6,"parciales":6,"sin_leer":0,"no_verificadas":0,"citadas":12,"con_error":0,"llamadas_lectura":2,"pedidos":14,"exhaustiva":false,"exhaustiva_incompleta":false,"indice_incompleto":false},"errores":["solo los pasajes más relacionados (tope de 30.000 caracteres por norma en preguntas puntuales)"],"saltadas":[]}
+{"traza":{"candidatas":1,"descargadas":1,"con_bloques_enviados":1,"procesadas":1,"completas":1,"parciales":0,"sin_leer":0,"no_verificadas":0,"citadas":0,"con_error":0,"llamadas_lectura":1,"pedidos":2,"exhaustiva":false,"exhaustiva_incompleta":false,"indice_incompleto":true},"errores":[],"saltadas":[]}
+IA deepseek deepseek-flash: 503
+IA deepseek deepseek-flash: 503
+IA deepseek deepseek-flash: 503
+IA deepseek deepseek-flash: 503
+{"traza":{"candidatas":160,"descargadas":32,"con_bloques_enviados":32,"procesadas":32,"completas":24,"parciales":8,"sin_leer":128,"no_verificadas":1,"citadas":28,"con_error":128,"llamadas_lectura":4,"pedidos":40,"exhaustiva":false,"exhaustiva_incompleta":false,"indice_incompleto":false},"errores":["solo los pasajes más relacionados (tope de 30.000 caracteres por norma en preguntas puntuales)","el texto descargado no coincide con la versión indexada (posiciones descartadas; contenido no verificado)","no se descargó: límite de pedidos por consulta (puede tratar el tema)"],"saltadas":["deepseek 503"]}
+IA deepseek deepseek-flash: 503
+IA deepseek deepseek-flash: 503
+{"traza":{"candidatas":1,"descargadas":1,"con_bloques_enviados":1,"procesadas":1,"completas":0,"parciales":1,"sin_leer":0,"no_verificadas":0,"citadas":1,"con_error":0,"llamadas_lectura":1,"pedidos":2,"exhaustiva":false,"exhaustiva_incompleta":false,"indice_incompleto":false},"errores":["solo los pasajes más relacionados (tope de 30.000 caracteres por norma en preguntas puntuales)"],"saltadas":[]}
+{"traza":{"candidatas":12,"descargadas":12,"con_bloques_enviados":12,"procesadas":12,"completas":10,"parciales":2,"sin_leer":0,"no_verificadas":0,"citadas":12,"con_error":0,"llamadas_lectura":3,"pedidos":15,"exhaustiva":false,"exhaustiva_incompleta":false,"indice_incompleto":false},"errores":["solo los pasajes más relacionados (tope de 30.000 caracteres por norma en preguntas puntuales)"],"saltadas":[]}
+{"traza":{"candidatas":12,"descargadas":12,"con_bloques_enviados":12,"procesadas":12,"completas":8,"parciales":4,"sin_leer":0,"no_verificadas":0,"citadas":12,"con_error":0,"llamadas_lectura":2,"pedidos":14,"exhaustiva":false,"exhaustiva_incompleta":false,"indice_incompleto":false},"errores":["solo los pasajes más relacionados (tope de 30.000 caracteres por norma en preguntas puntuales)"],"saltadas":[]}
 
-Costo (consulta puntual, 12 candidatas): 187427 caracteres a los lectores en 2 llamadas.
+Costo (consulta puntual, 12 candidatas): 193861 caracteres a los lectores en 2 llamadas.
 Antes: 177957 caracteres en 2 llamadas.
 
 Cobertura por caso (antes = ¿el texto buscado llegaba al lector con el Worker anterior?):
-  Dec. CMC 01/92  largo  47422  posición  43704  antes NO  después sí  enviado 29632 (parcial)
-  Dec. CMC 01/93  largo  53142  posición  49568  antes NO  después sí  enviado 29112 (parcial)
+  Dec. CMC 01/92  largo  47422  posición  43704  antes NO  después sí  enviado 29575 (parcial)
+  Dec. CMC 01/93  largo  53142  posición  49568  antes NO  después sí  enviado 29076 (parcial)
   Dec. CMC 06/93  largo  39567  posición  37842  antes NO  después sí  enviado 29380 (parcial)
   Dec. CMC 07/93  largo  49371  posición  46636  antes NO  después sí  enviado 29525 (parcial)
-  Dec. CMC 09/93  largo  57169  posición  53090  antes NO  después sí  enviado 29985 (parcial)
+  Dec. CMC 09/93  largo  57169  posición  53090  antes NO  después sí  enviado 29954 (parcial)
   Dec. CMC 02/94  largo 313677  posición 313669  antes NO  después sí  enviado 28642 (parcial)
-  Dec. CMC 03/94  largo 143059  posición 109145  antes NO  después sí  enviado 28928 (parcial)
+  Dec. CMC 03/94  largo 143059  posición 109145  antes NO  después sí  enviado 28797 (parcial)
   Dec. CMC 16/94  largo  30770  posición  30590  antes NO  después sí  enviado 24349 (parcial)
   Dec. CMC 09/95  largo  31466  posición  29187  antes sí  después sí  enviado 27129 (parcial)
   Dec. CMC 19/94  largo   2581  posición   2404  antes sí  después sí  enviado 2580 (completa)
@@ -104,21 +120,35 @@ Resultados:
   OK    Lectura: Dec. CMC 16/94 — «ARTICULO 84» (posición 30590 de 30770) llega al lector  [antes: NO]
   OK    Lectura: Dec. CMC 09/95 — «3.4 Salud. El objetivo es mejorar el niv» (posición 29187 de 31466) llega al lector  [antes: sí]
   OK    Lectura: Dec. CMC 19/94 — «1701.12.00» (posición 2404 de 2581) llega al lector  [antes: sí]
-  OK    Proveedor limitado a 30.000: ningún mensaje de lectura supera 30.000 caracteres (instrucciones + texto)  [21 lotes, máximo 27853]
+  OK    Proveedor limitado a 30.000: ningún mensaje de lectura supera 30.000 caracteres (instrucciones + texto)  [21 lotes, máximo 27654]
   OK    Proveedor limitado a 30.000: ningún lote vacío
-  OK    Pregunta exhaustiva: la 03/94 nombrada se lee completa (todos los bloques)  [{"candidatas":12,"descargadas":12,"enviadas":12,"procesadas":11,"parciales":4,"citadas":11,"con_error":2,"version_distinta":0,"llamadas_lectura":21,"pedidos":33,"exhaustiva":true}]
-  OK    Pregunta exhaustiva con 30.000: cada bloque enviado se procesó o su norma quedó marcada con el motivo (nada se pierde en silencio)  [183 bloques; sin leer por el tope de costo: Dir. CCM 02/10 (no se leyó: tope de llamadas por consulta); Dir. CCM 03/10 (no se leyó: tope de llamadas por consulta)]
-  OK    Cambio de proveedor (300.000 → 30.000): lo que no entra pasa a otro lote; todo se procesa o queda marcado con el motivo  [{"candidatas":12,"descargadas":12,"enviadas":12,"procesadas":12,"parciales":4,"citadas":12,"con_error":2,"version_distinta":0,"llamadas_lectura":15,"pedidos":42,"exhaustiva":true}]
-  OK    Cambio de proveedor en pregunta puntual: todos los bloques enviados se procesan  [{"candidatas":12,"descargadas":12,"enviadas":12,"procesadas":12,"parciales":7,"citadas":12,"con_error":0,"version_distinta":0,"llamadas_lectura":11,"pedidos":34,"exhaustiva":false}]
+  OK    Pregunta exhaustiva: la 03/94 nombrada se lee completa (todos los bloques)  [{"candidatas":12,"descargadas":12,"con_bloques_enviados":11,"procesadas":11,"completas":6,"parciales":5,"sin_leer":1,"no_verificadas":0,"citadas":11,"con_error":1,"llamadas_lectura":21,"pedidos":33,"exhaustiva":true,"exhaustiva_incompleta":true,"indice_incompleto":false}]
+  OK    Pregunta exhaustiva con 30.000: cada bloque enviado se procesó o su norma quedó marcada con el motivo (nada se pierde en silencio)  [138 bloques; con motivo: Dir. CCM 02/10 (límite de pedidos por consulta); Dir. CCM 03/10 (límite de pedidos por consulta)]
+  OK    Tope de 24 llamadas de lectura: no se supera y lo que quedó fuera lleva el motivo  [llamadas 21]
+  OK    Cifras de la interfaz = cifras que recibe el agente que responde
+  OK    Conteo por rangos únicos: procesado ≤ enviado ≤ seleccionado ≤ texto, y una norma completa suma exactamente su largo
+  OK    Cambio de proveedor (300.000 → 30.000): lo que no entra pasa a otro lote; todo se procesa o queda marcado con el motivo  [{"candidatas":12,"descargadas":12,"con_bloques_enviados":12,"procesadas":12,"completas":6,"parciales":6,"sin_leer":0,"no_verificadas":0,"citadas":12,"con_error":0,"llamadas_lectura":15,"pedidos":42,"exhaustiva":true,"exhaustiva_incompleta":true,"indice_incompleto":false}]
+  OK    Reintento con otro proveedor no infla el conteo (bloques procesados ≤ bloques del texto)
+  OK    Cambio de proveedor en pregunta puntual: todos los bloques enviados se procesan  [{"candidatas":12,"descargadas":12,"con_bloques_enviados":12,"procesadas":12,"completas":5,"parciales":7,"sin_leer":0,"no_verificadas":0,"citadas":12,"con_error":0,"llamadas_lectura":11,"pedidos":34,"exhaustiva":false,"exhaustiva_incompleta":false,"indice_incompleto":false}]
   OK    Cambio de proveedor: groq nunca recibe más de 30.000
-  OK    Fallo de un lote: la traza lo marca como error y el agente que responde recibe el aviso (no «no existe»)  [estado 200; {"candidatas":12,"descargadas":12,"enviadas":12,"procesadas":8,"parciales":3,"citadas":8,"con_error":4,"version_distinta":0,"llamadas_lectura":4,"pedidos":17,"exhaustiva":true}]
-  OK    Norma posterior a un bloque que no entra: la 19/94 (última) se lee igual  [{"candidatas":3,"descargadas":3,"enviadas":3,"procesadas":3,"parciales":2,"citadas":3,"con_error":0,"version_distinta":0,"llamadas_lectura":2,"pedidos":5,"exhaustiva":false}]
+  OK    Fallo de un lote: la traza lo marca como error y el agente que responde recibe el aviso (no «no existe»)  [estado 200; {"candidatas":12,"descargadas":12,"con_bloques_enviados":12,"procesadas":8,"completas":5,"parciales":3,"sin_leer":4,"no_verificadas":0,"citadas":8,"con_error":4,"llamadas_lectura":4,"pedidos":17,"exhaustiva":true,"exhaustiva_incompleta":true,"indice_incompleto":false}]
+  OK    Norma posterior a un bloque que no entra: la 19/94 (última) se lee igual  [{"candidatas":3,"descargadas":3,"con_bloques_enviados":3,"procesadas":3,"completas":1,"parciales":2,"sin_leer":0,"no_verificadas":0,"citadas":3,"con_error":0,"llamadas_lectura":2,"pedidos":5,"exhaustiva":false,"exhaustiva_incompleta":false,"indice_incompleto":false}]
   OK    (antes) con el Worker anterior la 19/94 se perdía detrás de un bloque que no entraba  [esperado: no se leía]
-  OK    160 candidatas con límite de 50 pedidos: responde (estado 200) y no pasa el límite  [{"candidatas":160,"descargadas":32,"enviadas":32,"procesadas":32,"parciales":7,"citadas":27,"con_error":128,"version_distinta":0,"llamadas_lectura":4,"pedidos":36,"exhaustiva":false}]
+  OK    160 candidatas con límite de 50 pedidos: responde (estado 200) y no pasa el límite  [{"candidatas":160,"descargadas":32,"con_bloques_enviados":32,"procesadas":32,"completas":25,"parciales":7,"sin_leer":128,"no_verificadas":0,"citadas":27,"con_error":128,"llamadas_lectura":4,"pedidos":36,"exhaustiva":false,"exhaustiva_incompleta":false,"indice_incompleto":false}]
   OK    160 candidatas: el pasaje 5.2 de la 01/92 llega al lector
   OK    160 candidatas: las no descargadas quedan marcadas con el motivo (no como ausencia)
+  OK    Versión: caché vieja → se pide sin caché y queda verificada  [versión 9f54e5814028 = índice 9f54e5814028]
+  OK    Versión: cambio persistente → no verificada, posiciones descartadas y aviso al lector y al que responde  [versión leída bf1d41a3b1b5 ≠ índice 9f54e5814028; no_verificadas ["Dec. CMC 19/94"]]
+  OK    Versión: cambio durante la consulta → no verificada (no se cita como verificada)  [descargas 2]
+  OK    Mismo código (Dec. CMC 06/10), dos archivos: la traza los separa por ruta y versión  [DEC_006-2010_ES_texto_fondo-para-la-convergencia-estructural-del-mercosur.txt@fc4de0bbeec6 · DEC_006-2010_ES_anexo-2.txt@f62bb6d6377e]
+  OK    Exhaustiva > 600.000: se marca lista incompleta, el motivo queda por norma y se avisa al que responde  [leídas completas 598010 caracteres; {"candidatas":4,"descargadas":4,"con_bloques_enviados":4,"procesadas":4,"completas":3,"parciales":1,"sin_leer":0,"no_verificadas":0,"citadas":4,"con_error":0,"llamadas_lectura":3,"pedidos":7,"exhaustiva":true,"exhaustiva_incompleta":true,"indice_incompleto":false}]
+  OK    70/00 (88.000 caracteres): el código 9613.90.00(4) y su nota (4) del final llegan al lector  [cobertura 34.8 %, en parte]
+  OK    29/00 (145.000 caracteres): el art. 137 llega al lector
+  OK    Índice incompleto: sin datos no se informa como ausencia definitiva  [No encontré esa información en las 1 normas que se leyeron (el índice de búsqueda estaba incompleto), así que no se puede descartar que el tema esté en la normativa. Probá con otras palabras o nombrando la norma.]
+  OK    50 pedidos con reintentos de proveedor y de descarga: nunca se supera y responde  [pedidos 44 (traza 40); estado 200; {"candidatas":160,"descargadas":32,"con_bloques_enviados":32,"procesadas":32,"completas":24,"parciales":8,"sin_leer":128,"no_verificadas":1,"citadas":28,"con_error":128,"llamadas_lectura":4,"pedidos":40,"exhaustiva":false,"exhaustiva_incompleta":false,"indice_incompleto":false}]
+  OK    Página anterior + Worker nuevo: responde, descarga la norma completa y llega al ARTICULO 84 (versión sin verificar = null)  [estado 200; {"candidatas":1,"descargadas":1,"con_bloques_enviados":1,"procesadas":1,"completas":0,"parciales":1,"sin_leer":0,"no_verificadas":0,"citadas":1,"con_error":0,"llamadas_lectura":1,"pedidos":2,"exhaustiva":false,"exhaustiva_incompleta":false,"indice_incompleto":false}]
   OK    25/94: el lector recibe la norma completa con [AVISO DOCUMENTAL] (el Código no está cargado)
   OK    25/94: el texto enviado no tiene un artículo 185
   OK    25/94: el agente que responde recibe la cobertura con el faltante  [COSUR (anexo, art. 1) no está en el texto ni en el documento original descargado: su articulado no está cargado. - Dec. CMC 16/94: El formulario de Declaración del Valor Aduanero posterior al artículo 84 es una imagen en el original y no está transcripto en el texto.  ESQUEMA DEL ENLAZADOR: Esquema.]
 
-36 de 36 pruebas OK.
+50 de 50 pruebas OK.

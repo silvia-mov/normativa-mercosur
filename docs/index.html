@@ -156,6 +156,7 @@ small { font-size: max(12px, .75em); }
   <p id="contador-c" class="nota-ia" hidden></p>
   <p class="corpus" id="corpus">Normas incluidas hasta el 17/11/2026 (la última: Directiva CCM 244/2026).</p>
   <p class="estado" id="estado">Cargando las normas…</p>
+  <p class="estado" id="estado-resto" role="status" hidden><span id="estado-resto-txt"></span> <button type="button" id="reintentar-resto" hidden>Reintentar</button></p>
   <div class="ejemplos" id="ejemplos" hidden>
     <button type="button">¿Qué dice el Régimen de Origen del MERCOSUR?</button>
     <button type="button">¿Qué es el FOCEM y cómo se financia?</button>
@@ -303,6 +304,19 @@ function avisar() {
   $("estado").textContent = listo;
 }
 
+// El final de las normas largas (fragmentos_resto.json) se carga aparte. Mientras falte, la página lo avisa, no da
+// ausencias por definitivas y le dice al asistente que el índice está incompleto. Si falla, se puede reintentar.
+function avisoResto(texto, reintentar) {
+  $("estado-resto").hidden = !texto; $("estado-resto-txt").textContent = texto || ""; $("reintentar-resto").hidden = !reintentar;
+}
+function cargarResto() {
+  avisoResto("Índice incompleto: todavía se está cargando el final de las normas largas. Hasta que termine, la búsqueda puede no encontrar esos pasajes.", false);
+  cargar("datos/fragmentos_resto.json").then((r) => {
+    if (INDICE_COMPLETO) return;
+    ["dec", "res", "dir", "tpr"].forEach((t, k) => sumar({ fragmentos: r[t] || [] }, BASE[k])); INDICE_COMPLETO = true; avisoResto("", false);
+  }).catch(() => avisoResto("Índice incompleto: no se pudo cargar el final de las normas largas. La búsqueda puede no encontrar pasajes del final de esas normas.", true));
+}
+document.addEventListener("click", (e) => { if (e.target && e.target.id === "reintentar-resto") cargarResto(); });
 const cargar = (archivo) => fetch(archivo).then((r) => { if (!r.ok) throw new Error(archivo); return r.json(); });
 // Se habilita la pregunta recién cuando cargaron las tres colecciones, para no buscar en una parte.
 const ARCHIVOS = ["datos/fragmentos.json", "datos/fragmentos_res.json", "datos/fragmentos_dir.json", "datos/fragmentos_tpr.json"];
@@ -310,8 +324,7 @@ Promise.all(ARCHIVOS.map((a) => cargar(a).then((x) => { cargadas++; $("estado").
   .then((todos) => {
     todos.forEach((d) => { BASE.push(DATOS.normas.length); sumar(d); });
     // El resto de las normas largas (lo que no entra en los archivos principales) se suma después, sin frenar la página
-    cargar("datos/fragmentos_resto.json").then((r) => { ["dec", "res", "dir", "tpr"].forEach((t, k) => sumar({ fragmentos: r[t] || [] }, BASE[k])); INDICE_COMPLETO = true; })
-      .catch(() => {});
+    cargarResto();
     $("pregunta").disabled = $("enviar").disabled = false;
     $("ejemplos").hidden = false;
     avisar();
@@ -413,7 +426,8 @@ $("form").addEventListener("submit", async (e) => {
     const porTipo = tipo ? candidatas(todas, filtro, 40) : ["dec", "res", "dir", "tpr"].flatMap((t) => candidatas(todas, deTipo(t), 25));
     const ns = [...new Set([...nombradas, ...porTipo])];
     for (const i of tratados) if (!ns.includes(i)) ns.push(i);
-    if (!ns.length) { caja.innerHTML = "<p>No encontré normas que hablen de eso. Probá con otras palabras.</p>"; return; }
+    if (!ns.length) { caja.innerHTML = INDICE_COMPLETO ? "<p>No encontré normas que hablen de eso. Probá con otras palabras.</p>"
+      : "<p>No encontré normas que hablen de eso, pero el índice todavía está incompleto (falta el final de las normas largas): no se puede descartar. Esperá a que termine de cargar o reintentá.</p>"; return; }
     caja.innerHTML = `<p>Commun[ia] buscó: <i>${busquedas.map(escapar).join(" · ") || "tu pregunta"}</i>.<br>Los agentes están leyendo las decisiones, resoluciones, directivas y documentos del TPR, y después las conectan… (puede tardar uno o dos minutos)</p>`;
     // Mapa de relaciones de cada norma, en texto corto para el agente enlazador
     const rels = (cod) => { const x = REL && REL[cod]; if (!x) return "";
@@ -429,10 +443,11 @@ $("form").addEventListener("submit", async (e) => {
       for (const c of candidatos.slice()) for (const [otra, tipoRel] of (REL[c.codigo]?.entra || []).filter((e) => ACTUA[e[1]]).slice(-6)) {
         const i = idx.get(otra); if (i == null) continue;
         candidatos.push(cand(i, { de: c.codigo, rel: tipoRel })); } }
-    const r = await pedir({ paso: "responder", pregunta, busquedas, candidatos: candidatos.slice(0, 160) }, 200);
+    const r = await pedir({ paso: "responder", pregunta, busquedas, indice_incompleto: !INDICE_COMPLETO, candidatos: candidatos.slice(0, 160) }, 200);
     if (r.j && (r.j.total || r.j.cupo)) mostrarContador(r.j);
     const ag = (r.j.agentes || []).map((a) => `${escapar(a.grupo)} (leyó ${a.leidas ?? "?"}, usó ${a.normas.length})`).join(" · ");
-    const tz = r.j.traza, cob = tz ? `Normas: ${tz.candidatas} candidatas, ${tz.procesadas} leídas${tz.parciales ? ` (${tz.parciales} en parte)` : ""}, ${tz.citadas} citadas${tz.con_error ? `, ${tz.con_error} sin leer por un error` : ""}${INDICE_COMPLETO ? "" : " · índice todavía cargando el final de las normas largas"} · ` : "";
+    // Las mismas cifras que recibe el agente que responde (traza del Worker)
+    const tz = r.j.traza, cob = tz && tz.completas != null ? `Normas candidatas: ${tz.candidatas}; leídas completas: ${tz.completas}; leídas en parte: ${tz.parciales}; sin leer: ${tz.sin_leer}; con versión no verificada: ${tz.no_verificadas}; citadas: ${tz.citadas}${tz.indice_incompleto ? " · el índice de búsqueda estaba incompleto" : ""}${tz.exhaustiva_incompleta ? " · lista posiblemente incompleta (tope de lectura)" : ""} · ` : "";
     const info = r.j.modelo ? `<p class="nota-ia">${cob}${ag ? "Agentes lectores: " + ag + " · " : ""}Respondió: ${escapar(r.j.modelo)}${(r.j.saltadas || []).length ? " · saturadas: " + escapar(r.j.saltadas.join(", ")) : ""}</p>` : "";
     caja.innerHTML = r.ok ? formatear(r.j.respuesta) + fuentesV2(r.j.usadas || []) + info
                           : `<p>${escapar(r.j.error || "El asistente no pudo responder.")}</p>` + fuentesV2(r.j.usadas || candidatos.slice(0, 6).map((c) => c.codigo));

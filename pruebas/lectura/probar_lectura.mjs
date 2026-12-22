@@ -49,7 +49,7 @@ function candidatos(pregunta, nombrada, busquedas = []) {
 }
 
 // ---------- Simulación de red ----------
-let LOG = [], FALLAR = () => false;
+let LOG = [], FALLAR = () => false, RAW_HOOK = () => undefined, SIN_DATOS = false;
 const PROV = { "api.deepseek.com": "deepseek", "api.cerebras.ai": "cerebras", "api.groq.com": "groq", "openrouter.ai": "openrouter", "integrate.api.nvidia.com": "nvidia", "generativelanguage.googleapis.com": "gemini" };
 let PEDIDOS = 0, LIMITE = 50;   // como el plan gratuito de Cloudflare: 50 pedidos externos por consulta
 globalThis.fetch = async (url, op = {}) => {
@@ -57,6 +57,8 @@ globalThis.fetch = async (url, op = {}) => {
   const u = new URL(String(url));
   if (u.hostname === "raw.githubusercontent.com") {
     const ruta = decodeURIComponent(u.pathname.replace("/silvia-mov/normativa-mercosur/main/", ""));
+    const otro = RAW_HOOK(ruta, String(url));   // para simular cachés viejas y cambios de versión
+    if (otro !== undefined) return new Response(otro, { status: 200 });
     try { return new Response(fs.readFileSync(path.join(RAIZ, ruta), "utf8"), { status: 200 }); } catch { return new Response("", { status: 404 }); }
   }
   const prov = PROV[u.hostname];
@@ -67,7 +69,7 @@ globalThis.fetch = async (url, op = {}) => {
   let resp;
   if (tarea === "leer") {   // "notas": las normas que vio, para poder contar las citadas
     const cods = [...new Set([...usu.matchAll(/^===== (.+?) \(\d{4}\)/gm)].map((m) => m[1]))];
-    resp = cods.length ? cods.map((c) => `${c}: dispone lo pertinente.`).join("\n") : "SIN DATOS";
+    resp = cods.length && !SIN_DATOS ? cods.map((c) => `${c}: dispone lo pertinente.`).join("\n") : "SIN DATOS";
   } else resp = tarea === "enlazar" ? "Esquema." : "Respuesta simulada.";
   return new Response(JSON.stringify({ choices: [{ message: { content: resp } }] }), { status: 200 });
 };
@@ -122,7 +124,7 @@ for (const ruta of [...largos, control]) {
     antes = leido(a.log, obj);
   }
   const det = desp.j.normas?.find((x) => x.codigo === cod) || {};
-  tabla.push({ cod, largo: t.length, posicion: pos, antes, despues: leido(desp.log, obj), enviado: det.enviados, parcial: det.parcial, obj });
+  tabla.push({ cod, largo: t.length, posicion: pos, antes, despues: leido(desp.log, obj), enviado: det.car_procesados, parcial: det.estado !== "completa", obj });
   ok(`Lectura: ${cod} — «${obj.slice(0, 40)}» (posición ${pos} de ${t.length}) llega al lector`, leido(desp.log, obj), `antes: ${antes == null ? "no comparado" : antes ? "sí" : "NO"}`);
 }
 
@@ -135,22 +137,29 @@ for (const ruta of [...largos, control]) {
   ok("Proveedor limitado a 30.000: ningún mensaje de lectura supera 30.000 caracteres (instrucciones + texto)", lect.every((x) => x.sis + x.usu <= 30000), `${lect.length} lotes, máximo ${Math.max(...lect.map((x) => x.sis + x.usu))}`);
   ok("Proveedor limitado a 30.000: ningún lote vacío", lect.every((x) => /=====/.test(x.texto)));
   const env2 = a.j.normas || [], enviados = env2.reduce((s, t) => s + t.bloques_enviados, 0);
-  ok("Pregunta exhaustiva: la 03/94 nombrada se lee completa (todos los bloques)", env2.find((t) => t.codigo === "Dec. CMC 03/94")?.bloques_enviados === env2.find((t) => t.codigo === "Dec. CMC 03/94")?.bloques, JSON.stringify(a.j.traza));
+  ok("Pregunta exhaustiva: la 03/94 nombrada se lee completa (todos los bloques)", env2.find((t) => t.codigo === "Dec. CMC 03/94")?.bloques_procesados === env2.find((t) => t.codigo === "Dec. CMC 03/94")?.bloques, JSON.stringify(a.j.traza));
   ok("Pregunta exhaustiva con 30.000: cada bloque enviado se procesó o su norma quedó marcada con el motivo (nada se pierde en silencio)",
-    env2.filter((t) => t.bloques_enviados).every((t) => t.procesados === t.bloques_enviados || t.error), `${enviados} bloques; sin leer por el tope de costo: ${env2.filter((t) => t.error).map((t) => t.codigo + " (" + t.error + ")").join("; ") || "ninguno"}`);
+    env2.filter((t) => t.bloques_seleccionados).every((t) => t.bloques_procesados === t.bloques_seleccionados || t.motivos.length), `${enviados} bloques; con motivo: ${env2.filter((t) => t.bloques_procesados < t.bloques_seleccionados).map((t) => t.codigo + " (" + t.motivos.join("; ") + ")").join("; ") || "ninguno"}`);
+  ok("Tope de 24 llamadas de lectura: no se supera y lo que quedó fuera lleva el motivo", a.j.traza.llamadas_lectura <= 24 && (a.j.traza.llamadas_lectura < 24 || env2.some((t) => t.motivos.some((m) => /24 llamadas/.test(m)))), `llamadas ${a.j.traza.llamadas_lectura}`);
+  const resp30 = a.log.find((x) => x.tarea === "responder");
+  ok("Cifras de la interfaz = cifras que recibe el agente que responde", !!resp30 && resp30.texto.includes(`Normas candidatas: ${a.j.traza.candidatas}; leídas completas: ${a.j.traza.completas}; leídas en parte: ${a.j.traza.parciales}; sin leer: ${a.j.traza.sin_leer}; con versión no verificada: ${a.j.traza.no_verificadas}.`));
+  ok("Conteo por rangos únicos: procesado ≤ enviado ≤ seleccionado ≤ texto, y una norma completa suma exactamente su largo",
+    env2.every((t) => t.car_procesados <= t.car_enviados && t.car_enviados <= t.car_seleccionados && t.car_seleccionados <= t.caracteres) &&
+    env2.filter((t) => t.estado === "completa").every((t) => Math.abs(t.car_procesados - t.caracteres) <= t.bloques), "");
   // b) cambio de proveedor: deepseek (300.000) falla siempre, responde groq (30.000): los lotes se rearman, nada se pierde
   FALLAR = (p) => p === "deepseek";
   const b = await preguntar(W, ENV(["deepseek", "groq"]), { paso: "responder", pregunta: preg, busquedas: [], candidatos: cs });
   FALLAR = () => false;
   const nb = b.j.normas || [];
   ok("Cambio de proveedor (300.000 → 30.000): lo que no entra pasa a otro lote; todo se procesa o queda marcado con el motivo",
-    nb.filter((t) => t.bloques_enviados).every((t) => t.procesados === t.bloques_enviados || t.error), JSON.stringify(b.j.traza));
+    nb.filter((t) => t.bloques_seleccionados).every((t) => t.bloques_procesados === t.bloques_seleccionados || t.motivos.length), JSON.stringify(b.j.traza));
+  ok("Reintento con otro proveedor no infla el conteo (bloques procesados ≤ bloques del texto)", nb.every((t) => t.bloques_procesados <= t.bloques && t.car_procesados <= t.caracteres));
   // misma prueba con una pregunta puntual (sin lectura completa): debe procesarse todo
   FALLAR = (p) => p === "deepseek";
   const b2 = await preguntar(W, ENV(["deepseek", "groq"]), { paso: "responder", pregunta: "¿Qué restricciones tiene la posición 9701 a 9705?", busquedas: ["9701 a 9705"], candidatos: cs });
   FALLAR = () => false;
   const nb2 = b2.j.normas || [];
-  ok("Cambio de proveedor en pregunta puntual: todos los bloques enviados se procesan", nb2.filter((t) => t.bloques_enviados).every((t) => t.procesados === t.bloques_enviados), JSON.stringify(b2.j.traza));
+  ok("Cambio de proveedor en pregunta puntual: todos los bloques enviados se procesan", nb2.filter((t) => t.bloques_seleccionados).every((t) => t.bloques_procesados === t.bloques_seleccionados), JSON.stringify(b2.j.traza));
   ok("Cambio de proveedor: groq nunca recibe más de 30.000", b.log.filter((x) => x.prov === "groq" && x.tarea === "leer").every((x) => x.sis + x.usu <= 30000));
   // c) fallo de un lote en todos los proveedores: se informa como error de lectura, no como ausencia
   FALLAR = (p, t, u) => t === "leer" && u.includes("===== Dec. CMC 03/94");
@@ -158,7 +167,7 @@ for (const ruta of [...largos, control]) {
   FALLAR = () => false;
   const resp = c.log.find((x) => x.tarea === "responder");
   ok("Fallo de un lote: la traza lo marca como error y el agente que responde recibe el aviso (no «no existe»)",
-    (c.j.normas || []).some((t) => t.codigo === "Dec. CMC 03/94" && t.error) && !!resp && /NO se pudo leer|EN PARTE porque una parte falló/.test(resp.texto) && !/No encontré esa información/.test(c.j.respuesta || ""),
+    (c.j.normas || []).some((t) => t.codigo === "Dec. CMC 03/94" && t.motivos.some((m) => /falló la lectura/.test(m))) && !!resp && /03\/94[^\n]*(NO se leyó|EN PARTE)/.test(resp.texto) && !/No encontré esa información/.test(c.j.respuesta || ""),
     `estado ${c.estado}; ${JSON.stringify(c.j.traza)}`);
   // d) norma posterior a un bloque que no entra (el Worker anterior la perdía): con groq, varias normas largas seguidas
   const varias = ["Dec. CMC 02/94", "Dec. CMC 09/93", "Dec. CMC 19/94"].map((cod) => candidatos("azúcar", cod)[0]);
@@ -182,6 +191,91 @@ for (const ruta of [...largos, control]) {
     viejo.fragmentos.forEach(([n, t]) => T.set(n, (T.get(n) ? T.get(n) + "\n" : "") + t));
     const a = await preguntar(WA, ENV(["deepseek", "gemini"]), { paso: "responder", pregunta: preg, candidatos: cs.map((c) => ({ ...c, texto: (T.get(viejo.normas.findIndex((x) => x[0] === c.codigo)) || "").slice(0, 70000) })) });
     console.log(`(antes, 160 candidatas) estado ${a.estado}, pedidos ${PEDIDOS}, normas leídas ${JSON.stringify(a.j.agentes?.map((g) => g.leidas))}`); }
+}
+
+// ---------- 4c. Versiones: caché vieja, cambio persistente y cambio durante la consulta ----------
+{ const cod = "Dec. CMC 19/94", c0 = candidatos("azúcar", cod)[0], ruta = c0.ruta;
+  const orig = leer(ruta), viejo = orig.replace("1701", "1799"), otro = orig.replace("1701", "1788");
+  const preg = "¿Qué posiciones de azúcar comprende la Dec. CMC 19/94?";
+  // a) la caché tiene una versión vieja; al pedir sin caché llega la correcta
+  RAW_HOOK = (r, url) => r === ruta && !url.includes("&f=") ? viejo : undefined;
+  let r = await preguntar(W, ENV(["deepseek"]), { paso: "responder", pregunta: preg, busquedas: [], candidatos: [c0] });
+  let t = r.j.normas.find((x) => x.ruta === ruta);
+  ok("Versión: caché vieja → se pide sin caché y queda verificada", t.verificada === true && t.version_leida === c0.version && leido(r.log, "1701"), `versión ${t.version_leida} = índice ${c0.version}`);
+  // b) el archivo cambió de forma persistente
+  RAW_HOOK = (r) => r === ruta ? viejo : undefined;
+  r = await preguntar(W, ENV(["deepseek"]), { paso: "responder", pregunta: preg, busquedas: [], candidatos: [{ ...c0, pasajes: [[2000, 2581]] }] });
+  t = r.j.normas.find((x) => x.ruta === ruta); const lect = r.log.find((x) => x.tarea === "leer"), resp = r.log.find((x) => x.tarea === "responder");
+  ok("Versión: cambio persistente → no verificada, posiciones descartadas y aviso al lector y al que responde",
+    t.verificada === false && t.motivos.some((m) => /posiciones descartadas/.test(m)) && lect.texto.includes("[VERSIÓN NO VERIFICADA") && resp.texto.includes("VERSIÓN NO VERIFICADA") && r.j.no_verificadas.includes(cod),
+    `versión leída ${t.version_leida} ≠ índice ${c0.version}; no_verificadas ${JSON.stringify(r.j.no_verificadas)}`);
+  // c) cambia entre la primera descarga y el reintento
+  let n = 0; RAW_HOOK = (r) => r === ruta ? (n++ === 0 ? viejo : otro) : undefined;
+  r = await preguntar(W, ENV(["deepseek"]), { paso: "responder", pregunta: preg, busquedas: [], candidatos: [c0] });
+  t = r.j.normas.find((x) => x.ruta === ruta);
+  ok("Versión: cambio durante la consulta → no verificada (no se cita como verificada)", t.verificada === false && r.j.traza.no_verificadas === 1 && n === 2, `descargas ${n}`);
+  RAW_HOOK = () => undefined;
+}
+
+// ---------- 4d. Mismo código, archivos distintos (ruta y versión por separado) ----------
+{ // el índice tiene un archivo por norma; el Worker igual debe separar archivos de la misma norma (p. ej. texto y anexo)
+  const cod = "Dec. CMC 06/10", base = candidatos("x", cod)[0];
+  const anexo = fs.readdirSync(path.join(RAIZ, "decisiones/2010")).find((f) => f.startsWith("DEC_006-2010_ES_anexo"));
+  const cs = [base, { ...base, ruta: "decisiones/2010/" + anexo, version: "", pasajes: [] }];
+  const r = await preguntar(W, ENV(["deepseek"]), { paso: "responder", pregunta: `¿Qué dispone la ${cod}?`, busquedas: [], candidatos: cs });
+  const ts = r.j.normas.filter((t) => t.codigo === cod);
+  ok(`Mismo código (${cod}), dos archivos: la traza los separa por ruta y versión`, ts.length === 2 && ts[0].ruta !== ts[1].ruta && ts[0].version_leida !== ts[1].version_leida && ts[0].verificada === true && ts[1].verificada === null, ts.map((t) => t.ruta.split("/").pop() + "@" + t.version_leida).join(" · "));
+}
+
+// ---------- 4e. Pregunta exhaustiva que supera el tope de 600.000 caracteres ----------
+{ const cods = ["Dec. CMC 02/94", "Dec. CMC 03/94", "Dec. CMC 29/00", "Dec. CMC 01/93"];
+  const cs = cods.map((c) => ({ ...candidatos("lista", c)[0], nombrada: true }));
+  const r = await preguntar(W, ENV(["deepseek"]), { paso: "responder", pregunta: "Enumerá todas las medidas que establecen las decisiones 02/94, 03/94, 29/00 y 01/93", busquedas: [], candidatos: cs });
+  const resp = r.log.find((x) => x.tarea === "responder");
+  const completas = r.j.normas.filter((t) => t.bloques_seleccionados === t.bloques).reduce((s, t) => s + t.caracteres, 0);
+  ok("Exhaustiva > 600.000: se marca lista incompleta, el motivo queda por norma y se avisa al que responde",
+    r.j.traza.exhaustiva_incompleta && r.j.normas.some((t) => t.motivos.some((m) => /600\.000/.test(m))) && !!resp && /lista completa pero se superó/.test(resp.texto) && completas <= 600000,
+    `leídas completas ${completas} caracteres; ${JSON.stringify(r.j.traza)}`);
+}
+
+// ---------- 4f. Artículo o nota al final de una norma larga, pregunta puntual ----------
+{ const preg = "¿Qué dice la nota (4) de la Dec. CMC 70/00 para el código 9613.90.00(4)?";
+  const r = await preguntar(W, ENV(["deepseek"]), { paso: "responder", pregunta: preg, busquedas: ["9613.90.00 encendedores partes nota 4"], candidatos: candidatos(preg, "Dec. CMC 70/00", ["9613.90.00"]) });
+  const t = r.j.normas.find((x) => x.codigo === "Dec. CMC 70/00");
+  ok("70/00 (88.000 caracteres): el código 9613.90.00(4) y su nota (4) del final llegan al lector", leido(r.log, "9613.90.00(4)") && leido(r.log, "(4) No se contabilizarán"), `cobertura ${t.cobertura} %, ${t.estado}`);
+  const p2 = "¿Qué establece el artículo 137 de la Dec. CMC 29/00?";
+  const r2 = await preguntar(W, ENV(["deepseek"]), { paso: "responder", pregunta: p2, busquedas: ["Art. 137 subvenciones prohibidas Miembros"], candidatos: candidatos(p2, "Dec. CMC 29/00", ["Art. 137 subvenciones"]) });
+  ok("29/00 (145.000 caracteres): el art. 137 llega al lector", leido(r2.log, "Art. 137 - Para estos Miembros"));
+}
+
+// ---------- 4g. Índice incompleto en la página ----------
+{ SIN_DATOS = true;
+  const preg = "¿Qué dice la Dec. CMC 19/94 sobre el cacao?";
+  const r = await preguntar(W, ENV(["deepseek"]), { paso: "responder", pregunta: preg, busquedas: [], indice_incompleto: true, candidatos: [candidatos(preg, "Dec. CMC 19/94")[0]] });
+  SIN_DATOS = false;
+  ok("Índice incompleto: sin datos no se informa como ausencia definitiva", /índice de búsqueda estaba incompleto/.test(r.j.respuesta || "") && /no se puede descartar/.test(r.j.respuesta || ""), r.j.respuesta);
+}
+
+// ---------- 4h. Límite de 50 pedidos con reintentos y cambio de proveedor ----------
+{ const preg = "¿Qué dice la Dec. CMC 01/92 sobre «5.2 Identificación de asimetrías»?";
+  const ns = [idx.get("Dec. CMC 01/92")];
+  for (const r of buscador.search("asimetrías cronograma medidas plazos")) { const n = FRAG[r.id][0]; if (!ns.includes(n)) ns.push(n); if (ns.length >= 160) break; }
+  const cs = ns.map((n) => ({ ...candidatos(preg, NORMAS[n][0])[0], nombrada: NORMAS[n][0] === "Dec. CMC 01/92" }));
+  FALLAR = (p) => p === "deepseek";                                       // cada lote reintenta con otro proveedor
+  RAW_HOOK = (r, url) => r === cs[1].ruta && !url.includes("&f=") ? "viejo" : undefined;   // y una descarga se repite sin caché
+  let maxPedidos = 0; const f0 = globalThis.fetch;
+  const r = await preguntar(W, ENV(["deepseek", "gemini", "groq"]), { paso: "responder", pregunta: preg, busquedas: [], candidatos: cs });
+  maxPedidos = PEDIDOS; FALLAR = () => false; RAW_HOOK = () => undefined;
+  ok("50 pedidos con reintentos de proveedor y de descarga: nunca se supera y responde", maxPedidos <= 50 && r.estado === 200, `pedidos ${maxPedidos} (traza ${r.j.traza?.pedidos}); estado ${r.estado}; ${JSON.stringify(r.j.traza)}`);
+}
+
+// ---------- 4i. Compatibilidad con la página anterior (manda texto recortado, sin versión ni pasajes) ----------
+{ const preg = "¿Qué dice la Dec. CMC 16/94 en su ARTICULO 84?";
+  const c = candidatos(preg, "Dec. CMC 16/94")[0];
+  const viejo = { codigo: c.codigo, titulo: c.titulo, anio: c.anio, ruta: c.ruta, vigencia: c.vigencia, tipo: c.tipo, rels: "", texto: leer(c.ruta).slice(0, 30000) };
+  const r = await preguntar(W, ENV(["deepseek"]), { paso: "responder", pregunta: preg, candidatos: [viejo] });
+  const t = (r.j.normas || [])[0] || {};
+  ok("Página anterior + Worker nuevo: responde, descarga la norma completa y llega al ARTICULO 84 (versión sin verificar = null)", r.estado === 200 && leido(r.log, "ARTICULO 84") && t.verificada === null, `estado ${r.estado}; ${JSON.stringify(r.j.traza)}`);
 }
 
 // ---------- 5. Código Aduanero (25/94): no inventar el art. 185 ----------

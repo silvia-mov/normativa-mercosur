@@ -1,0 +1,11 @@
+  OK    Lento: mientras carga se ve el aviso de índice incompleto  [Índice incompleto: todavía se está cargando el final de las normas largas. Hasta que termine, la búsqueda puede no encontrar esos pasajes.]
+  OK    Lento: la consulta hecha durante la carga avisa al asistente (indice_incompleto: true)
+  OK    Lento: la línea de cobertura de la respuesta muestra que el índice estaba incompleto
+  OK    Lento: al terminar, el aviso desaparece e INDICE_COMPLETO = true
+  OK    Lento: después de cargar, indice_incompleto: false
+  OK    Caído: aviso de índice incompleto con botón Reintentar  [Índice incompleto: no se pudo cargar el final de las normas largas. La búsqueda puede no encontrar pasajes del final de esas normas.]
+  OK    Caído: la consulta avisa al asistente (indice_incompleto: true)
+  OK    Recuperación: tras Reintentar el aviso desaparece e INDICE_COMPLETO = true  [50909 fragmentos]
+  OK    Recuperación: no se duplican fragmentos
+
+9 de 9 pruebas de página OK.
