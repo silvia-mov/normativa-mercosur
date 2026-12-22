@@ -139,8 +139,10 @@ async function cadena(env, sistema, armar, opciones) {
   const primero = opciones.primero || env.PRIMERO || "deepseek";
   lista = [...lista.filter((p) => p.id === primero), ...lista.filter((p) => p.id !== primero)];
   for (const p of lista) {
+    if (opciones.sub && opciones.sub.n >= opciones.sub.max) { errores.push("límite de pedidos de la consulta"); break; }
     const usuario = armar(p);
     if (usuario == null) { errores.push(`${p.id} sin espacio`); continue; }   // nunca se manda un lote vacío
+    if (opciones.sub) opciones.sub.n++;
     const res = await llamar(p, sistema, usuario, opciones);
     if (!res.error) return { ...res, modelo: `${p.id} (${p.modelo})`, errores };
     errores.push(`${p.id} ${res.estado}`);
@@ -176,6 +178,9 @@ const PRESUPUESTO_NORMA = 30000;  // caracteres por norma en preguntas puntuales
 const EXHAUSTIVO_MAX = 600000;    // tope de caracteres por consulta para lecturas completas (control de costo)
 const MAX_LLAMADAS_LECTURA = 24;  // tope de llamadas de lectura por consulta (control de costo)
 const RESERVA = 2000;             // caracteres para cabeceras, separadores y la pregunta repetida
+// Cloudflare (plan gratuito) permite 50 pedidos externos por consulta: descargas de normas + llamadas a las IA (y sus
+// reintentos). Variable opcional MAX_SUBPEDIDOS para un plan pago. Se reservan pedidos para leer, enlazar y responder.
+const RESERVA_IA = 18;            // pedidos reservados para las IA (lectura, enlazador, respuesta y reintentos)
 const EXHAUSTIVA = /\b(tod[oa]s\s+(l[oa]s|sus)|lista(do)?\s+complet|enumer|complet[oa]s?\b|cu[aá]les\s+son\s+(tod|l[oa]s)|qu[eé]\s+(productos|posiciones|medidas|plazos|anexos)\s+(comprende|incluye|establece|fija|contiene))/i;
 
 const sinTildes = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -277,7 +282,7 @@ function empacar(unidades, presupuesto) {
   return usadas.length ? { usadas, resto: unidades.slice(usadas.length) } : null;
 }
 
-async function traerNorma(ruta, version) {
+async function traerNorma(ruta, version, sub = { n: 0, max: Infinity }) {
   if (!RUTA_OK.test(ruta)) return { error: "ruta no válida" };
   const pedir = async (fresco) => {
     const url = RAW + ruta + (version ? `?v=${version}` : "") + (fresco ? `&f=${Date.now()}` : "");
@@ -288,7 +293,8 @@ async function traerNorma(ruta, version) {
     let crudo = await pedir(false);
     if (crudo == null) return { error: "no se pudo descargar" };
     let texto = normalizar(crudo), v = await sha12(texto);
-    if (version && v !== version) {                    // la caché tenía otra versión: se pide de nuevo sin caché
+    if (version && v !== version && sub.n < sub.max - RESERVA_IA) {   // la caché tenía otra versión: se pide de nuevo sin caché
+      sub.n++;
       const otra = await pedir(true);
       if (otra != null) { texto = normalizar(otra); v = await sha12(texto); }
     }
@@ -369,6 +375,18 @@ export default {
     for (const c of cands) traza[c.codigo] ??= { codigo: c.codigo, candidata: true, descargada: false, version_ok: null,
       caracteres: 0, enviados: 0, bloques: 0, bloques_enviados: 0, procesados: 0, parcial: false, error: "", citada: false };
     let lecturaCompleta = 0, llamadas = 0;
+    const sub = { n: 0, max: Number(env.MAX_SUBPEDIDOS) || 50 };
+    // Qué normas se descargan: las nombradas primero y después en el orden del buscador, alternando grupos, hasta el
+    // presupuesto de pedidos. Las demás quedan en la traza como "no descargada por el límite" (no es ausencia).
+    const maxDescargas = Math.max(5, sub.max - RESERVA_IA);
+    const porGrupo = {};
+    for (const c of cands) (porGrupo[GRUPO_DE[cands.find((x) => x.codigo === c.de)?.tipo || c.tipo] || "dec"] ??= []).push(c);
+    const aDescargar = new Set(cands.filter((c) => c.nombrada).slice(0, maxDescargas).map((c) => c.codigo));
+    for (let i = 0; aDescargar.size < maxDescargas; i++) {
+      const fila = Object.values(porGrupo).map((l) => l[i]).filter(Boolean);
+      if (!fila.length) break;
+      for (const c of fila) if (aDescargar.size < maxDescargas) aDescargar.add(c.codigo);
+    }
 
     // Agentes lectores, en paralelo: cada uno lee las candidatas de su grupo (y las que las modifican o derogan)
     const grupos = [...new Set(cands.filter((c) => !c.de).map((c) => GRUPO_DE[c.tipo] || "dec"))];
@@ -382,7 +400,10 @@ export default {
       }
       // 1) Descargar cada norma completa (versión del índice) y elegir sus bloques
       await Promise.all(usar.map(async (c) => {
-        const t = traza[c.codigo], r = await traerNorma(c.ruta, c.version);
+        const t = traza[c.codigo];
+        if (!aDescargar.has(c.codigo)) { t.error = "no se descargó: límite de pedidos por consulta (puede tratar el tema)"; return; }
+        sub.n++;
+        const r = await traerNorma(c.ruta, c.version, sub);
         if (r.error) { t.error = r.error; return; }
         t.descargada = true; t.version_ok = r.versionOk; t.caracteres = r.texto.length;
         const bl = bloquesDe(r.texto);
@@ -418,7 +439,7 @@ export default {
           lotes.push(e.usadas); resto = e.resto;
         }
         pendientes = [];
-        const correr = lotes.filter(() => llamadas < MAX_LLAMADAS_LECTURA && ++llamadas);
+        const correr = lotes.filter(() => llamadas < MAX_LLAMADAS_LECTURA && sub.n + llamadas < sub.max - 4 && ++llamadas);
         for (const l of lotes.slice(correr.length)) for (const u of l) traza[u.codigo].error ||= "no se leyó: tope de llamadas por consulta";
         await Promise.all(correr.map(async (lote) => {
           let usadas = null, pres = 0;
@@ -427,7 +448,7 @@ export default {
             const e = empacar(lote, pres);
             usadas = e ? e.usadas : null;
             return e ? "NORMAS:\n\n" + e.usadas.map((u) => u.texto).join("\n\n") + `\n\nPREGUNTA: ${pregunta}` : null;
-          }, { maxTok: 2000, segundos: 90 });
+          }, { maxTok: 2000, segundos: 90, sub });
           saltadas.push(...(r.errores || []));
           if (r.error || !usadas) { for (const u of lote) traza[u.codigo].error ||= "falló la lectura (error de la IA, no ausencia de normativa)"; return; }
           for (const u of usadas) traza[u.codigo].procesados++;
@@ -461,10 +482,14 @@ export default {
     const resumen = { candidatas: T.length, descargadas: T.filter((t) => t.descargada).length, enviadas: T.filter((t) => t.bloques_enviados).length,
       procesadas: T.filter((t) => t.procesados).length, parciales: T.filter((t) => t.procesados && t.parcial).length,
       citadas: T.filter((t) => t.citada).length, con_error: T.filter((t) => t.error).length,
-      version_distinta: T.filter((t) => t.version_ok === false).length, llamadas_lectura: llamadas, exhaustiva };
-    if (!lectores.length) return fallidos.length || resumen.con_error
+      version_distinta: T.filter((t) => t.version_ok === false).length, llamadas_lectura: llamadas, pedidos: sub.n, exhaustiva };
+    // Registro técnico (sin la pregunta): para revisar en los logs de Cloudflare
+    console.log(JSON.stringify({ traza: resumen, errores: [...new Set(T.map((t) => t.error).filter(Boolean))], saltadas: [...new Set(saltadas)] }));
+    if (!lectores.length) return fallidos.length || !resumen.procesadas
       ? resp({ error: "Las IA están saturadas o no se pudieron leer las normas en este momento. Probá en un rato.", usadas: [], traza: resumen }, 503)
-      : resp({ respuesta: "No encontré esa información en las normas cargadas. Probá con otras palabras.", usadas: [], agentes: [], traza: resumen });
+      : resp({ respuesta: `No encontré esa información en las ${resumen.procesadas} normas que se leyeron` +
+          (resumen.con_error ? ` (otras ${resumen.con_error} candidatas no se pudieron leer en esta consulta, así que no se puede descartar que el tema esté en ellas).` : ".") +
+          " Probá con otras palabras o nombrando la norma.", usadas: [], agentes: [], traza: resumen });
     const usadas = [...new Set(lectores.flatMap((a) => a.normas.map((c) => c.codigo)))];
     const notas = lectores.map((a) => `### Notas del agente de ${NOMBRE_GRUPO[a.grupo]}\n${a.notas}`).join("\n\n")
       + (fallidos.length ? `\n\n(AVISO: no se pudieron leer las ${fallidos.join(" ni las ")}; mencioná que esa parte no se revisó.)` : "")
@@ -473,13 +498,13 @@ export default {
     // Agente enlazador: notas + mapa de relaciones de las normas leídas
     const mapa = lectores.flatMap((a) => a.normas).map((c) => c.rels ? `${c.codigo}: ${c.rels}` : "").filter(Boolean).join("\n") || "(sin relaciones registradas)";
     const en = await cadena(env, ENLAZAR, () => `PREGUNTA: ${pregunta}\n\nNOTAS:\n${notas}\n\nMAPA DE RELACIONES:\n${mapa}`,
-      { maxTok: 900, segundos: 60, pensar: "low" });
+      { maxTok: 900, segundos: 60, pensar: "low", sub: { n: Math.min(sub.n, sub.max - 2), max: sub.max } });
     saltadas.push(...(en.errores || []));
     const esquema = en.error ? "(el enlazador no respondió; conectá vos las notas)" : en.texto;
 
     // Agente que responde
     const r = await cadena(env, RESPONDER, () => `PREGUNTA: ${pregunta}\n\nNOTAS DE LOS AGENTES LECTORES:\n${notas}\n\nESQUEMA DEL ENLAZADOR:\n${esquema}`,
-      { maxTok: 1800, segundos: 90, pensar: "high" });
+      { maxTok: 1800, segundos: 90, pensar: "high", sub: { n: Math.min(sub.n, sub.max - 1), max: sub.max } });
     if (r.error) return resp({ error: "Las IA están saturadas en este momento. Probá en un rato; mientras, revisá las normas de abajo.",
       usadas, saltadas: saltadas.concat(r.errores || []) }, 502);
     let total = null, quedan = null;

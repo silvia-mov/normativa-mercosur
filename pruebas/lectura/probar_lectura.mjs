@@ -51,7 +51,9 @@ function candidatos(pregunta, nombrada, busquedas = []) {
 // ---------- Simulación de red ----------
 let LOG = [], FALLAR = () => false;
 const PROV = { "api.deepseek.com": "deepseek", "api.cerebras.ai": "cerebras", "api.groq.com": "groq", "openrouter.ai": "openrouter", "integrate.api.nvidia.com": "nvidia", "generativelanguage.googleapis.com": "gemini" };
+let PEDIDOS = 0, LIMITE = 50;   // como el plan gratuito de Cloudflare: 50 pedidos externos por consulta
 globalThis.fetch = async (url, op = {}) => {
+  if (++PEDIDOS > LIMITE) throw new Error("Too many subrequests");
   const u = new URL(String(url));
   if (u.hostname === "raw.githubusercontent.com") {
     const ruta = decodeURIComponent(u.pathname.replace("/silvia-mov/normativa-mercosur/main/", ""));
@@ -71,7 +73,7 @@ globalThis.fetch = async (url, op = {}) => {
 };
 const ENV = (claves, extra = {}) => Object.fromEntries([...claves.map((k) => [k.toUpperCase() + "_API_KEY", "x"]), ...Object.entries(extra)]);
 async function preguntar(worker, env, cuerpo) {
-  LOG = [];
+  LOG = []; PEDIDOS = 0;
   const r = await worker.fetch(new Request("https://w.local/", { method: "POST", headers: { "Content-Type": "application/json", Origin: "https://silvia-mov.github.io" }, body: JSON.stringify(cuerpo) }), env, { waitUntil() {} });
   return { j: await r.json(), estado: r.status, log: LOG };
 }
@@ -165,6 +167,21 @@ for (const ruta of [...largos, control]) {
   if (WA) { const old = await preguntar(WA, ENV(["groq"]), { paso: "responder", pregunta: "¿Qué posiciones de azúcar comprende la Dec. CMC 19/94?",
       candidatos: varias.map((v) => ({ ...v, texto: "" })) });
     ok("(antes) con el Worker anterior la 19/94 se perdía detrás de un bloque que no entraba", !leido(old.log, "1701.11.01"), "esperado: no se leía"); }
+}
+
+// ---------- 4b. Consulta real con 160 candidatas y límite de 50 pedidos (plan gratuito de Cloudflare) ----------
+{ const preg = "¿Qué dice la Dec. CMC 01/92 sobre «5.2 Identificación de asimetrías»?";
+  const pas = new Map(), ns = [idx.get("Dec. CMC 01/92")];
+  for (const r of buscador.search("identificación asimetrías cronograma medidas")) { const n = FRAG[r.id][0]; if (!ns.includes(n)) ns.push(n); if (ns.length >= 160) break; }
+  const cs = ns.map((n) => { const c = candidatos(preg, NORMAS[n][0])[0]; return { ...c, nombrada: NORMAS[n][0] === "Dec. CMC 01/92" }; });
+  const r = await preguntar(W, ENV(["deepseek", "gemini"]), { paso: "responder", pregunta: preg, busquedas: ["5.2 Identificación de asimetrías"], candidatos: cs });
+  ok(`160 candidatas con límite de 50 pedidos: responde (estado ${r.estado}) y no pasa el límite`, r.estado === 200 && r.j.traza.pedidos <= 50 && !!r.j.respuesta, JSON.stringify(r.j.traza));
+  ok("160 candidatas: el pasaje 5.2 de la 01/92 llega al lector", leido(r.log, "5.2 Identificación de asimetrías"));
+  ok("160 candidatas: las no descargadas quedan marcadas con el motivo (no como ausencia)", (r.j.normas || []).filter((t) => !t.descargada).every((t) => /límite de pedidos/.test(t.error)));
+  if (WA) { const viejo = JSON.parse(fs.readFileSync(process.env.INDICE_VIEJO, "utf8")); const T = new Map();
+    viejo.fragmentos.forEach(([n, t]) => T.set(n, (T.get(n) ? T.get(n) + "\n" : "") + t));
+    const a = await preguntar(WA, ENV(["deepseek", "gemini"]), { paso: "responder", pregunta: preg, candidatos: cs.map((c) => ({ ...c, texto: (T.get(viejo.normas.findIndex((x) => x[0] === c.codigo)) || "").slice(0, 70000) })) });
+    console.log(`(antes, 160 candidatas) estado ${a.estado}, pedidos ${PEDIDOS}, normas leídas ${JSON.stringify(a.j.agentes?.map((g) => g.leidas))}`); }
 }
 
 // ---------- 5. Código Aduanero (25/94): no inventar el art. 185 ----------
