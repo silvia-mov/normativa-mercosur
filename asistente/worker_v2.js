@@ -210,6 +210,7 @@ async function sha12(t) {
 
 const ESTRUCTURA_L = /^\s*(ART[IÍ]CULO|Art[ií]culo|ART\.|Art\.|A\s?N\s?E\s?X\s?O|Anexo|ANEXO|AP[EÉ]NDICE|Ap[eé]ndice|CAP[IÍ]TULO|Cap[ií]tulo|T[IÍ]TULO|SECCI[OÓ]N|Secci[oó]n|PARTE)\b/;
 function tituloMayus(l) {
+  if (l.length > 120) return false;                  // primero lo barato (CPU)
   const letras = [...l].filter((c) => c.toLowerCase() !== c.toUpperCase());
   return letras.length >= 6 && l.length <= 120 && letras.filter((c) => c === c.toUpperCase()).length >= 0.8 * letras.length;
 }
@@ -252,7 +253,8 @@ function terminosDe(textos) {
   const out = new Set();
   for (const x of textos) {
     const s = sinTildes(String(x || ""));
-    for (const c of s.match(/[a-z]*\d[a-z0-9]*(?:[./-][a-z0-9]+)*/g) || []) if (c.length >= 2) out.add(c);
+    for (const m of s.matchAll(/[«"“]([^»"”]{6,120})[»"”]/g)) out.add(m[1].trim().replace(/\s+/g, " "));   // frase citada, literal
+    for (const c of s.match(/(?:[a-z]+[./-])?[a-z]*\d[a-z0-9]*(?:[./-][a-z0-9]+)*/g) || []) if (c.length >= 2) out.add(c);
     for (const w of s.split(/[^a-z0-9ñ]+/)) if (w.length >= 4 && !VACIAS_L.has(w) && !/^\d+$/.test(w)) out.add(w);
   }
   return [...out];
@@ -264,9 +266,11 @@ function seleccionar(bloques, { terminos = [], pasajes = [], presupuesto = PRESU
   if (completa || total <= presupuesto) return { elegidos: bloques.map((_, i) => i), parcial: false, total };
   const norm = bloques.map((b) => sinTildes(b.texto + " " + b.contexto));
   const df = Object.fromEntries(terminos.map((w) => [w, norm.filter((x) => x.includes(w)).length]));
+  const utiles = terminos.filter((w) => df[w]);
   const puntaje = norm.map((x, i) => {
-    let p = 0;
-    for (const w of terminos) if (df[w] && x.includes(w)) p += Math.log(1 + bloques.length / df[w]) * (/\d/.test(w) ? 2 : 1);
+    let p = 0, n = 0;
+    for (const w of utiles) if (x.includes(w)) { n++; p += Math.log(1 + bloques.length / df[w]) * (/[a-z][./-]\d|\d[./-]\d/.test(w) ? 3 : /\d/.test(w) ? 2 : 1); }
+    p *= 1 + n / Math.max(1, utiles.length);                                          // premia reunir todos los términos
     if (pasajes.some(([a, b]) => a < bloques[i].fin && b > bloques[i].ini)) p += 3;      // lo encontró el buscador
     return p;
   });
@@ -410,6 +414,10 @@ export default {
     const motivo = (t, m) => { if (!t.motivos.includes(m)) t.motivos.push(m); };
     let lecturaCompleta = 0, llamadas = 0, exhaustivaIncompleta = false;
     const sub = { n: 0, max: Number(env.MAX_SUBPEDIDOS) || 50 };
+    // Memoria (128 MB por consulta): como mucho 6 normas descargadas a la vez; de cada una se guardan solo los bloques elegidos
+    let activas = 0; const cola = [];
+    const turno = async (f) => { while (activas >= 6) await new Promise((ok) => cola.push(ok)); activas++;
+      try { return await f(); } finally { activas--; cola.shift()?.(); } };
     // La lectura deja siempre 3 pedidos libres: hasta 2 para el enlazador y al menos 1 para la respuesta
     const subLectura = { get n() { return sub.n; }, set n(v) { sub.n = v; }, max: sub.max - 3 };
     // Qué archivos se descargan: los de la norma nombrada primero y después en el orden del buscador, alternando grupos,
@@ -435,7 +443,7 @@ export default {
           if (!usar.includes(c)) usar.push(c);
       }
       // 1) Descargar cada archivo completo y verificar su versión contra el índice; elegir sus bloques
-      await Promise.all(usar.map(async (c) => {
+      await Promise.all(usar.map((c) => turno(async () => {
         const t = traza[c.ruta];
         if (!aDescargar.has(c.ruta)) { t.error = "no se descargó: límite de pedidos por consulta (puede tratar el tema)"; return; }
         sub.n++;
@@ -466,7 +474,7 @@ export default {
           (s.parcial ? `\n[LECTURA PARCIAL: van ${s.elegidos.length} de ${bl.length} bloques, elegidos por su relación con la pregunta; el resto de la norma no se leyó]` : "");
         c.unidades = s.elegidos.map((i, k) => ({ ruta: c.ruta, idx: i,
           texto: `${cab}\n[bloque ${k + 1} de ${s.elegidos.length} · caracteres ${bl[i].ini}–${bl[i].fin} de ${r.texto.length}${bl[i].contexto ? " · " + bl[i].contexto : ""}]\n${bl[i].texto}` }));
-      }));
+      })));
       // Tratados primero y siempre en el mismo orden (el comienzo del mensaje se repite y DeepSeek lo cobra como "cache hit")
       const conTexto = usar.filter((c) => c.unidades?.length).sort((a, b) =>
         (b.ruta.startsWith("tratados/") - a.ruta.startsWith("tratados/")) || (a.ruta.startsWith("tratados/") ? a.ruta.localeCompare(b.ruta) : 0));
@@ -561,7 +569,9 @@ export default {
       : resp({ respuesta: `No encontré esa información en las ${resumen.procesadas} normas que se leyeron` +
           (resumen.parciales || resumen.sin_leer || indiceIncompleto
             ? ` (${[resumen.parciales ? `${resumen.parciales} se leyeron solo en parte` : "", resumen.sin_leer ? `${resumen.sin_leer} candidatas no se leyeron` : "", indiceIncompleto ? "el índice de búsqueda estaba incompleto" : ""].filter(Boolean).join(", ")}), así que no se puede descartar que el tema esté en la normativa.`
-            : ".") + " Probá con otras palabras o nombrando la norma.", usadas: [], agentes: [], traza: resumen, normas: T });
+            : ".") + " Probá con otras palabras o nombrando la norma." +
+          cands.filter((c) => c.aviso && traza[c.ruta].proc.size).map((c) => ` Aviso: en ${c.codigo}, ${c.aviso}`).join(""),
+          usadas: [], agentes: [], traza: resumen, normas: T });
     const usadas = [...new Set(lectores.flatMap((a) => a.normas.map((c) => c.codigo)))];
     const noVerificadas = [...new Set(T.filter((t) => t.verificada === false && t.citada).map((t) => t.codigo))];
     const notas = lectores.map((a) => `### Notas del agente de ${NOMBRE_GRUPO[a.grupo]}\n${a.notas}`).join("\n\n")

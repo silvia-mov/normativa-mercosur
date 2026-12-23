@@ -51,12 +51,15 @@ function candidatos(pregunta, nombrada, busquedas = []) {
 // ---------- Simulación de red ----------
 let LOG = [], FALLAR = () => false, RAW_HOOK = () => undefined, SIN_DATOS = false;
 const PROV = { "api.deepseek.com": "deepseek", "api.cerebras.ai": "cerebras", "api.groq.com": "groq", "openrouter.ai": "openrouter", "integrate.api.nvidia.com": "nvidia", "generativelanguage.googleapis.com": "gemini" };
+let RAW_ACT = 0, RAW_MAX = 0, RAW_DEMORA = 0;
 let PEDIDOS = 0, LIMITE = 50;   // como el plan gratuito de Cloudflare: 50 pedidos externos por consulta
 globalThis.fetch = async (url, op = {}) => {
   if (++PEDIDOS > LIMITE) throw new Error("Too many subrequests");
   const u = new URL(String(url));
   if (u.hostname === "raw.githubusercontent.com") {
     const ruta = decodeURIComponent(u.pathname.replace("/silvia-mov/normativa-mercosur/main/", ""));
+    RAW_ACT++; RAW_MAX = Math.max(RAW_MAX, RAW_ACT);
+    try { if (RAW_DEMORA) await new Promise((x) => setTimeout(x, RAW_DEMORA)); } finally { RAW_ACT--; }
     const otro = RAW_HOOK(ruta, String(url));   // para simular cachés viejas y cambios de versión
     if (otro !== undefined) return new Response(otro, { status: 200 });
     try { return new Response(fs.readFileSync(path.join(RAIZ, ruta), "utf8"), { status: 200 }); } catch { return new Response("", { status: 404 }); }
@@ -279,6 +282,31 @@ for (const ruta of [...largos, control]) {
   ok("Lectura que agota el presupuesto: total ≤ 50, la respuesta se genera y avisa la cobertura parcial con el motivo",
     total <= 50 && r.estado === 200 && !!resp && /EN PARTE|NO se leyó/.test(resp.texto) && r.j.normas.some((t) => t.motivos.some((m) => /límite de pedidos|24 llamadas/.test(m))),
     `pedidos ${total}; ${JSON.stringify(r.j.traza)}`);
+}
+
+// ---------- 4j. Hallazgos de la prueba real en Cloudflare (23/12) ----------
+{ // a) memoria: como mucho 6 descargas a la vez (antes las 32 juntas: "exceededResources" en Cloudflare)
+  const preg = "¿Qué dice la Dec. CMC 70/00 sobre el código 9613.90.00(4) y su nota (4)?";
+  RAW_MAX = 0; RAW_DEMORA = 30;
+  const r = await preguntar(W, ENV(["deepseek"]), { paso: "responder", pregunta: preg, busquedas: [], candidatos: candidatos(preg, "Dec. CMC 70/00") });
+  RAW_DEMORA = 0;
+  ok("Memoria: como mucho 6 normas descargándose a la vez", RAW_MAX <= 6 && r.estado === 200, `máximo simultáneo ${RAW_MAX}; descargadas ${r.j.traza?.descargadas}`);
+}
+{ // b) elección de bloques: la fila «5.2 Identificación de asimetrías | Set/94» (último bloque de la Dec. CMC 01/92) llega al lector
+  for (const preg of ["¿Qué plazo indica la Dec. CMC 01/92 con la fecha Set/94 para la identificación de asimetrías?",
+                      "¿Qué dice la Dec. CMC 01/92 sobre «5.2 Identificación de asimetrías»?"]) {
+    const r = await preguntar(W, ENV(["deepseek"]), { paso: "responder", pregunta: preg, busquedas: [], candidatos: [candidatos(preg, "Dec. CMC 01/92")[0]] });
+    const leido = r.log.filter((x) => x.tarea === "leer").map((x) => x.texto).join("\n");
+    ok(`Elección de bloques: llega «5.2 Identificación de asimetrías | Set/94» (${preg.slice(0, 40)}…)`, /5\.2 Identificación de asimetrías \| Set\/94/.test(leido), r.j.normas?.[0]?.cobertura + " %");
+  }
+}
+{ // c) aviso documental también cuando ningún lector encuentra datos (caso 25/94: el Código está en un anexo no cargado)
+  SIN_DATOS = true;
+  const preg = "¿Cuál es el contenido del artículo 185 del Código Aduanero aprobado por la Dec. CMC 25/94?";
+  const c = { ...candidatos(preg, "Dec. CMC 25/94")[0], aviso: "el texto del Código Aduanero (anexo) no está cargado" };
+  const r = await preguntar(W, ENV(["deepseek"]), { paso: "responder", pregunta: preg, busquedas: [], candidatos: [c] });
+  SIN_DATOS = false;
+  ok("Sin datos: la respuesta incluye el aviso documental de la norma", /Aviso: en Dec\. CMC 25\/94, el texto del Código Aduanero/.test(r.j.respuesta || ""), r.j.respuesta);
 }
 
 // ---------- 4i. Compatibilidad con la página anterior (manda texto recortado, sin versión ni pasajes) ----------

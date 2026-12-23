@@ -86,7 +86,7 @@ IA deepseek deepseek-flash: 503
 IA deepseek deepseek-flash: 503
 IA deepseek deepseek-flash: 503
 IA deepseek deepseek-flash: 503
-{"traza":{"candidatas":160,"descargadas":32,"con_bloques_enviados":32,"procesadas":32,"completas":24,"parciales":8,"sin_leer":128,"no_verificadas":1,"citadas":28,"con_error":128,"llamadas_lectura":4,"pedidos":40,"exhaustiva":false,"exhaustiva_incompleta":false,"indice_incompleto":false},"errores":["solo los pasajes más relacionados (tope de 30.000 caracteres por norma en preguntas puntuales)","el texto descargado no coincide con la versión indexada (posiciones descartadas; contenido no verificado)","no se descargó: límite de pedidos por consulta (puede tratar el tema)"],"saltadas":["deepseek 503"]}
+{"traza":{"candidatas":160,"descargadas":32,"con_bloques_enviados":32,"procesadas":32,"completas":24,"parciales":8,"sin_leer":128,"no_verificadas":0,"citadas":28,"con_error":128,"llamadas_lectura":4,"pedidos":41,"exhaustiva":false,"exhaustiva_incompleta":false,"indice_incompleto":false},"errores":["solo los pasajes más relacionados (tope de 30.000 caracteres por norma en preguntas puntuales)","no se descargó: límite de pedidos por consulta (puede tratar el tema)"],"saltadas":["deepseek 503"]}
 IA deepseek deepseek-flash: 503
 IA deepseek deepseek-flash: 503
 IA deepseek deepseek-flash: 503
@@ -133,6 +133,10 @@ IA gemini gemini-flash-latest: 503
 IA gemini gemini-flash-latest: 503
 IA gemini gemini-flash-latest: 503
 {"traza":{"candidatas":2,"descargadas":2,"con_bloques_enviados":2,"procesadas":2,"completas":0,"parciales":2,"sin_leer":0,"no_verificadas":0,"citadas":2,"con_error":0,"llamadas_lectura":21,"pedidos":47,"exhaustiva":true,"exhaustiva_incompleta":false,"indice_incompleto":false},"errores":["límite de pedidos por consulta (tras reintentos con otros proveedores)"],"saltadas":["deepseek 503","gemini 503","gemini-lite 503","límite de pedidos de la consulta"]}
+{"traza":{"candidatas":12,"descargadas":12,"con_bloques_enviados":12,"procesadas":12,"completas":1,"parciales":11,"sin_leer":0,"no_verificadas":0,"citadas":12,"con_error":0,"llamadas_lectura":3,"pedidos":15,"exhaustiva":false,"exhaustiva_incompleta":false,"indice_incompleto":false},"errores":["solo los pasajes más relacionados (tope de 30.000 caracteres por norma en preguntas puntuales)"],"saltadas":[]}
+{"traza":{"candidatas":1,"descargadas":1,"con_bloques_enviados":1,"procesadas":1,"completas":0,"parciales":1,"sin_leer":0,"no_verificadas":0,"citadas":1,"con_error":0,"llamadas_lectura":1,"pedidos":2,"exhaustiva":false,"exhaustiva_incompleta":false,"indice_incompleto":false},"errores":["solo los pasajes más relacionados (tope de 30.000 caracteres por norma en preguntas puntuales)"],"saltadas":[]}
+{"traza":{"candidatas":1,"descargadas":1,"con_bloques_enviados":1,"procesadas":1,"completas":0,"parciales":1,"sin_leer":0,"no_verificadas":0,"citadas":1,"con_error":0,"llamadas_lectura":1,"pedidos":2,"exhaustiva":false,"exhaustiva_incompleta":false,"indice_incompleto":false},"errores":["solo los pasajes más relacionados (tope de 30.000 caracteres por norma en preguntas puntuales)"],"saltadas":[]}
+{"traza":{"candidatas":1,"descargadas":1,"con_bloques_enviados":1,"procesadas":1,"completas":1,"parciales":0,"sin_leer":0,"no_verificadas":0,"citadas":0,"con_error":0,"llamadas_lectura":1,"pedidos":2,"exhaustiva":false,"exhaustiva_incompleta":false,"indice_incompleto":false},"errores":[],"saltadas":[]}
 {"traza":{"candidatas":1,"descargadas":1,"con_bloques_enviados":1,"procesadas":1,"completas":0,"parciales":1,"sin_leer":0,"no_verificadas":0,"citadas":1,"con_error":0,"llamadas_lectura":1,"pedidos":2,"exhaustiva":false,"exhaustiva_incompleta":false,"indice_incompleto":false},"errores":["solo los pasajes más relacionados (tope de 30.000 caracteres por norma en preguntas puntuales)"],"saltadas":[]}
 {"traza":{"candidatas":12,"descargadas":12,"con_bloques_enviados":12,"procesadas":12,"completas":10,"parciales":2,"sin_leer":0,"no_verificadas":0,"citadas":12,"con_error":0,"llamadas_lectura":3,"pedidos":15,"exhaustiva":false,"exhaustiva_incompleta":false,"indice_incompleto":false},"errores":["solo los pasajes más relacionados (tope de 30.000 caracteres por norma en preguntas puntuales)"],"saltadas":[]}
 {"traza":{"candidatas":12,"descargadas":12,"con_bloques_enviados":12,"procesadas":12,"completas":8,"parciales":4,"sin_leer":0,"no_verificadas":0,"citadas":12,"con_error":0,"llamadas_lectura":2,"pedidos":14,"exhaustiva":false,"exhaustiva_incompleta":false,"indice_incompleto":false},"errores":["solo los pasajes más relacionados (tope de 30.000 caracteres por norma en preguntas puntuales)"],"saltadas":[]}
@@ -173,7 +177,7 @@ Resultados:
   OK    Lectura: Dec. CMC 16/94 — «ARTICULO 84» (posición 30590 de 30770) llega al lector  [antes: NO]
   OK    Lectura: Dec. CMC 09/95 — «3.4 Salud. El objetivo es mejorar el niv» (posición 29187 de 31466) llega al lector  [antes: sí]
   OK    Lectura: Dec. CMC 19/94 — «1701.12.00» (posición 2404 de 2581) llega al lector  [antes: sí]
-  OK    Proveedor limitado a 30.000: ningún mensaje de lectura supera 30.000 caracteres (instrucciones + texto)  [24 lotes, máximo 27654]
+  OK    Proveedor limitado a 30.000: ningún mensaje de lectura supera 30.000 caracteres (instrucciones + texto)  [24 lotes, máximo 27872]
   OK    Proveedor limitado a 30.000: ningún lote vacío
   OK    Pregunta exhaustiva: la 03/94 nombrada se lee completa (todos los bloques)  [{"candidatas":12,"descargadas":12,"con_bloques_enviados":12,"procesadas":12,"completas":7,"parciales":5,"sin_leer":0,"no_verificadas":0,"citadas":12,"con_error":0,"llamadas_lectura":24,"pedidos":36,"exhaustiva":true,"exhaustiva_incompleta":true,"indice_incompleto":false}]
   OK    Pregunta exhaustiva con 30.000: cada bloque enviado se procesó o su norma quedó marcada con el motivo (nada se pierde en silencio)  [157 bloques; con motivo: Dir. CCM 03/10 (tope de 24 llamadas de lectura por consulta)]
@@ -198,11 +202,15 @@ Resultados:
   OK    70/00 (88.000 caracteres): el código 9613.90.00(4) y su nota (4) del final llegan al lector  [cobertura 34.8 %, en parte]
   OK    29/00 (145.000 caracteres): el art. 137 llega al lector
   OK    Índice incompleto: sin datos no se informa como ausencia definitiva  [No encontré esa información en las 1 normas que se leyeron (el índice de búsqueda estaba incompleto), así que no se puede descartar que el tema esté en la normativa. Probá con otras palabras o nombrando la norma.]
-  OK    50 pedidos con reintentos de proveedor y de descarga: nunca se supera y responde  [pedidos 44 (traza 40); estado 200; {"candidatas":160,"descargadas":32,"con_bloques_enviados":32,"procesadas":32,"completas":24,"parciales":8,"sin_leer":128,"no_verificadas":1,"citadas":28,"con_error":128,"llamadas_lectura":4,"pedidos":40,"exhaustiva":false,"exhaustiva_incompleta":false,"indice_incompleto":false}]
+  OK    50 pedidos con reintentos de proveedor y de descarga: nunca se supera y responde  [pedidos 45 (traza 41); estado 200; {"candidatas":160,"descargadas":32,"con_bloques_enviados":32,"procesadas":32,"completas":24,"parciales":8,"sin_leer":128,"no_verificadas":0,"citadas":28,"con_error":128,"llamadas_lectura":4,"pedidos":41,"exhaustiva":false,"exhaustiva_incompleta":false,"indice_incompleto":false}]
   OK    Lectura que agota el presupuesto: total ≤ 50, la respuesta se genera y avisa la cobertura parcial con el motivo  [pedidos 49; {"candidatas":2,"descargadas":2,"con_bloques_enviados":2,"procesadas":2,"completas":0,"parciales":2,"sin_leer":0,"no_verificadas":0,"citadas":2,"con_error":0,"llamadas_lectura":21,"pedidos":47,"exhaustiva":true,"exhaustiva_incompleta":false,"indice_incompleto":false}]
+  OK    Memoria: como mucho 6 normas descargándose a la vez  [máximo simultáneo 6; descargadas 12]
+  OK    Elección de bloques: llega «5.2 Identificación de asimetrías | Set/94» (¿Qué plazo indica la Dec. CMC 01/92 con …)  [62.3 %]
+  OK    Elección de bloques: llega «5.2 Identificación de asimetrías | Set/94» (¿Qué dice la Dec. CMC 01/92 sobre «5.2 I…)  [62.4 %]
+  OK    Sin datos: la respuesta incluye el aviso documental de la norma  [No encontré esa información en las 1 normas que se leyeron. Probá con otras palabras o nombrando la norma. Aviso: en Dec. CMC 25/94, el texto del Código Aduanero (anexo) no está cargado]
   OK    Página anterior + Worker nuevo: responde, descarga la norma completa y llega al ARTICULO 84 (versión sin verificar = null)  [estado 200; {"candidatas":1,"descargadas":1,"con_bloques_enviados":1,"procesadas":1,"completas":0,"parciales":1,"sin_leer":0,"no_verificadas":0,"citadas":1,"con_error":0,"llamadas_lectura":1,"pedidos":2,"exhaustiva":false,"exhaustiva_incompleta":false,"indice_incompleto":false}]
   OK    25/94: el lector recibe la norma completa con [AVISO DOCUMENTAL] (el Código no está cargado)
   OK    25/94: el texto enviado no tiene un artículo 185
   OK    25/94: el agente que responde recibe la cobertura con el faltante  [COSUR (anexo, art. 1) no está en el texto ni en el documento original descargado: su articulado no está cargado. - Dec. CMC 16/94: El formulario de Declaración del Valor Aduanero posterior al artículo 84 es una imagen en el original y no está transcripto en el texto.  ESQUEMA DEL ENLAZADOR: Esquema.]
 
-51 de 51 pruebas OK.
+55 de 55 pruebas OK.
