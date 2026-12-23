@@ -535,8 +535,12 @@ const TIPOS = { html: "text/html; charset=utf-8", js: "text/javascript; charset=
 async function puertaPrueba(request, env) {
   const url = new URL(request.url);
   if (!env.PRUEBA_TOKEN || env.PRUEBA_TOKEN.length < 24 || !env.PRUEBA_KV) return new Response("Prueba sin protección configurada.", { status: 403 });
-  const igual = async (a) => { const e = new TextEncoder(), x = await crypto.subtle.digest("SHA-256", e.encode(a || "")), y = await crypto.subtle.digest("SHA-256", e.encode(env.PRUEBA_TOKEN));
-    return crypto.subtle.timingSafeEqual ? crypto.subtle.timingSafeEqual(x, y) : new Uint8Array(x).every((b, i) => b === new Uint8Array(y)[i]); };
+  const e = new TextEncoder(), hex = async (t) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", e.encode(t)))].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const comparar = async (a, b) => { const x = await crypto.subtle.digest("SHA-256", e.encode(a || "")), y = await crypto.subtle.digest("SHA-256", e.encode(b));
+    return crypto.subtle.timingSafeEqual ? crypto.subtle.timingSafeEqual(x, y) : new Uint8Array(x).every((v, i) => v === new Uint8Array(y)[i]); };
+  // La cookie guarda una huella de la clave (SHA-256 con prefijo), no la clave: así sirve con espacios, tildes o ñ y la clave no viaja en cada pedido.
+  const huella = await hex("cookie-prueba|" + env.PRUEBA_TOKEN);
+  const igual = (a) => comparar(a, env.PRUEBA_TOKEN);
   if (url.pathname === "/prueba/entrar") {
     // La clave nunca va en la dirección: se escribe en un formulario (POST). La define la dueña como secreto PRUEBA_TOKEN.
     const resto = new URLSearchParams(url.search);
@@ -548,10 +552,10 @@ async function puertaPrueba(request, env) {
     const t = new URLSearchParams(await request.text().catch(() => "")).get("t");
     if (!(await igual(t))) return html("<p>No.</p>", 403);
     return html(`<script>location.replace(${JSON.stringify(destino)})</script>Entrando…`, 200,
-      { "Set-Cookie": `prueba=${env.PRUEBA_TOKEN}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=14400` });
+      { "Set-Cookie": `prueba=${huella}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=14400` });
   }
   const cookie = (request.headers.get("Cookie") || "").match(/(?:^|;\s*)prueba=([^;]+)/);
-  if (!cookie || !(await igual(cookie[1]))) return new Response("No.", { status: 403 });
+  if (!cookie || !(await comparar(cookie[1], huella))) return new Response("No.", { status: 403 });
   if (request.method === "POST" && !url.pathname.startsWith("/prueba/")) {           // consultas a la IA: tope diario
     const clave = "uso:" + new Date().toISOString().slice(0, 10), n = Number(await env.PRUEBA_KV.get(clave)) || 0;
     if (n >= (Number(env.PRUEBA_CUPO) || 60)) return new Response(JSON.stringify({ error: "Tope diario de la prueba alcanzado." }), { status: 429, headers: { "Content-Type": "application/json" } });

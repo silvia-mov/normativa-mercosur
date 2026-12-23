@@ -471,18 +471,22 @@ for (const ruta of [...largos, control]) {
 
 // ---------- 4l. Puerta de la versión de prueba ----------
 { const kv = new Map(), KV = { get: async (k) => kv.get(k) ?? null, put: async (k, v) => { kv.set(k, v); } };
-  const env = { ...ENV(["deepseek"]), PRUEBA: "1", PRUEBA_TOKEN: "x".repeat(32), PRUEBA_KV: KV, PRUEBA_CUPO: "2", PRUEBA_REF: "0".repeat(40) };
+  const CLAVE = "mi clave con espacios, tildes y ñ; 2026";   // caracteres que una cookie no admite tal cual
+  const env = { ...ENV(["deepseek"]), PRUEBA: "1", PRUEBA_TOKEN: CLAVE, PRUEBA_KV: KV, PRUEBA_CUPO: "2", PRUEBA_REF: "0".repeat(40) };
   const f = (u, op = {}) => W.fetch(new Request("https://p.local" + u, op), env, { waitUntil() {} });
   const sin = await f("/prueba/docs/index.html"), sinPost = await f("/", { method: "POST", body: "{}" });
   const form = (v) => ({ method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: "t=" + v });
-  const enUrl = await f("/prueba/entrar?t=" + "x".repeat(32));                    // la clave en la dirección no sirve
-  const mal = await f("/prueba/entrar", form("otra")), bien = await f("/prueba/entrar?desde=c9", form("x".repeat(32)));
-  const ck = { Cookie: "prueba=" + "x".repeat(32), Origin: "https://p.local" };
+  const enUrl = await f("/prueba/entrar?t=" + encodeURIComponent(CLAVE));          // la clave en la dirección no sirve
+  const mal = await f("/prueba/entrar", form("otra")), bien = await f("/prueba/entrar?desde=c9", form(encodeURIComponent(CLAVE)));
+  const galleta = (bien.headers.get("Set-Cookie") || "").match(/prueba=([^;]+)/)?.[1] || "";
+  const conClave = await f("/prueba/docs/index.html", { headers: { Cookie: "prueba=" + CLAVE } });   // la clave misma no sirve de cookie
+  const ck = { Cookie: "prueba=" + galleta, Origin: "https://p.local" };
   const q = () => f("/", { method: "POST", headers: ck, body: JSON.stringify({ paso: "planear", pregunta: "hola" }) });
   const a1 = await q(), a2 = await q(), a3 = await q();
   const sinClave = await W.fetch(new Request("https://p.local/", { method: "POST", body: "{}" }), { ...env, PRUEBA_TOKEN: "" }, { waitUntil() {} });
-  ok("Puerta de prueba: sin cookie 403 (página y consultas), clave en la dirección no entra, clave mala 403, clave buena (formulario POST) fija cookie HttpOnly, tope diario 429, sin secreto configurado 403",
+  ok("Puerta de prueba: sin cookie 403 (página y consultas), clave en la dirección no entra, clave mala 403, clave buena con espacios/tildes/ñ (formulario POST) fija cookie HttpOnly con la huella (no la clave), tope diario 429, sin secreto configurado 403",
     sin.status === 403 && sinPost.status === 403 && mal.status === 403 && bien.status === 200 && /location.replace\("\/prueba\/pruebas\/lectura\/cloudflare\/correr.html\?desde=c9"\)/.test(await bien.text()) && enUrl.status === 200 && !enUrl.headers.get("Set-Cookie") && /HttpOnly; Secure; SameSite=Strict/.test(bien.headers.get("Set-Cookie")) &&
+    /^[0-9a-f]{64}$/.test(galleta) && !galleta.includes(CLAVE) && conClave.status === 403 &&
     a1.status === 200 && a2.status === 200 && a3.status === 429 && sinClave.status === 403,
     [sin.status, sinPost.status, mal.status, bien.status, a1.status, a2.status, a3.status, sinClave.status].join(","));
   const prod = await W.fetch(new Request("https://p.local/prueba/docs/index.html"), ENV(["deepseek"]), { waitUntil() {} });
