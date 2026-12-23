@@ -17,6 +17,7 @@ para la revisión. No uses tus datos personales. Tarda unos minutos: no cierres 
 <script>
 // Consultas de prueba (literales): los 7 casos del prompt de recuperación y los controles del auditor
 const CONSULTAS = [
+  // Corrida 1
   ["c1", "¿Qué dice la Dec. CMC 01/92 sobre «5.2 Identificación de asimetrías»?"],
   ["c2", "¿Qué plazo indica la Dec. CMC 01/92 con la fecha Set/94 para la identificación de asimetrías?"],
   ["c3", "¿Qué dice la Dec. CMC 02/94 sobre NL/VL826?"],
@@ -26,6 +27,16 @@ const CONSULTAS = [
   ["c7", "¿Qué posiciones de azúcar comprende la Dec. CMC 19/94?"],
   ["c8", "¿Qué establece el artículo 137 de la Dec. CMC 29/00?"],
   ["c9", "¿Qué dice la Dec. CMC 70/00 sobre el código 9613.90.00(4) y su nota (4)?"],
+  ["c10", "¿Qué plazo fija la Dec. CMC 09/93 para el punto «5.2 Identificación de asimetrías» de la Comisión de Seguridad e Higiene en el Trabajo?"],
+  ["c11", "¿Qué dice la Dec. CMC 01/93 sobre «1.2.4 Remisión al GMC para su consideración e instrumentación»?"],
+  ["c12", "¿Qué es el Fondo para la Convergencia Estructural del MERCOSUR (FOCEM)?"],
+  ["c13", "¿Qué obras viales en Paraguay financia la Dec. CMC 06/10?"],
+  ["c14", "¿Qué compromisos específicos de servicios contiene la Dec. CMC 56/00?"],
+  // Corridas 2 y 3: las dos consultas de la 01/92, independientes
+  ["c1b", "¿Qué dice la Dec. CMC 01/92 sobre «5.2 Identificación de asimetrías»?"],
+  ["c2b", "¿Qué plazo indica la Dec. CMC 01/92 con la fecha Set/94 para la identificación de asimetrías?"],
+  ["c1c", "¿Qué dice la Dec. CMC 01/92 sobre «5.2 Identificación de asimetrías»?"],
+  ["c2c", "¿Qué plazo indica la Dec. CMC 01/92 con la fecha Set/94 para la identificación de asimetrías?"],
 ];
 const $ = (id) => document.getElementById(id), ORIGEN = location.origin, ifr = $("pagina");
 const esperar = (cond, ms) => new Promise((ok, mal) => { const t0 = Date.now(); const f = () => { let v; try { v = cond(); } catch {} if (v) return ok(v); if (Date.now() - t0 > ms) return mal(new Error("tiempo")); setTimeout(f, 500); }; f(); });

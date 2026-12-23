@@ -37,6 +37,7 @@ const idx = new Map(NORMAS.map((x, i) => [x[0], i]));
 const rutaDe = (u) => u.replace(/^https:\/\/github\.com\/silvia-mov\/normativa-mercosur\/blob\/main\//, "");
 
 // candidatos como la página: búsquedas -> normas + pasajes; la norma nombrada va primera
+const FUERA = JSON.parse(fs.readFileSync(path.join(RAIZ, "docs/datos/fuera_indice.json"), "utf8"));
 function candidatos(pregunta, nombrada, busquedas = []) {
   const pas = new Map(), ns = [];
   if (nombrada) ns.push(idx.get(nombrada));
@@ -45,10 +46,12 @@ function candidatos(pregunta, nombrada, busquedas = []) {
     for (const r of rs.slice(0, 400)) { const [n, , a, b] = FRAG[r.id]; const p = pas.get(n) || []; if (p.length < 12 && !p.some((x) => x[0] === a)) p.push([a, b]); pas.set(n, p); if (!ns.includes(n) && ns.length < 12) ns.push(n); }
   }
   return ns.map((n) => { const [codigo, titulo, anio, url, tipo, vigencia, version, , aviso] = NORMAS[n];
-    return { codigo, titulo, anio, ruta: rutaDe(url), vigencia, tipo, rels: "", version, aviso, nombrada: NORMAS[n][0] === nombrada, pasajes: pas.get(n) || [] }; });
+    return { codigo, titulo, anio, ruta: rutaDe(url), vigencia, tipo, rels: "", version, aviso, nombrada: NORMAS[n][0] === nombrada, pasajes: pas.get(n) || [],
+      fuera: (FUERA[codigo] || []).slice(0, 8) }; });
 }
 
 // ---------- Simulación de red ----------
+let RESP_FN = () => "Respuesta simulada.";
 let LOG = [], FALLAR = () => false, RAW_HOOK = () => undefined, SIN_DATOS = false;
 const PROV = { "api.deepseek.com": "deepseek", "api.cerebras.ai": "cerebras", "api.groq.com": "groq", "openrouter.ai": "openrouter", "integrate.api.nvidia.com": "nvidia", "generativelanguage.googleapis.com": "gemini" };
 let RAW_ACT = 0, RAW_MAX = 0, RAW_DEMORA = 0;
@@ -73,7 +76,7 @@ globalThis.fetch = async (url, op = {}) => {
   if (tarea === "leer") {   // "notas": las normas que vio, para poder contar las citadas
     const cods = [...new Set([...usu.matchAll(/^===== (.+?) \(\d{4}\)/gm)].map((m) => m[1]))];
     resp = cods.length && !SIN_DATOS ? cods.map((c) => `${c}: dispone lo pertinente.`).join("\n") : "SIN DATOS";
-  } else resp = tarea === "enlazar" ? "Esquema." : "Respuesta simulada.";
+  } else resp = tarea === "enlazar" ? "Esquema." : RESP_FN(usu);
   return new Response(JSON.stringify({ choices: [{ message: { content: resp } }] }), { status: 200 });
 };
 const ENV = (claves, extra = {}) => Object.fromEntries([...claves.map((k) => [k.toUpperCase() + "_API_KEY", "x"]), ...Object.entries(extra)]);
@@ -307,6 +310,75 @@ for (const ruta of [...largos, control]) {
   const r = await preguntar(W, ENV(["deepseek"]), { paso: "responder", pregunta: preg, busquedas: [], candidatos: [c] });
   SIN_DATOS = false;
   ok("Sin datos: la respuesta incluye el aviso documental de la norma", /Aviso: en Dec\. CMC 25\/94, el texto del Código Aduanero/.test(r.j.respuesta || ""), r.j.respuesta);
+}
+
+// ---------- 4k. Dictamen 1A.2 ----------
+{ // Punto 3: pedidos contados hasta el final = registro independiente de la red simulada, con y sin reintentos
+  for (const [nombre, falla] of [["sin fallas", () => false], ["con reintentos en lectura, enlace y respuesta", (p) => p === "deepseek"]]) {
+    const preg = "¿Qué dispone el ARTICULO 84 de la Dec. CMC 16/94?";
+    FALLAR = falla;
+    const r = await preguntar(W, ENV(["deepseek", "gemini"]), { paso: "responder", pregunta: preg, busquedas: [], candidatos: candidatos(preg, "Dec. CMC 16/94") });
+    FALLAR = () => false;
+    const t = r.j.traza || {}, sumaEt = Object.values(t.pedidos_por_etapa || {}).reduce((a, b) => a + b, 0);
+    const fallasRed = r.log.filter((x) => x.prov === "deepseek").length * (nombre.startsWith("con") ? 1 : 0);
+    const fallasTraza = Object.values(t.intentos_fallidos || {}).reduce((a, b) => a + b, 0);
+    ok(`Pedidos (${nombre}): traza = registro independiente, incluye enlazador y respuesta, suma por etapa = total`,
+      r.estado === 200 && t.pedidos === PEDIDOS && sumaEt === t.pedidos && t.pedidos_por_etapa.enlazar >= 1 && t.pedidos_por_etapa.responder >= 1 && fallasTraza === fallasRed,
+      `traza ${t.pedidos}, red ${PEDIDOS}, etapas ${JSON.stringify(t.pedidos_por_etapa)}, fallidos ${JSON.stringify(t.intentos_fallidos)} (red ${fallasRed}), límite ${t.limite_pedidos}, ${t.entorno}`);
+  }
+  // planificación: otra invocación, con su propio conteo
+  const rp = await (async () => { LOG = []; PEDIDOS = 0; const x = await W.fetch(new Request("https://w.local/", { method: "POST", headers: { Origin: "https://silvia-mov.github.io" }, body: JSON.stringify({ paso: "planear", pregunta: "¿Qué es el FOCEM?" }) }), ENV(["deepseek"]), { waitUntil() {} }); return x.json(); })();
+  ok("Planificación: informa sus propios pedidos (otra invocación)", rp.pedidos === PEDIDOS && rp.pedidos >= 1, `planear ${rp.pedidos}, red ${PEDIDOS}`);
+}
+{ // Punto 2: coincidencias literales (01/92: dos filas «5.2 Identificación de asimetrías», Jun/93 y Set/94)
+  const preg = "¿Qué dice la Dec. CMC 01/92 sobre «5.2 Identificación de asimetrías»?";
+  const r = await preguntar(W, ENV(["deepseek"]), { paso: "responder", pregunta: preg, busquedas: [], candidatos: candidatos(preg, "Dec. CMC 01/92") });
+  const ev = r.j.evidencia || [], resp = r.log.find((x) => x.tarea === "responder")?.texto || "";
+  ok("Evidencia literal: las dos filas (Jun/93 y Set/94) con encabezado, llegan seleccionadas, enviadas y procesadas, y al agente que responde",
+    ev.length === 2 && ev.map((e) => e.clave).join() === "Jun/93,Set/94" && ev.every((e) => e.en_seleccion && e.enviado && e.procesado && e.superior) &&
+    /\| Jun\/93/.test(resp) && /\| Set\/94/.test(resp), JSON.stringify(ev.map((e) => [e.id, e.bloque, e.clave, e.en_seleccion, e.enviado, e.procesado, e.superior?.lineas_antes])));
+  ok("Evidencia literal: si la respuesta omite una fila, se agrega tal como está en la norma (sin inventar)",
+    /Coincidencias literales que la respuesta no menciona/.test(r.j.respuesta) && /Set\/94/.test(r.j.respuesta) && ev.every((e) => e.en_respuesta === false), r.j.respuesta.slice(-300));
+  RESP_FN = () => "Figura dos veces: Jun/93 y Set/94.";
+  const r2 = await preguntar(W, ENV(["deepseek"]), { paso: "responder", pregunta: preg, busquedas: [], candidatos: candidatos(preg, "Dec. CMC 01/92") });
+  RESP_FN = () => "Respuesta simulada.";
+  ok("Evidencia literal: si la respuesta menciona ambas, no se agrega nada", !/Coincidencias literales/.test(r2.j.respuesta) && r2.j.evidencia.every((e) => e.en_respuesta), r2.j.respuesta);
+  const pr = "¿Qué plazo indica la Dec. CMC 01/92 con la fecha Set/94 para la identificación de asimetrías?";
+  const r3 = await preguntar(W, ENV(["deepseek"]), { paso: "responder", pregunta: pr, busquedas: [], candidatos: candidatos(pr, "Dec. CMC 01/92") });
+  ok("Evidencia literal: «Set/94» se trata como fecha y recupera la fila 5.2", (r3.j.evidencia || []).some((e) => /5\.2 Identificación de asimetrías \| Set\/94/.test(e.texto)), JSON.stringify((r3.j.evidencia || []).map((e) => e.texto)));
+  const p9 = "¿Qué plazo fija la Dec. CMC 09/93 para el punto «5.2 Identificación de asimetrías» de la Comisión de Seguridad e Higiene en el Trabajo?";
+  const r9 = await preguntar(W, ENV(["deepseek"]), { paso: "responder", pregunta: p9, busquedas: [], candidatos: candidatos(p9, "Dec. CMC 09/93") });
+  ok("Evidencia literal: 09/93 «Setiembre 94»", (r9.j.evidencia || []).some((e) => /Setiembre 94/.test(e.texto)), JSON.stringify((r9.j.evidencia || []).map((e) => e.texto)));
+  const p3 = "¿Qué restricciones establece la Dec. CMC 03/94 para las posiciones 9701 a 9705?";
+  const r4 = await preguntar(W, ENV(["deepseek"]), { paso: "responder", pregunta: p3, busquedas: [], candidatos: candidatos(p3, "Dec. CMC 03/94") });
+  ok("Evidencia literal: 03/94 intervalo exacto «9701 a 9705» marcado como exacto (4 filas)", (r4.j.evidencia || []).filter((e) => e.exacta).length === 4, JSON.stringify((r4.j.evidencia || []).map((e) => [e.texto.slice(0, 40), e.exacta])));
+}
+{ // Punto 4: archivos fuera del índice
+  for (const [cod, preg, re] of [["Dec. CMC 06/10", "¿Qué obras viales en Paraguay financia la Dec. CMC 06/10?", /anexo-2 ES/],
+                                  ["Dec. CMC 56/00", "¿Qué compromisos específicos de servicios contiene la Dec. CMC 56/00?", /anexo-1 ES.*anexo-3 ES/]]) {
+    const r = await preguntar(W, ENV(["deepseek"]), { paso: "responder", pregunta: preg, busquedas: [], candidatos: candidatos(preg, cod) });
+    const resp = r.log.find((x) => x.tarea === "responder")?.texto || "";
+    ok(`Fuera del índice: ${cod} avisa sus anexos no leídos y no se presenta como exhaustiva`,
+      new RegExp(cod.replace(/[.\/]/g, "\\$&") + " tiene \\d+ archivo\\(s\\) FUERA DEL ÍNDICE").test(resp) && re.test(resp) && r.j.traza.con_archivos_fuera_del_indice >= 1, resp.split("COBERTURA")[1]?.slice(0, 400));
+  }
+}
+
+// ---------- 4l. Puerta de la versión de prueba ----------
+{ const kv = new Map(), KV = { get: async (k) => kv.get(k) ?? null, put: async (k, v) => { kv.set(k, v); } };
+  const env = { ...ENV(["deepseek"]), PRUEBA: "1", PRUEBA_TOKEN: "x".repeat(32), PRUEBA_KV: KV, PRUEBA_CUPO: "2", PRUEBA_REF: "0".repeat(40) };
+  const f = (u, op = {}) => W.fetch(new Request("https://p.local" + u, op), env, { waitUntil() {} });
+  const sin = await f("/prueba/docs/index.html"), sinPost = await f("/", { method: "POST", body: "{}" });
+  const mal = await f("/prueba/entrar?t=otra"), bien = await f("/prueba/entrar?t=" + "x".repeat(32), { redirect: "manual" });
+  const ck = { Cookie: "prueba=" + "x".repeat(32), Origin: "https://p.local" };
+  const q = () => f("/", { method: "POST", headers: ck, body: JSON.stringify({ paso: "planear", pregunta: "hola" }) });
+  const a1 = await q(), a2 = await q(), a3 = await q();
+  const sinClave = await W.fetch(new Request("https://p.local/", { method: "POST", body: "{}" }), { ...env, PRUEBA_TOKEN: "" }, { waitUntil() {} });
+  ok("Puerta de prueba: sin cookie 403 (página y consultas), clave mala 403, clave buena fija cookie HttpOnly, tope diario 429, sin secreto configurado 403",
+    sin.status === 403 && sinPost.status === 403 && mal.status === 403 && bien.status === 302 && /HttpOnly; Secure; SameSite=Strict/.test(bien.headers.get("Set-Cookie")) &&
+    a1.status === 200 && a2.status === 200 && a3.status === 429 && sinClave.status === 403,
+    [sin.status, sinPost.status, mal.status, bien.status, a1.status, a2.status, a3.status, sinClave.status].join(","));
+  const prod = await W.fetch(new Request("https://p.local/prueba/docs/index.html"), ENV(["deepseek"]), { waitUntil() {} });
+  ok("Producción (sin PRUEBA): /prueba/ no existe (405)", prod.status === 405, prod.status);
 }
 
 // ---------- 4i. Compatibilidad con la página anterior (manda texto recortado, sin versión ni pasajes) ----------

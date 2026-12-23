@@ -361,6 +361,8 @@ function formatear(t) {
 // Commun[ia] v2: 1) la IA planea búsquedas, 2) el buscador junta candidatas, 3) la IA elige, lee normas completas y responde.
 const ASISTENTE_V2 = new URLSearchParams(location.search).get("worker") || "https://communia-v2.silvia-mov.workers.dev";
 let REL = null; fetch("datos/relaciones.json").then((r) => r.json()).then((j) => { REL = j; }).catch(() => {});
+// Archivos de cada decisión que no están en el índice (anexos, planillas, otras versiones): el asistente lo avisa
+let FUERA = null; fetch("datos/fuera_indice.json").then((r) => r.json()).then((j) => { FUERA = j; }).catch(() => {});
 const ACTUA = { deroga: "deroga", modifica: "modifica", prorroga: "prorroga", reglamenta: "reglamenta" };
 const rutaDe = (url) => url.replace(/^https:\/\/github\.com\/silvia-mov\/normativa-mercosur\/blob\/main\//, "");
 const PASAJES = new Map();   // norma -> posiciones [inicio, fin] de sus mejores fragmentos (para la última pregunta)
@@ -436,7 +438,7 @@ $("form").addEventListener("submit", async (e) => {
     // El texto lo descarga el Worker completo (con la versión del índice); la página manda dónde están los pasajes encontrados
     const cand = (n, extra = {}) => { const [codigo, titulo, anio, url, tipoN, vigencia, version, , aviso] = DATOS.normas[n];
       return { codigo, titulo, anio, ruta: rutaDe(url), vigencia, tipo: tipoN, rels: rels(codigo), version, aviso,
-        nombrada: nombradas.includes(n), pasajes: PASAJES.get(n) || [], ...extra }; };
+        nombrada: nombradas.includes(n), pasajes: PASAJES.get(n) || [], fuera: FUERA ? (FUERA[codigo] || []).slice(0, 8) : null, ...extra }; };
     const candidatos = ns.map((n) => cand(n));
     // Familia de cada candidata (mapa de relaciones): normas posteriores que la derogan, modifican, prorrogan o reglamentan
     if (REL) { const idx = new Map(DATOS.normas.map((x, i) => [x[0], i]));

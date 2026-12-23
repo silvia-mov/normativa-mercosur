@@ -74,7 +74,7 @@ desde aquí (el panel de DeepSeek lo muestra; son 6 llamadas por consulta).
 2. **Recursos de Cloudflare**: con la corrección, 9 de 9 terminaron; el plan gratuito sigue siendo un límite a vigilar
    (normas muy largas entre las candidatas). El registro técnico está en `console.log` (sin la pregunta).
 3. **Anexos no indexados**: el índice usa un solo archivo por decisión (06/10 anexo-2, 56/00 anexos, etc.). Hallazgo previo, para Fase 2.
-4. **70/00**: el TXT tiene un artefacto de OCR en la nota (4) («7dichos»); la respuesta no lo citó, pero el texto debe revisarse.
+4. **70/00**: la cadena «7dichos» de la nota (4) ya está en el documento original aportado (corrección del auditor, 23/12): no se corrige ni se clasifica como error de OCR.
 5. **Variación entre corridas** (caso 4): la misma pregunta dio respuestas con distinto detalle.
 6. Lectura parcial: en preguntas puntuales cada norma se lee hasta 30.000 caracteres elegidos; las respuestas lo avisan con el %.
 

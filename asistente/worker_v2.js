@@ -18,7 +18,8 @@
 // Aporte voluntario: {paso: "alias", token} -> verifica el captcha (TURNSTILE_SECRET) y devuelve ALIAS_DONACION.
 // Modo de prueba (solo si la versión tiene la variable PRUEBA = "1", que la versión de producción NO tiene): sirve la página
 // y las pruebas desde el repositorio en el commit PRUEBA_REF (GET /prueba/<ruta>), acepta pedidos de su propio origen y
-// guarda resultados de prueba en el KV PRUEBA_KV (POST /prueba/resultado). La versión de prueba va sin CONTADOR: no gasta cupo.
+// guarda resultados de prueba en el KV PRUEBA_KV (POST /prueba/resultado). La versión de prueba va sin CONTADOR: no gasta cupo,
+// pero exige la clave PRUEBA_TOKEN (cookie) en todo pedido y tiene un tope diario PRUEBA_CUPO (por defecto 60 consultas a la IA).
 
 const ORIGENES = ["https://silvia-mov.github.io"];
 const RAW = "https://raw.githubusercontent.com/silvia-mov/normativa-mercosur/main/";
@@ -94,6 +95,13 @@ Reglas:
   no concluyas que la normativa no trata el tema. Si hay un faltante documental (un anexo o código que no está cargado), decí
   que ese contenido no está disponible y NO lo inventes ni lo reconstruyas de memoria.
 - Si una norma figura con VERSIÓN NO VERIFICADA, avisá que su texto no se pudo verificar y no la presentes como verificada.
+- Si hay EVIDENCIA LITERAL, es texto copiado de la norma: mencioná TODAS las coincidencias relevantes con su encabezado, fila y
+  fecha (si la misma fila aparece más de una vez con valores distintos, nombrá cada una). No digas que un dato falta o no consta si
+  está en la evidencia. No atribuyas una fila a un subgrupo, capítulo o cronograma que la evidencia no muestre: si no hay encabezado
+  explícito o está lejos, decilo. Distinguí las coincidencias exactas (lo citado aparece tal cual, por ejemplo el intervalo completo)
+  de las parciales o más generales. Si otras normas (modificaciones) muestran otras fechas, presentalas como la secuencia de ajustes,
+  separada del contenido del archivo.
+- Si la cobertura dice que una norma tiene archivos FUERA DEL ÍNDICE, avisalo y no presentes la respuesta como completa ni exhaustiva.
 - Si las notas no alcanzan para responder del todo, decí qué parte sí responden y qué falta. Solo si ninguna trata el tema,
   decí: "No encontré esa información en las normas cargadas."
 - Español simple, máximo 350 palabras. No es asesoramiento legal: si la pregunta lo pide, recordalo en una línea al final.`;
@@ -151,6 +159,7 @@ async function cadena(env, sistema, armar, opciones) {
     const res = await llamar(p, sistema, usuario, opciones);
     if (!res.error) return { ...res, modelo: `${p.id} (${p.modelo})`, errores };
     errores.push(`${p.id} ${res.estado}`);
+    if (opciones.sub && opciones.sub.falla) opciones.sub.falla();
     console.error(`IA ${p.id} ${p.modelo}: ${res.estado}`);
     await esperar(300);
   }
@@ -261,7 +270,7 @@ function terminosDe(textos) {
 }
 
 // Elige los bloques de una norma: entera si entra; si no, los más relacionados (en cualquier posición) hasta el presupuesto
-function seleccionar(bloques, { terminos = [], pasajes = [], presupuesto = PRESUPUESTO_NORMA, completa = false } = {}) {
+function seleccionar(bloques, { terminos = [], pasajes = [], presupuesto = PRESUPUESTO_NORMA, completa = false, forzar = [] } = {}) {
   const total = bloques.reduce((s, b) => s + b.texto.length, 0);
   if (completa || total <= presupuesto) return { elegidos: bloques.map((_, i) => i), parcial: false, total };
   const norm = bloques.map((b) => sinTildes(b.texto + " " + b.contexto));
@@ -276,7 +285,9 @@ function seleccionar(bloques, { terminos = [], pasajes = [], presupuesto = PRESU
   });
   const orden = bloques.map((_, i) => i).filter((i) => i > 0 && puntaje[i] > 0).sort((a, b) => puntaje[b] - puntaje[a] || a - b);
   const elegidos = [0]; let usado = bloques[0].texto.length;                                // el comienzo (título, vistos, art. 1)
-  for (const i of orden) { if (usado + bloques[i].texto.length > presupuesto) continue; elegidos.push(i); usado += bloques[i].texto.length; }
+  for (const i of forzar) if (i > 0 && !elegidos.includes(i)) { elegidos.push(i); usado += bloques[i].texto.length; }   // evidencia literal
+  for (const i of orden) { if (elegidos.includes(i)) continue;
+ if (usado + bloques[i].texto.length > presupuesto) continue; elegidos.push(i); usado += bloques[i].texto.length; }
   return { elegidos: elegidos.sort((a, b) => a - b), parcial: true, total };
 }
 
@@ -291,6 +302,74 @@ function empacar(unidades, presupuesto) {
   return usadas.length ? { usadas, resto: unidades.slice(usadas.length) } : null;
 }
 
+// ===== Coincidencias literales (dictamen 1A.2, punto 2) =====
+// Cuando la pregunta cita un punto, una frase, un intervalo, una fecha, un código o un artículo, se buscan TODAS sus apariciones
+// en el texto completo de la norma nombrada, con encabezados y filas vecinas. Esa evidencia se lleva hasta la respuesta final
+// (no depende de que el agente lector la copie) y al final se comprueba que la respuesta la mencione.
+const MESES = [["ene", "ene|enero"], ["feb", "feb|febrero"], ["mar", "mar|marzo"], ["abr", "abr|abril"], ["may", "may|mayo"],
+  ["jun", "jun|junio"], ["jul", "jul|julio"], ["ago", "ago|agosto"], ["set", "set|sep|sept|setiembre|septiembre"],
+  ["sep", "set|sep|sept|setiembre|septiembre"], ["oct", "oct|octubre"], ["nov", "nov|noviembre"], ["dic", "dic|diciembre"]];
+const escRe = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+function anclasDe(pregunta, propios = []) {
+  const q = sinTildes(pregunta), out = [], usado = [];
+  const add = (tipo, texto, re, fuerte) => { if (!out.some((a) => a.re.source === re.source)) out.push({ tipo, texto, re, fuerte }); };
+  for (const m of q.matchAll(/[«"“]([^»"”]{3,120})[»"”]/g)) {                       // frase citada
+    const f = m[1].trim().replace(/[.;:]+$/, ""); usado.push(f);
+    add("frase", f, new RegExp("(^|[^0-9a-z])" + escRe(f).replace(/\s+/g, "\\s+") + "(?![0-9])"), true);
+  }
+  for (const m of q.matchAll(/\b(\d[\d.]*)\s+(?:a|al|hasta)\s+(\d[\d.]*)\b/g)) {          // intervalo "9701 a 9705"
+    usado.push(m[1], m[2]);
+    add("intervalo", `${m[1]} a ${m[2]}`, new RegExp(`(^|[^0-9.])${escRe(m[1])}\\s*(?:a|al|hasta|-)\\s*${escRe(m[2])}(?![0-9])`), true);
+  }
+  for (const m of q.matchAll(/\b(?:articulo|art\.?)\s*(\d+)/g)) {                           // artículo
+    usado.push(m[1]);
+    add("articulo", `art. ${m[1]}`, new RegExp(`(^|[^0-9a-z])(?:articulo|art)\\.?\\s*${m[1]}(?![0-9]|\\.\\d)`), true);
+  }
+  for (const m of q.matchAll(/\b(ene|feb|mar|abr|may|jun|jul|ago|set|sep|oct|nov|dic)[a-z]*\.?\s*(?:\/|-|de)?\s*((?:19|20)?\d{2})\b/g)) {   // fecha
+    const mes = MESES.find((x) => x[0] === m[1])[1], a = m[2].slice(-2); usado.push(m[0]);
+    add("fecha", m[0], new RegExp(`(^|[^a-z])(?:${mes})\\.?\\s*(?:\\/|-|de)?\\s*(?:19|20)?${a}(?![0-9])`), false);
+  }
+  for (const c of q.match(/(?:[a-z]+[./-])?[a-z]*\d[a-z0-9]*(?:[./()-]+[a-z0-9]+\)?)*/g) || []) {             // puntos y códigos con números
+    if (c.length < 2 || propios.includes(c) || usado.some((u) => u.includes(c)) || /^\d{1,2}\/\d{2}$/.test(c) && propios.length) continue;
+    add("codigo", c, new RegExp(`(^|[^0-9a-z.])${escRe(c)}(?!\\.?[0-9])`), false);
+  }
+  return out;
+}
+const SUPERIOR = /^\s*(SUBGRUPO|SGT|GRUPO|CAP[IÍ]TULO|T[IÍ]TULO|ANEXO|AP[EÉ]NDICE|LISTA|PARTE|SECCI[OÓ]N|REUNI[OÓ]N)/i;
+function evidenciaLiteral(texto, bloques, anclas, palabras, max = 12) {
+  if (!anclas.length) return [];
+  const lineas = texto.split("\n"), offs = []; let o = 0;
+  for (const l of lineas) { offs.push(o); o += l.length + 1; }
+  const norm = lineas.map(sinTildes), hallados = [];
+  for (let i = 0; i < lineas.length; i++) {
+    const a = anclas.filter((x) => x.re.test(norm[i])); if (!a.length) continue;
+    const cerca = norm.slice(Math.max(0, i - 1), i + 2).join(" ");
+    hallados.push({ i, a, fuerte: a.some((x) => x.fuerte), rel: palabras.filter((w) => cerca.includes(w)).length });
+  }
+  const conRel = hallados.some((h) => !h.fuerte && h.rel > 0);
+  const elegidos = hallados.filter((h) => h.fuerte || !conRel || h.rel > 0).slice(0, max);
+  return elegidos.map((h, k) => {
+    const i = h.i; let enc = "", sup = null, tab = "";
+    for (let j = i - 1; j >= Math.max(0, i - 400) && (!enc || !sup); j--) {   // encabezado superior: hasta 150 líneas atrás
+      const l = lineas[j].trim(); if (!l || l.includes("|")) continue;
+      if (!enc && (ESTRUCTURA_L.test(l) || tituloMayus(l))) enc = l.slice(0, 120);
+      if (!sup && i - j <= 150 && SUPERIOR.test(l)) sup = { texto: l.slice(0, 120), lineas_antes: i - j };
+    }
+    if (lineas[i].includes("|")) { let j = i; while (j > 0 && lineas[j - 1].includes("|")) j--; if (j < i) tab = lineas[j].slice(0, 160); }
+    let hasta = i + 2;
+    if (h.a.some((x) => x.tipo === "articulo")) { let n = 0; hasta = i; while (hasta + 1 < lineas.length && n < 1200 && !(hasta > i && ESTRUCTURA_L.test(lineas[hasta + 1]))) { hasta++; n += lineas[hasta].length; } }
+    const desde = Math.max(0, i - 2);
+    const celdas = lineas[i].split("|").map((x) => x.trim()).filter(Boolean);
+    const art = h.a.find((x) => x.tipo === "articulo");
+    let clave = art ? art.texto.replace(/\D/g, "") : celdas.length > 1 ? celdas.at(-1) : h.a[0].texto;
+    if (clave.length > 30) clave = clave.slice(0, 30).replace(/\s+\S*$/, "");          // corte en palabra completa
+    return { id: "E" + (k + 1), linea: i + 1, ini: offs[i], fin: offs[i] + lineas[i].length,
+      bloque: bloques.findIndex((b) => b.ini <= offs[i] && b.fin >= offs[i]), coincide: h.a.map((x) => x.tipo + ": " + x.texto),
+      exacta: h.fuerte, encabezado: enc, superior: sup, tabla: tab, texto: lineas[i].slice(0, 400), clave: clave.slice(0, 60),
+      contexto: lineas.slice(desde, hasta + 1).map((l, j) => (desde + j === i ? "> " : "  ") + l.slice(0, 300)).join("\n").slice(0, 1600) };
+  });
+}
+
 async function traerNorma(ruta, version, sub = { n: 0, max: Infinity }) {
   if (!RUTA_OK.test(ruta)) return { error: "ruta no válida" };
   const pedir = async (fresco) => {
@@ -302,7 +381,7 @@ async function traerNorma(ruta, version, sub = { n: 0, max: Infinity }) {
     let crudo = await pedir(false);
     if (crudo == null) return { error: "no se pudo descargar" };
     let texto = normalizar(crudo), v = await sha12(texto);
-    if (version && v !== version && sub.n < sub.max - RESERVA_IA) {   // la caché tenía otra versión: se pide de nuevo sin caché
+    if (version && v !== version && sub.n < sub.max) {   // la caché tenía otra versión: se pide de nuevo sin caché
       sub.n++;
       const otra = await pedir(true);
       if (otra != null) { texto = normalizar(otra); v = await sha12(texto); }
@@ -313,6 +392,27 @@ async function traerNorma(ruta, version, sub = { n: 0, max: Infinity }) {
 
 const TIPOS = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", json: "application/json; charset=utf-8",
   css: "text/css; charset=utf-8", svg: "image/svg+xml", png: "image/png", csv: "text/csv; charset=utf-8", txt: "text/plain; charset=utf-8" };
+// Puerta de la versión de prueba (dictamen 1A.2): sin clave no responde nada, y hay un tope diario de consultas a la IA.
+// La clave (secreto PRUEBA_TOKEN) se usa una vez en /prueba/entrar?t=… y queda en una cookie HttpOnly de esta dirección.
+async function puertaPrueba(request, env) {
+  const url = new URL(request.url);
+  if (!env.PRUEBA_TOKEN || env.PRUEBA_TOKEN.length < 24 || !env.PRUEBA_KV) return new Response("Prueba sin protección configurada.", { status: 403 });
+  const igual = async (a) => { const e = new TextEncoder(), x = await crypto.subtle.digest("SHA-256", e.encode(a || "")), y = await crypto.subtle.digest("SHA-256", e.encode(env.PRUEBA_TOKEN));
+    return crypto.subtle.timingSafeEqual ? crypto.subtle.timingSafeEqual(x, y) : new Uint8Array(x).every((b, i) => b === new Uint8Array(y)[i]); };
+  if (url.pathname === "/prueba/entrar") {
+    if (!(await igual(url.searchParams.get("t")))) return new Response("No.", { status: 403 });
+    return new Response(null, { status: 302, headers: { Location: "/prueba/pruebas/lectura/cloudflare/correr.html", "Cache-Control": "no-store",
+      "Set-Cookie": `prueba=${env.PRUEBA_TOKEN}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=14400` } });
+  }
+  const cookie = (request.headers.get("Cookie") || "").match(/(?:^|;\s*)prueba=([^;]+)/);
+  if (!cookie || !(await igual(cookie[1]))) return new Response("No.", { status: 403 });
+  if (request.method === "POST" && !url.pathname.startsWith("/prueba/")) {           // consultas a la IA: tope diario
+    const clave = "uso:" + new Date().toISOString().slice(0, 10), n = Number(await env.PRUEBA_KV.get(clave)) || 0;
+    if (n >= (Number(env.PRUEBA_CUPO) || 60)) return new Response(JSON.stringify({ error: "Tope diario de la prueba alcanzado." }), { status: 429, headers: { "Content-Type": "application/json" } });
+    await env.PRUEBA_KV.put(clave, String(n + 1), { expirationTtl: 60 * 60 * 24 * 30 });
+  }
+  return null;
+}
 async function modoPrueba(request, env, origen) {
   const url = new URL(request.url);
   if (request.method === "GET" && url.pathname.startsWith("/prueba/")) {
@@ -340,7 +440,7 @@ export default {
     const cab = CAB(permitido ? origen : ORIGENES[0]);
     const resp = (cuerpo, estado = 200) => new Response(estado === 204 ? null : JSON.stringify(cuerpo), { status: estado, headers: cab });
     if (request.method === "OPTIONS") return resp({}, 204);
-    if (env.PRUEBA === "1") { const r = await modoPrueba(request, env, origen); if (r) return r; }
+    if (env.PRUEBA === "1") { const g = await puertaPrueba(request, env); if (g) return g; const r = await modoPrueba(request, env, origen); if (r) return r; }
     if (request.method !== "POST") return resp({ error: "Usá POST." }, 405);
     if (origen && !permitido) return resp({ error: "Origen no permitido." }, 403);
     if (Number(request.headers.get("Content-Length") || 0) > 6000000) return resp({ error: "Pedido demasiado grande." }, 413);
@@ -382,10 +482,11 @@ export default {
     if ((d.paso === "planear" || d.paso === "responder") && env.CONTADOR && usadasMes >= cupo)
       return resp({ error: `Ya se usaron las ${cupo} consultas de este mes. Commun[ia] vuelve a responder el día 1 del mes que viene; mientras, podés buscar y descargar las normas más abajo.`, agotado: true, cupo, quedan: 0 }, 429);
     if (d.paso === "planear") {
-      const r = await cadena(env, PLANEAR, () => `PREGUNTA: ${pregunta}`, { json: true, maxTok: 400, segundos: 30 });
+      const pl = { n: 0, max: Number(env.MAX_SUBPEDIDOS) || 50, fallas: 0, falla() { this.fallas++; } };
+      const r = await cadena(env, PLANEAR, () => `PREGUNTA: ${pregunta}`, { json: true, maxTok: 400, segundos: 30, sub: pl });
       const lista = r.error ? null : leerJSON(r.texto)?.busquedas;
       const busquedas = Array.isArray(lista) ? [...new Set(lista.filter((b) => typeof b === "string").map((b) => corto(b, 150).trim()).filter(Boolean))].slice(0, 5) : [];
-      return resp({ busquedas, modelo: r.modelo || null, saltadas: r.errores || [] });   // sin búsquedas, la página usa la pregunta tal cual
+      return resp({ busquedas, modelo: r.modelo || null, saltadas: r.errores || [], pedidos: pl.n, intentos_fallidos: pl.fallas });   // sin búsquedas, la página usa la pregunta tal cual
     }
 
     // Paso 2: agentes
@@ -395,12 +496,17 @@ export default {
       const x = { codigo: corto(c.codigo, 40), titulo: corto(c.titulo, 300), anio: corto(c.anio, 4), ruta: corto(c.ruta, 200),
         vigencia: corto(c.vigencia, 20), de: corto(c.de, 40), rel: corto(c.rel, 20), tipo: corto(c.tipo, 5),
         rels: corto(c.rels, 600), version: corto(c.version, 16), aviso: corto(c.aviso, 400), nombrada: !!c.nombrada,
+        fuera: c.fuera === null ? null : (Array.isArray(c.fuera) ? c.fuera : []).slice(0, 8).filter((f) => Array.isArray(f)).map((f) => [corto(f[0], 200), corto(f[1], 20), corto(f[2], 3), +f[3] || 0]),
         pasajes: (Array.isArray(c.pasajes) ? c.pasajes : []).slice(0, 12).filter((p) => Array.isArray(p) && p.length === 2).map(([a, b]) => [+a || 0, +b || 0]) };
       if (x.codigo && RUTA_OK.test(x.ruta) && !cands.some((y) => y.ruta === x.ruta)) cands.push(x);   // un archivo = una ruta
     }
     if (!cands.length) return resp({ error: "No hay normas candidatas." }, 400);
     const busquedas = (Array.isArray(d.busquedas) ? d.busquedas : []).slice(0, 5).map((b) => corto(b, 150));
     const terminos = terminosDe([pregunta, ...busquedas]);
+    const propios = cands.filter((c) => c.nombrada).flatMap((c) => sinTildes(c.codigo).match(/\d+\/\d+/g) || []);
+    const anclas = anclasDe(pregunta, propios);
+    const palabrasQ = terminosDe([pregunta]).filter((w) => !/\d/.test(w));
+    const evidencia = [];          // coincidencias literales en las normas nombradas
     const exhaustiva = EXHAUSTIVA.test(pregunta);
     const indiceIncompleto = d.indice_incompleto === true;      // la página todavía no tenía el final de las normas largas
     const peso = { deroga: 0, modifica: 1, prorroga: 2, reglamenta: 3 };
@@ -413,13 +519,18 @@ export default {
       motivos: [], error: "", citada: false };
     const motivo = (t, m) => { if (!t.motivos.includes(m)) t.motivos.push(m); };
     let lecturaCompleta = 0, llamadas = 0, exhaustivaIncompleta = false;
-    const sub = { n: 0, max: Number(env.MAX_SUBPEDIDOS) || 50 };
+    // Pedidos externos de la consulta (límite de Cloudflare): UN contador compartido hasta el final, con tope por etapa
+    const LIM = Number(env.MAX_SUBPEDIDOS) || 50;
+    const sub = { n: 0, max: LIM, etapas: { descargas: 0, reintentos_descarga: 0, lectura: 0, enlazar: 0, responder: 0 },
+      fallidos: { lectura: 0, enlazar: 0, responder: 0 } };
+    const vista = (etapa, max) => ({ get n() { return sub.n; }, set n(v) { sub.etapas[etapa] += v - sub.n; sub.n = v; }, max,
+      falla() { sub.fallidos[etapa] = (sub.fallidos[etapa] || 0) + 1; } });
     // Memoria (128 MB por consulta): como mucho 6 normas descargadas a la vez; de cada una se guardan solo los bloques elegidos
     let activas = 0; const cola = [];
     const turno = async (f) => { while (activas >= 6) await new Promise((ok) => cola.push(ok)); activas++;
       try { return await f(); } finally { activas--; cola.shift()?.(); } };
     // La lectura deja siempre 3 pedidos libres: hasta 2 para el enlazador y al menos 1 para la respuesta
-    const subLectura = { get n() { return sub.n; }, set n(v) { sub.n = v; }, max: sub.max - 3 };
+    const subLectura = vista("lectura", LIM - 3);
     // Qué archivos se descargan: los de la norma nombrada primero y después en el orden del buscador, alternando grupos,
     // hasta el presupuesto de pedidos. Los demás quedan con el motivo (no es ausencia).
     const maxDescargas = Math.max(5, sub.max - RESERVA_IA);
@@ -446,8 +557,8 @@ export default {
       await Promise.all(usar.map((c) => turno(async () => {
         const t = traza[c.ruta];
         if (!aDescargar.has(c.ruta)) { t.error = "no se descargó: límite de pedidos por consulta (puede tratar el tema)"; return; }
-        sub.n++;
-        const r = await traerNorma(c.ruta, c.version, sub);
+        sub.n++; sub.etapas.descargas++;
+        const r = await traerNorma(c.ruta, c.version, vista("reintentos_descarga", LIM - RESERVA_IA));
         if (r.error) { t.error = r.error; return; }
         t.descargada = true; t.version_leida = r.version; t.caracteres = r.texto.length;
         t.verificada = c.version ? r.versionOk : null;
@@ -458,13 +569,15 @@ export default {
         }
         const bl = bloquesDe(r.texto);
         t.bloques = bl.length; t.rangos = bl.map((b) => b.fin - b.ini);
+        const ev = c.nombrada ? evidenciaLiteral(r.texto, bl, anclas, palabrasQ, Math.max(0, 12 - evidencia.length)) : [];
+        for (const e of ev) evidencia.push({ ...e, id: "E" + (evidencia.length + 1), codigo: c.codigo, ruta: c.ruta, version: r.version, verificada: t.verificada });
         const tratado = /^(tratados|tpr)\//.test(c.ruta);
         let completa = tratado && r.texto.length <= 60000;
         if (exhaustiva && (c.nombrada || principales.indexOf(c) < 3)) {
           if (lecturaCompleta + r.texto.length <= EXHAUSTIVO_MAX) { completa = true; lecturaCompleta += r.texto.length; }
           else { exhaustivaIncompleta = true; motivo(t, "pregunta exhaustiva: superó el tope de 600.000 caracteres por consulta"); }
         }
-        const s = seleccionar(bl, { terminos, pasajes, completa });
+        const s = seleccionar(bl, { terminos, pasajes, completa, forzar: [...new Set(ev.map((e) => e.bloque).filter((b) => b >= 0))] });
         for (const i of s.elegidos) t.sel.add(i);
         if (s.parcial) motivo(t, "solo los pasajes más relacionados (tope de 30.000 caracteres por norma en preguntas puntuales)");
         const cab = `===== ${c.codigo} (${c.anio})${c.vigencia === "Derogada" ? " — DEROGADA" : ""}${c.de ? ` [RELACIONADA: ${c.rel} ${c.de}]` : ""}: ${c.titulo}` +
@@ -540,7 +653,8 @@ export default {
         bloques_seleccionados: t.sel.size, bloques_enviados: t.env.size, bloques_procesados: t.proc.size,
         car_seleccionados: suma(t, t.sel), car_enviados: suma(t, t.env), car_procesados,
         cobertura: t.caracteres ? Math.round(1000 * car_procesados / t.caracteres) / 10 : 0,
-        motivos: t.motivos, error: t.error, citada: t.citada };
+        motivos: t.motivos, error: t.error, citada: t.citada,
+        fuera_indice: (() => { const c = cands.find((x) => x.ruta === t.ruta); return c.fuera === null ? null : c.fuera.length; })() };
       o.estado = !o.descargada ? "sin leer" : !o.bloques_procesados ? "sin leer" : o.bloques_procesados === o.bloques ? "completa" : "en parte";
       if (o.descargada && !o.bloques_procesados && !o.error) o.error = o.motivos.at(-1) || "no se leyó";
       return o;
@@ -551,7 +665,13 @@ export default {
       parciales: T.filter((t) => t.estado === "en parte").length, sin_leer: T.filter((t) => t.estado === "sin leer").length,
       no_verificadas: T.filter((t) => t.verificada === false).length, citadas: T.filter((t) => t.citada).length,
       con_error: T.filter((t) => t.estado === "sin leer").length,
-      llamadas_lectura: llamadas, pedidos: sub.n, exhaustiva, exhaustiva_incompleta: exhaustivaIncompleta, indice_incompleto: indiceIncompleto };
+      llamadas_lectura: llamadas, pedidos: sub.n, exhaustiva, exhaustiva_incompleta: exhaustivaIncompleta, indice_incompleto: indiceIncompleto,
+      con_archivos_fuera_del_indice: cands.filter((c) => c.fuera && c.fuera.length && (c.nombrada || traza[c.ruta].proc.size)).length,
+      evidencia_literal: evidencia.length };
+    // Cierre de la traza: pedidos contados hasta el final (descargas, reintentos, lectura, enlazador y respuesta)
+    const cerrarTraza = () => Object.assign(resumen, { pedidos: sub.n, pedidos_por_etapa: { ...sub.etapas }, intentos_fallidos: { ...sub.fallidos },
+      limite_pedidos: LIM, entorno: env.PRUEBA === "1" ? "prueba" : "produccion" });
+    const fueraTxt = (c) => c.fuera.map((f) => `${f[1]} ${f[2]}, ${f[3].toLocaleString("es")} caracteres`).join("; ");
     const lineaResumen = `Normas candidatas: ${resumen.candidatas}; leídas completas: ${resumen.completas}; leídas en parte: ${resumen.parciales}; sin leer: ${resumen.sin_leer}; con versión no verificada: ${resumen.no_verificadas}.`;
     const cobertura = [
       lineaResumen,
@@ -561,25 +681,38 @@ export default {
       ...T.filter((t) => t.estado === "sin leer" && t.descargada).map((t) => `- ${t.codigo} (${t.ruta}): NO se leyó (${t.error}). No significa que no trate el tema.`),
       ...T.filter((t) => t.verificada === false && t.bloques_procesados).map((t) => `- ${t.codigo} (${t.ruta}): VERSIÓN NO VERIFICADA; si la usás, avisá que su texto no se pudo verificar.`),
       ...cands.filter((c) => c.aviso && traza[c.ruta].proc.size).map((c) => `- ${c.codigo}: ${c.aviso}`),
+      ...cands.filter((c) => c.fuera && c.fuera.length && (c.nombrada || traza[c.ruta].proc.size)).map((c) =>
+        `- ${c.codigo} tiene ${c.fuera.length} archivo(s) FUERA DEL ÍNDICE que no se leyeron (${fueraTxt(c)}): la respuesta puede no cubrir ese contenido; no la presentes como completa ni exhaustiva.`),
+      ...cands.filter((c) => c.nombrada && c.fuera === null).map((c) => `- No se pudo comprobar si ${c.codigo} tiene anexos fuera del índice.`),
     ].join("\n");
+    // Evidencia literal: texto copiado de la norma, con ubicación; va al enlazador y a la respuesta aunque las notas la pierdan
+    for (const e of evidencia) { const t = traza[e.ruta]; Object.assign(e, { en_seleccion: t.sel.has(e.bloque), enviado: t.env.has(e.bloque), procesado: t.proc.has(e.bloque) }); }
+    const evidenciaTxt = evidencia.length ? "\n\nEVIDENCIA LITERAL (todas las coincidencias de lo citado en la pregunta, copiadas del texto completo de la norma):\n" +
+      evidencia.map((e) => `[${e.id}] ${e.codigo} · caracteres ${e.ini}–${e.fin} · coincide ${e.coincide.join(", ")} (${e.exacta ? "exacta" : "parcial o más general"})` +
+        (e.encabezado ? ` · encabezado anterior: «${e.encabezado}»` : "") +
+        (e.superior ? ` · encabezado superior más cercano: «${e.superior.texto}» (${e.superior.lineas_antes} líneas antes)` : " · sin encabezado superior explícito") +
+        (e.tabla ? ` · encabezado de la tabla: «${e.tabla}»` : "") + `\n${e.contexto}`).join("\n\n") : "";
     // Registro técnico (sin la pregunta): para revisar en los logs de Cloudflare
     console.log(JSON.stringify({ traza: resumen, errores: [...new Set(T.flatMap((t) => [t.error, ...t.motivos]).filter(Boolean))], saltadas: [...new Set(saltadas)] }));
+    if (!lectores.length) cerrarTraza();
+    if (!lectores.length && evidencia.length) lectores.push({ grupo: "dec", notas: "(los agentes lectores no anotaron datos; ver la EVIDENCIA LITERAL)", normas: [], leidas: 0 });
     if (!lectores.length) return fallidos.length || !resumen.procesadas
-      ? resp({ error: "Las IA están saturadas o no se pudieron leer las normas en este momento. Probá en un rato.", usadas: [], traza: resumen, normas: T }, 503)
+      ? resp({ error: "Las IA están saturadas o no se pudieron leer las normas en este momento. Probá en un rato.", usadas: [], traza: resumen, normas: T, evidencia }, 503)
       : resp({ respuesta: `No encontré esa información en las ${resumen.procesadas} normas que se leyeron` +
           (resumen.parciales || resumen.sin_leer || indiceIncompleto
             ? ` (${[resumen.parciales ? `${resumen.parciales} se leyeron solo en parte` : "", resumen.sin_leer ? `${resumen.sin_leer} candidatas no se leyeron` : "", indiceIncompleto ? "el índice de búsqueda estaba incompleto" : ""].filter(Boolean).join(", ")}), así que no se puede descartar que el tema esté en la normativa.`
             : ".") + " Probá con otras palabras o nombrando la norma." +
-          cands.filter((c) => c.aviso && traza[c.ruta].proc.size).map((c) => ` Aviso: en ${c.codigo}, ${c.aviso}`).join(""),
+          cands.filter((c) => c.aviso && traza[c.ruta].proc.size).map((c) => ` Aviso: en ${c.codigo}, ${c.aviso}`).join("") +
+          cands.filter((c) => c.fuera && c.fuera.length && (c.nombrada || traza[c.ruta].proc.size)).map((c) => ` ${c.codigo} tiene archivos fuera del índice que no se leyeron (${fueraTxt(c)}).`).join(""),
           usadas: [], agentes: [], traza: resumen, normas: T });
     const usadas = [...new Set(lectores.flatMap((a) => a.normas.map((c) => c.codigo)))];
     const noVerificadas = [...new Set(T.filter((t) => t.verificada === false && t.citada).map((t) => t.codigo))];
     const notas = lectores.map((a) => `### Notas del agente de ${NOMBRE_GRUPO[a.grupo]}\n${a.notas}`).join("\n\n")
       + (fallidos.length ? `\n\n(AVISO: no se pudieron leer las ${fallidos.join(" ni las ")}; mencioná que esa parte no se revisó.)` : "")
-      + `\n\nCOBERTURA DE LA LECTURA:\n${cobertura}`;
+      + `\n\nCOBERTURA DE LA LECTURA:\n${cobertura}` + evidenciaTxt;
 
     // Agente enlazador: notas + mapa de relaciones de las normas leídas (pedidos: hasta el penúltimo libre)
-    const subEnlace = { n: sub.n, max: sub.max - 1 };
+    const subEnlace = vista("enlazar", LIM - 1);
     const mapa = lectores.flatMap((a) => a.normas).map((c) => c.rels ? `${c.codigo}: ${c.rels}` : "").filter(Boolean).join("\n") || "(sin relaciones registradas)";
     const en = await cadena(env, ENLAZAR, () => `PREGUNTA: ${pregunta}\n\nNOTAS:\n${notas}\n\nMAPA DE RELACIONES:\n${mapa}`,
       { maxTok: 900, segundos: 60, pensar: "low", sub: subEnlace });
@@ -588,9 +721,20 @@ export default {
 
     // Agente que responde
     const r = await cadena(env, RESPONDER, () => `PREGUNTA: ${pregunta}\n\nNOTAS DE LOS AGENTES LECTORES:\n${notas}\n\nESQUEMA DEL ENLAZADOR:\n${esquema}`,
-      { maxTok: 1800, segundos: 90, pensar: "high", sub: { n: subEnlace.n, max: sub.max } });
+      { maxTok: 1800, segundos: 90, pensar: "high", sub: vista("responder", LIM) });
+    cerrarTraza();
     if (r.error) return resp({ error: "Las IA están saturadas en este momento. Probá en un rato; mientras, revisá las normas de abajo.",
-      usadas, saltadas: saltadas.concat(r.errores || []) }, 502);
+      usadas, saltadas: saltadas.concat(r.errores || []), traza: resumen, normas: T, evidencia }, 502);
+    // Comprobación final: cada coincidencia literal debe estar en la respuesta; si falta, se agrega tal como está en la norma
+    const respN = sinTildes(r.texto), notasN = sinTildes(lectores.map((a) => a.notas).join("\n"));
+    const omitidas = [];
+    for (const e of evidencia) {
+      const k = new RegExp(`(^|[^0-9a-z])${escRe(sinTildes(e.clave)).replace(/\s+/g, "\\s+")}(?![0-9a-z])`);
+      e.en_notas = k.test(notasN); e.en_respuesta = k.test(respN); if (!e.en_respuesta) omitidas.push(e);
+    }
+    let texto = r.texto;
+    if (omitidas.length) texto += "\n\nCoincidencias literales que la respuesta no menciona (texto de la norma, sin interpretar):\n" +
+      omitidas.map((e) => `• ${e.codigo}, caracteres ${e.ini}–${e.fin}${e.superior ? `, bajo «${e.superior.texto}» (${e.superior.lineas_antes} líneas antes)` : ""}${e.encabezado ? `, «${e.encabezado}»` : ""}: «${e.texto.trim()}»`).join("\n");
     let total = null, quedan = null;
     if (env.CONTADOR) {
       total = (Number(await env.CONTADOR.get("respondidas")) || 0) + 1;
@@ -598,9 +742,10 @@ export default {
       ctx.waitUntil(Promise.all([env.CONTADOR.put("respondidas", String(total)),
         env.CONTADOR.put(claveMes, String(usadasMes + 1), { expirationTtl: 60 * 60 * 24 * 70 })]));
     }
-    return resp({ total, cupo, quedan, respuesta: r.texto, usadas, modelo: r.modelo, saltadas: [...new Set(saltadas.concat(r.errores || []))],
+    return resp({ total, cupo, quedan, respuesta: texto, usadas, modelo: r.modelo, saltadas: [...new Set(saltadas.concat(r.errores || []))],
       agentes: lectores.map((a) => ({ grupo: NOMBRE_GRUPO[a.grupo], leidas: a.leidas, normas: a.normas.map((c) => c.codigo), modelo: a.modelo })),
-      enlazador: en.modelo || null, no_verificadas: noVerificadas, traza: resumen, normas: T });
+      enlazador: en.modelo || null, no_verificadas: noVerificadas, traza: resumen, normas: T,
+      evidencia: evidencia.map(({ contexto, ...e }) => e) });
   },
-  _pruebas: { normalizar, bloquesDe, seleccionar, empacar, terminosDe, presupuestoDe, sha12 },
+  _pruebas: { normalizar, bloquesDe, seleccionar, empacar, terminosDe, presupuestoDe, sha12, anclasDe, evidenciaLiteral },
 };
