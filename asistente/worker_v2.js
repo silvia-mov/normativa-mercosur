@@ -402,7 +402,9 @@ async function puertaPrueba(request, env) {
   if (url.pathname === "/prueba/entrar") {
     if (!(await igual(url.searchParams.get("t")))) return new Response("No.", { status: 403 });
     // Página intermedia (no 302): si se llega desde un enlace de otro sitio, una cookie SameSite=Strict no viaja en la redirección
-    return new Response('<!doctype html><meta charset="utf-8"><script>location.replace("/prueba/pruebas/lectura/cloudflare/correr.html")</script>Entrando…',
+    const resto = new URLSearchParams(url.search); resto.delete("t");                 // pasa ?desde= y ?pausa= al corredor (sin la clave)
+    const destino = "/prueba/pruebas/lectura/cloudflare/correr.html" + (resto.toString() ? "?" + resto.toString().replace(/[^A-Za-z0-9=&_-]/g, "") : "");
+    return new Response(`<!doctype html><meta charset="utf-8"><script>location.replace(${JSON.stringify(destino)})</script>Entrando…`,
       { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store",
       "Set-Cookie": `prueba=${env.PRUEBA_TOKEN}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=14400` } });
   }

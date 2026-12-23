@@ -60,7 +60,9 @@ $("empezar").onclick = async () => {
   $("estado").textContent = "Esperando que termine de cargar el índice completo…";
   await esperar(() => w.eval("INDICE_COMPLETO"), 180000).catch(() => {});
   await guardar(run + "_inicio", { consultas: CONSULTAS, indice_completo: w.eval("INDICE_COMPLETO"), agente: navigator.userAgent.slice(0, 60) });
-  for (const [id, q] of CONSULTAS) {
+  // ?desde=c9 retoma desde una consulta; ?pausa=90 espera esos segundos entre consultas (el plan gratuito corta por CPU acumulada)
+  const P = new URLSearchParams(location.search), desde = CONSULTAS.findIndex(([id]) => id === P.get("desde")), pausa = (Number(P.get("pausa")) || 3) * 1000;
+  for (const [id, q] of CONSULTAS.slice(Math.max(0, desde))) {
     const li = document.createElement("li"); li.textContent = q + " … consultando"; $("lista").append(li);
     capt = []; const t0 = Date.now(); const antes = d.querySelectorAll("#chat > *").length;
     d.getElementById("pregunta").value = q; d.getElementById("enviar").click();
@@ -72,7 +74,7 @@ $("empezar").onclick = async () => {
     const g = await guardar(run + "_" + id, datos);
     const resp = capt.find((c) => c.req && c.req.paso === "responder");
     li.textContent = `${q} → ${resp ? "estado " + resp.estado : "sin respuesta"} (${datos.segundos} s)${g ? "" : " · NO SE PUDO GUARDAR"}`;
-    await new Promise((x) => setTimeout(x, 3000));
+    await new Promise((x) => setTimeout(x, pausa));
   }
   $("estado").textContent = "Terminado. Ya podés cerrar la pestaña.";
 };
