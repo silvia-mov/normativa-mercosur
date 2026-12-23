@@ -266,7 +266,19 @@ for (const ruta of [...largos, control]) {
   let maxPedidos = 0; const f0 = globalThis.fetch;
   const r = await preguntar(W, ENV(["deepseek", "gemini", "groq"]), { paso: "responder", pregunta: preg, busquedas: [], candidatos: cs });
   maxPedidos = PEDIDOS; FALLAR = () => false; RAW_HOOK = () => undefined;
-  ok("50 pedidos con reintentos de proveedor y de descarga: nunca se supera y responde", maxPedidos <= 50 && r.estado === 200, `pedidos ${maxPedidos} (traza ${r.j.traza?.pedidos}); estado ${r.estado}; ${JSON.stringify(r.j.traza)}`);
+  ok("50 pedidos con reintentos de proveedor y de descarga: nunca se supera y responde", maxPedidos <= 50 && r.estado === 200 && !!r.j.respuesta, `pedidos ${maxPedidos} (traza ${r.j.traza?.pedidos}); estado ${r.estado}; ${JSON.stringify(r.j.traza)}`);
+}
+
+// ---------- 4h2. Lectura que agota los pedidos: enlazador y respuesta igual entran en 50 ----------
+{ const preg = "Enumerá todas las restricciones de la Dec. CMC 03/94 y la Dec. CMC 02/94";
+  const cs = ["Dec. CMC 03/94", "Dec. CMC 02/94"].map((c) => ({ ...candidatos("x", c)[0], nombrada: true }));
+  FALLAR = (p, t) => t === "leer" && p !== "groq";                   // cada lote prueba 3 proveedores y solo responde el más chico
+  const r = await preguntar(W, ENV(["deepseek", "gemini", "groq"]), { paso: "responder", pregunta: preg, busquedas: [], candidatos: cs });
+  const total = PEDIDOS; FALLAR = () => false;
+  const resp = r.log.find((x) => x.tarea === "responder");
+  ok("Lectura que agota el presupuesto: total ≤ 50, la respuesta se genera y avisa la cobertura parcial con el motivo",
+    total <= 50 && r.estado === 200 && !!resp && /EN PARTE|NO se leyó/.test(resp.texto) && r.j.normas.some((t) => t.motivos.some((m) => /límite de pedidos|24 llamadas/.test(m))),
+    `pedidos ${total}; ${JSON.stringify(r.j.traza)}`);
 }
 
 // ---------- 4i. Compatibilidad con la página anterior (manda texto recortado, sin versión ni pasajes) ----------

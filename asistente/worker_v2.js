@@ -410,6 +410,8 @@ export default {
     const motivo = (t, m) => { if (!t.motivos.includes(m)) t.motivos.push(m); };
     let lecturaCompleta = 0, llamadas = 0, exhaustivaIncompleta = false;
     const sub = { n: 0, max: Number(env.MAX_SUBPEDIDOS) || 50 };
+    // La lectura deja siempre 3 pedidos libres: hasta 2 para el enlazador y al menos 1 para la respuesta
+    const subLectura = { get n() { return sub.n; }, set n(v) { sub.n = v; }, max: sub.max - 3 };
     // Qué archivos se descargan: los de la norma nombrada primero y después en el orden del buscador, alternando grupos,
     // hasta el presupuesto de pedidos. Los demás quedan con el motivo (no es ausencia).
     const maxDescargas = Math.max(5, sub.max - RESERVA_IA);
@@ -475,7 +477,7 @@ export default {
       // 2) Lotes con el presupuesto del primer proveedor; si responde otro más chico, lo que no entra vuelve a la cola y
       //    las rondas siguientes se arman con el presupuesto del proveedor que respondió
       let presupuesto = presupuestoDe(env, ref, sistema, pregunta);
-      while (pendientes.length && llamadas < MAX_LLAMADAS_LECTURA && sub.n + llamadas < sub.max - 4) {
+      while (pendientes.length && llamadas < MAX_LLAMADAS_LECTURA && sub.n < subLectura.max) {
         const lotes = [];
         for (let resto = pendientes; resto.length;) {
           const e = empacar(resto, Math.max(BLOQUE * 2, presupuesto));
@@ -483,7 +485,8 @@ export default {
           lotes.push(e.usadas); resto = e.resto;
         }
         pendientes = [];
-        const correr = lotes.filter(() => llamadas < MAX_LLAMADAS_LECTURA && sub.n + llamadas < sub.max - 4 && ++llamadas);
+        let k = 0;   // cada lote usa al menos un pedido (sub.n ya cuenta las descargas y las llamadas hechas)
+        const correr = lotes.filter(() => llamadas < MAX_LLAMADAS_LECTURA && sub.n + k < subLectura.max && ++llamadas && ++k);
         for (const l of lotes.slice(correr.length)) for (const u of l)
           motivo(traza[u.ruta], llamadas >= MAX_LLAMADAS_LECTURA ? "tope de 24 llamadas de lectura por consulta" : "límite de pedidos por consulta");
         await Promise.all(correr.map(async (lote) => {
@@ -494,9 +497,13 @@ export default {
             usadas = e ? e.usadas : null;
             if (usadas) for (const u of usadas) traza[u.ruta].env.add(u.idx);       // enviado (aunque después falle)
             return e ? "NORMAS:\n\n" + e.usadas.map((u) => u.texto).join("\n\n") + `\n\nPREGUNTA: ${pregunta}` : null;
-          }, { maxTok: 2000, segundos: 90, sub });
+          }, { maxTok: 2000, segundos: 90, sub: subLectura });
           saltadas.push(...(r.errores || []));
-          if (r.error || !usadas) { for (const u of lote) motivo(traza[u.ruta], "falló la lectura de un lote (error de la IA, no ausencia de normativa)"); return; }
+          if (r.error || !usadas) {
+            const porLimite = (r.errores || []).includes("límite de pedidos de la consulta");
+            for (const u of lote) motivo(traza[u.ruta], porLimite ? "límite de pedidos por consulta (tras reintentos con otros proveedores)" : "falló la lectura de un lote (error de la IA, no ausencia de normativa)");
+            return;
+          }
           for (const u of usadas) traza[u.ruta].proc.add(u.idx);
           if (usadas.length < lote.length) presupuesto = Math.min(presupuesto, pres);
           pendientes.push(...lote.slice(usadas.length));          // lo que no entró en el proveedor que respondió
@@ -561,16 +568,17 @@ export default {
       + (fallidos.length ? `\n\n(AVISO: no se pudieron leer las ${fallidos.join(" ni las ")}; mencioná que esa parte no se revisó.)` : "")
       + `\n\nCOBERTURA DE LA LECTURA:\n${cobertura}`;
 
-    // Agente enlazador: notas + mapa de relaciones de las normas leídas
+    // Agente enlazador: notas + mapa de relaciones de las normas leídas (pedidos: hasta el penúltimo libre)
+    const subEnlace = { n: sub.n, max: sub.max - 1 };
     const mapa = lectores.flatMap((a) => a.normas).map((c) => c.rels ? `${c.codigo}: ${c.rels}` : "").filter(Boolean).join("\n") || "(sin relaciones registradas)";
     const en = await cadena(env, ENLAZAR, () => `PREGUNTA: ${pregunta}\n\nNOTAS:\n${notas}\n\nMAPA DE RELACIONES:\n${mapa}`,
-      { maxTok: 900, segundos: 60, pensar: "low", sub: { n: Math.min(sub.n, sub.max - 2), max: sub.max } });
+      { maxTok: 900, segundos: 60, pensar: "low", sub: subEnlace });
     saltadas.push(...(en.errores || []));
     const esquema = en.error ? "(el enlazador no respondió; conectá vos las notas)" : en.texto;
 
     // Agente que responde
     const r = await cadena(env, RESPONDER, () => `PREGUNTA: ${pregunta}\n\nNOTAS DE LOS AGENTES LECTORES:\n${notas}\n\nESQUEMA DEL ENLAZADOR:\n${esquema}`,
-      { maxTok: 1800, segundos: 90, pensar: "high", sub: { n: Math.min(sub.n, sub.max - 1), max: sub.max } });
+      { maxTok: 1800, segundos: 90, pensar: "high", sub: { n: subEnlace.n, max: sub.max } });
     if (r.error) return resp({ error: "Las IA están saturadas en este momento. Probá en un rato; mientras, revisá las normas de abajo.",
       usadas, saltadas: saltadas.concat(r.errores || []) }, 502);
     let total = null, quedan = null;
