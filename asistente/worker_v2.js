@@ -89,8 +89,16 @@ Cómo trabajar:
 3. Respondé la pregunta de forma directa en la primera frase; después explicá en párrafos cortos.
 Reglas:
 - Usá SOLO lo que dicen las notas y el esquema. No uses conocimiento propio ni inventes artículos.
-- Citá cada dato con el código entre corchetes y, si podés, el artículo: [Dec. CMC 32/00, art. 1].
-- Si una norma fue derogada o modificada, avisalo y basate en la vigente.
+- Citá cada dato con el código entre corchetes y, si podés, el artículo: [Dec. CMC 32/00, art. 1]. Las notas, el esquema del
+  enlazador y la cobertura son ayudas internas, no fuentes ni autoridad jurídica: nunca los cites ([esquema], [notas], [nota del
+  agente lector] están prohibidos). Citá solo normas.
+- Derogaciones y modificaciones: distinguí la cláusula (lo que dispone el artículo de la norma posterior, citado) de su efecto.
+  No afirmes que una norma "fue derogada", "quedó sin efecto" o "fue sustituida" como hecho cumplido salvo que la vigencia que
+  figura en la nota de la norma lo diga; si no, escribí que la norma posterior "dispone" la derogación o sustitución y que su
+  efecto (por ejemplo, su incorporación por los Estados) no está verificado aquí.
+- "No está cargado" se usa SOLO para una ausencia documental confirmada (un aviso de faltante en la cobertura). Si una norma o un
+  artículo no aparece en las notas, decí "no se leyó en esta consulta" y usá el ESTADO DE LAS NORMAS de la cobertura (si está en el
+  repositorio y en el índice, si se descargó, cuánto se leyó).
 - Leé la COBERTURA DE LA LECTURA al final de las notas: si una norma se leyó en parte o no se pudo leer por un error, decilo y
   no concluyas que la normativa no trata el tema. Si hay un faltante documental (un anexo o código que no está cargado), decí
   que ese contenido no está disponible y NO lo inventes ni lo reconstruyas de memoria.
@@ -100,7 +108,10 @@ Reglas:
   está en la evidencia. No atribuyas una fila a un subgrupo, capítulo o cronograma que la evidencia no muestre: si no hay encabezado
   explícito o está lejos, decilo. Distinguí las coincidencias exactas (lo citado aparece tal cual, por ejemplo el intervalo completo)
   de las parciales o más generales. Si otras normas (modificaciones) muestran otras fechas, presentalas como la secuencia de ajustes,
-  separada del contenido del archivo.
+  separada del contenido del archivo. Cuando la evidencia dice que es la LISTA COMPLETA de una frase citada (texto completo
+  recorrido), no presentes otras apariciones de esa frase que aparezcan solo en las notas (van marcadas NO ACREDITADAS). Si el
+  encabezado superior de una fila figura con "atribución no acreditada", no lo pongas en la cita entre corchetes ni lo afirmes
+  como su ubicación: decí que está a N líneas y que no hay encabezado inmediato.
 - Si la cobertura dice que una norma tiene archivos FUERA DEL ÍNDICE, avisalo y no presentes la respuesta como completa ni exhaustiva.
 - Si las notas no alcanzan para responder del todo, decí qué parte sí responden y qué falta. Solo si ninguna trata el tema,
   decí: "No encontré esa información en las normas cargadas."
@@ -220,8 +231,15 @@ async function sha12(t) {
 const ESTRUCTURA_L = /^\s*(ART[IÍ]CULO|Art[ií]culo|ART\.|Art\.|A\s?N\s?E\s?X\s?O|Anexo|ANEXO|AP[EÉ]NDICE|Ap[eé]ndice|CAP[IÍ]TULO|Cap[ií]tulo|T[IÍ]TULO|SECCI[OÓ]N|Secci[oó]n|PARTE)\b/;
 function tituloMayus(l) {
   if (l.length > 120) return false;                  // primero lo barato (CPU)
-  const letras = [...l].filter((c) => c.toLowerCase() !== c.toUpperCase());
-  return letras.length >= 6 && l.length <= 120 && letras.filter((c) => c === c.toUpperCase()).length >= 0.8 * letras.length;
+  let may = 0, min = 0;                              // sin crear arreglos por carácter (CPU): mismo resultado que antes
+  for (let i = 0; i < l.length; i++) {
+    const k = l.charCodeAt(i);
+    if (k >= 65 && k <= 90) may++; else if (k >= 97 && k <= 122) min++;
+    else if (k > 127) { const c = l[i], lo = c.toLowerCase(), up = c.toUpperCase(); if (lo !== up) { if (c === up) may++; else min++; } }
+    if (min > 0.2 * 120) return false;
+  }
+  const letras = may + min;
+  return letras >= 6 && may >= 0.8 * letras;
 }
 
 // Bloques de lectura: [{ini, fin, texto, contexto}] (posiciones en el texto normalizado)
@@ -335,6 +353,21 @@ function anclasDe(pregunta, propios = []) {
   }
   return out;
 }
+// Identidad de una fila de evidencia (genérica, sin casos por norma)
+const VACIAS_ID = new Set("para como entre sobre desde hasta cada este esta estos estas dicha dicho cual cuales mismo misma segun durante otros otras".split(" "));
+const palabrasDe = (t) => [...new Set(sinTildes(t).match(/[a-z]{4,}/g) || [])].filter((w) => !VACIAS_ID.has(w));
+const esFecha = (t) => /^(ene|feb|mar|abr|may|jun|jul|ago|set|sep|oct|nov|dic)[a-z]*\.?\s*(?:\/|-|de)?\s*(?:19|20)?\d{2}$/.test(sinTildes(t.trim()));
+function identidadFila(linea, celdas, anclas) {
+  const art = anclas.find((x) => x.tipo === "articulo"), cod = anclas.find((x) => x.tipo === "codigo" || x.tipo === "intervalo");
+  const cs = celdas.length ? celdas : [linea.trim()], ult = cs.at(-1);
+  const valor = cs.length > 1 && (esFecha(ult) || ult.length <= 20 && !anclas.some((x) => x.re.test(sinTildes(ult)) && x.tipo !== "fecha")) ? ult : null;
+  const resto = cs.filter((c) => c !== valor && !(cod && cod.re.test(sinTildes(c)) && c.length <= 40 && cs.length > 1));
+  const m = (resto[0] || "").match(/^\s*((?:\d+\.)*\d+)\.?\s*(?=[A-Za-zÁÉÍÓÚÑáéíóúñ])(.*)$/);
+  const punto = art ? { tipo: "articulo", texto: art.texto.replace(/\D/g, "") } : m ? { tipo: "numeracion", texto: m[1] }
+    : cod && (!resto.length || cs.length === 1) ? { tipo: "codigo", texto: cod.texto } : null;
+  const descripcion = art ? "" : (m ? m[2] : resto.join(" ")).replace(/[.;:]+$/, "").trim().slice(0, 200);
+  return { punto, descripcion, valor };
+}
 const SUPERIOR = /^\s*(SUBGRUPO|SGT|GRUPO|CAP[IÍ]TULO|T[IÍ]TULO|ANEXO|AP[EÉ]NDICE|LISTA|PARTE|SECCI[OÓ]N|REUNI[OÓ]N)/i;
 function evidenciaLiteral(texto, bloques, anclas, palabras, max = 12) {
   if (!anclas.length) return [];
@@ -347,7 +380,7 @@ function evidenciaLiteral(texto, bloques, anclas, palabras, max = 12) {
     hallados.push({ i, a, fuerte: a.some((x) => x.fuerte), rel: palabras.filter((w) => cerca.includes(w)).length });
   }
   const conRel = hallados.some((h) => !h.fuerte && h.rel > 0);
-  const elegidos = hallados.filter((h) => h.fuerte || !conRel || h.rel > 0).slice(0, max);
+  const relevantes = hallados.filter((h) => h.fuerte || !conRel || h.rel > 0), elegidos = relevantes.slice(0, max);
   return elegidos.map((h, k) => {
     const i = h.i; let enc = "", sup = null, tab = "";
     for (let j = i - 1; j >= Math.max(0, i - 400) && (!enc || !sup); j--) {   // encabezado superior: hasta 150 líneas atrás
@@ -363,11 +396,115 @@ function evidenciaLiteral(texto, bloques, anclas, palabras, max = 12) {
     const art = h.a.find((x) => x.tipo === "articulo");
     let clave = art ? art.texto.replace(/\D/g, "") : celdas.length > 1 ? celdas.at(-1) : h.a[0].texto;
     if (clave.length > 30) clave = clave.slice(0, 30).replace(/\s+\S*$/, "");          // corte en palabra completa
-    return { id: "E" + (k + 1), linea: i + 1, ini: offs[i], fin: offs[i] + lineas[i].length,
+    // Identidad de la fila: punto (numeración, artículo o código), descripción y valor. Dos filas con la misma fecha son distintas.
+    const ident = identidadFila(lineas[i], celdas, h.a);
+    return { id: "E" + (k + 1), linea: i + 1, ini: offs[i], fin: offs[i] + lineas[i].length, ...ident,
+      de_total: relevantes.length, mostradas: elegidos.length, recortada: lineas[i].length > 400,
+      atribucion: !sup ? "sin encabezado superior" : sup.lineas_antes <= 60 ? "inmediata" : "no acreditada",   // heurística: <= 60 líneas
       bloque: bloques.findIndex((b) => b.ini <= offs[i] && b.fin >= offs[i]), coincide: h.a.map((x) => x.tipo + ": " + x.texto),
       exacta: h.fuerte, encabezado: enc, superior: sup, tabla: tab, texto: lineas[i].slice(0, 400), clave: clave.slice(0, 60),
       contexto: lineas.slice(desde, hasta + 1).map((l, j) => (desde + j === i ? "> " : "  ") + l.slice(0, 300)).join("\n").slice(0, 1600) };
   });
+}
+
+// ===== Verificación de la respuesta contra la evidencia (dictamen 1A.2, segunda revisión, puntos 2 y 3) =====
+// Una fila cuenta como mencionada solo si un MISMO segmento (frase, línea o viñeta) trae su valor y su punto (o su descripción
+// distintiva); una fecha suelta no acredita ninguna fila. También detecta contradicciones antes de entregar.
+const segmentosDe = (t) => t.replace(/\*\*|__|`/g, "").replace(/\b(Dec|Res|Dir|Art|art|arts|Arts|inc|párr|párrs|N[º°o]?|Sr|Sra|Dr|Dra|Cap|cap)\.\s+/g, "$1.§")
+  .split(/\n+|(?<!(?:^|[^0-9])\d{1,3}\.)(?<=[.!?;])\s+(?=[A-ZÁÉÍÓÚÑ¿¡«"“(\-•*])/).map((x) => x.replace(/§/g, " ").trim()).filter(Boolean);
+const mesRe = (t) => { const m = sinTildes(t).match(/^(ene|feb|mar|abr|may|jun|jul|ago|set|sep|oct|nov|dic)[a-z]*\.?\s*(?:\/|-|de)?\s*(?:19|20)?(\d{2})$/);
+  return m ? `(^|[^a-z])(?:${MESES.find((x) => x[0] === m[1])[1]})\\.?\\s*(?:\\/|-|de)?\\s*(?:19|20)?${m[2]}(?![0-9])` : null; };
+const FECHAS_RE = /(^|[^a-z])(ene|feb|mar|abr|may|jun|jul|ago|set|sep|sept|oct|nov|dic)[a-z]*\.?\s*(?:\/|-|de)?\s*(?:19|20)?(\d{2})(?![0-9])/g;
+const numDe = (codigo) => (codigo.match(/\d{1,3}\/\d{2,4}/) || [""])[0];
+function reglasFila(e, todas) {
+  const p = e.punto, pr = !p ? null : p.tipo === "articulo" ? new RegExp(`art(?:iculo|\\.|s\\.)?\\s*(?:n[º°o.]*\\s*)?${p.texto}(?![0-9])`)
+    : new RegExp(`(^|[^0-9.])${escRe(sinTildes(p.texto))}(?![0-9]|\\.[0-9])`);
+  const vr = e.valor ? new RegExp(mesRe(e.valor) || `(^|[^0-9a-z])${escRe(sinTildes(e.valor)).replace(/\s+/g, "\\s+")}(?![0-9a-z])`) : null;
+  const pal = palabrasDe(e.descripcion), otras = new Set(todas.filter((x) => x !== e).flatMap((x) => palabrasDe(x.descripcion)));
+  const unicas = pal.filter((w) => !otras.has(w));
+  const desc = (s) => pal.length > 0 && pal.filter((w) => s.includes(w)).length >= Math.ceil(pal.length * 0.6) && (!unicas.length || unicas.some((w) => s.includes(w)));
+  return { pr, vr, desc, pal };
+}
+function filaEn(e, s, todas) {
+  const { pr, vr, desc, pal } = reglasFila(e, todas);
+  const tieneP = pr ? pr.test(s) : false;
+  if (vr) return vr.test(s) && (tieneP || desc(s));
+  if (pr && pal.length) return tieneP && desc(s);
+  if (pr) return tieneP;
+  return desc(s);
+}
+const HEDGE = /mas cercano|lineas antes|no (?:es |hay |queda |aparece )?(?:un )?(?:encabezado )?(?:explicit|inmediat)|cautela|no se puede atribuir|no acredit|no precisa|sin encabezado/;
+const NEGA = /\bno (?:contiene|aparece|figura|consta|existe|hay|se (?:encontr|encuentra|menciona|registra))(?! (?:una|un) unic| solo| solamente| una sola)|\bfalta\b|\bausente\b/;
+const ANAFORA = /\b(?:la misma fila|esa fila|esta fila|la misma frase|la misma linea|otra vez|tambien aparece|aparece tambien)\b/;
+function verificarRespuesta(texto, { evidencia = [], cands = [], T = [], noAcreditadas = [], nombradas = [] } = {}) {
+  const segs = segmentosDe(texto).map((x) => ({ o: x, n: sinTildes(x) })), todoN = sinTildes(texto), problemas = [];
+  const menc = {};
+  for (const e of evidencia) {
+    const num = numDe(e.codigo);
+    let ok = false, otra = null;
+    const { pr: prE, desc: descE } = reglasFila(e, evidencia);
+    for (const [k, s] of segs.entries()) {
+      // la misma fila nombrada por referencia («la misma fila con Dic/93») cuenta si uno de los 3 segmentos anteriores la identifica
+      const anafora = e.valor && ANAFORA.test(s.n) && reglasFila(e, evidencia).vr.test(s.n) &&
+        segs.slice(Math.max(0, k - 3), k).some((x) => (prE && prE.test(x.n)) || descE(x.n));
+      if (!filaEn(e, s.n, evidencia) && !anafora) continue;
+      const corchetes = [...s.n.matchAll(/\[([^\]]*)\]/g)].map((m) => m[1]);
+      if (corchetes.length && !corchetes.some((c) => c.includes(num)) && corchetes.some((c) => /\d{1,3}\/\d{2}/.test(c))) {
+        otra = otra || { tipo: "atribuida a otra norma", id: e.id, segmento: s.o.slice(0, 300) }; continue; }
+      if (!todoN.includes(num)) continue;
+      ok = true;
+      if (e.atribucion === "no acreditada" && e.superior) {
+        const n = (e.superior.texto.match(/n[º°o.]*\s*(\d+)/i) || [])[1];
+        if (n && new RegExp(`(?:sgt|subgrupo(?: de trabajo)?)\\s*(?:n[º°o.]*\\s*)?${n}(?![0-9])`).test(s.n) && !HEDGE.test(s.n))
+          problemas.push({ tipo: "atribución no acreditada", id: e.id, detalle: `ubica la fila bajo «${e.superior.texto}» (${e.superior.lineas_antes} líneas antes, sin encabezado inmediato)`, segmento: s.o.slice(0, 300) });
+      }
+    }
+    menc[e.id] = ok;
+    if (!ok && otra) problemas.push(otra);
+    if (e.exacta && !ok) for (const s of segs) {                // negación de una fila que el texto sí contiene
+      const { pr, desc } = reglasFila(e, evidencia);
+      if ((pr ? pr.test(s.n) : true) && desc(s.n) && NEGA.test(s.n) && !evidencia.some((x) => filaEn(x, s.n, evidencia)))
+        { problemas.push({ tipo: "posible contradicción", id: e.id, detalle: `niega una fila que la norma contiene: «${e.texto.trim().slice(0, 160)}»`, segmento: s.o.slice(0, 300) }); break; }
+    }
+  }
+  for (const na of noAcreditadas) for (const s of segs) {        // coincidencias que solo están en las notas
+    const vr = new RegExp(mesRe(na.valor) || escRe(sinTildes(na.valor)));
+    if (vr.test(s.n) && (s.n.includes(na.frase) || /\b(?:esa|esta|la misma|dicha) fila\b/.test(s.n)) && !evidencia.some((x) => filaEn(x, s.n, evidencia)))
+      { problemas.push({ tipo: "coincidencia no acreditada", detalle: `presenta «${na.frase}» con ${na.valor}, que no está en el texto completo de la norma`, segmento: s.o.slice(0, 300) }); break; }
+  }
+  for (const s of segs) {
+    for (const c of s.n.matchAll(/\[([^\]]*)\]/g)) if (/esquema|\bnotas?\b|agente|enlazador|cobertura/.test(c[1]))
+      problemas.push({ tipo: "cita interna como fuente", detalle: `[${c[1].slice(0, 80)}]`, segmento: s.o.slice(0, 300) });
+    if (/\bno (?:esta|estan|se encuentra|se encuentran|figura|figuran) cargad/.test(s.n)) {
+      const nums = [...new Set([...s.n.matchAll(/(\d{1,3}\/\d{2})(?![0-9])/g)].map((m) => m[1]))];
+      const refs = nums.length ? nums.map((n) => cands.find((c) => numDe(c.codigo) === n) || { codigo: n }) : cands.filter((c) => nombradas.includes(c.codigo));
+      for (const c of refs) if (!c.aviso) problemas.push({ tipo: "«no cargado» sin ausencia documental", codigo: c.codigo, detalle: estadoNorma(c, T), segmento: s.o.slice(0, 300) });
+    }
+    if (/\b(?:fue|fueron|queda|quedo|quedaron|esta|estan) (?:derogad|sustituid|reemplazad)|\b(?:las|la|los|lo) sustituyen?\b|\bderogo\b/.test(s.n))
+      problemas.push({ tipo: "derogación o sustitución afirmada como efecto", detalle: "separar la cláusula (lo que dispone la norma posterior) del efecto verificado", segmento: s.o.slice(0, 300) });
+  }
+  return { mencionadas: menc, problemas };
+}
+function estadoNorma(c, T) {
+  const t = T.find((x) => x.codigo === c.codigo);
+  if (!c.ruta) return `${c.codigo}: no estaba entre las normas buscadas en esta consulta (eso no indica que falte en el repositorio)`;
+  if (!t || !t.descargada) return `${c.codigo}: está en el repositorio y en el índice (${c.ruta}), pero no se descargó en esta consulta`;
+  return `${c.codigo}: está en el repositorio y en el índice; se descargó (versión ${t.version_leida}) y se leyó ${t.estado === "completa" ? "completa" : `en parte (${t.cobertura} %)`}`;
+}
+// Coincidencias de una frase citada que las notas presentan con un valor que no está en el texto completo de la norma
+function noAcreditadasDe(notas, evidencia, anclas) {
+  const out = [];
+  for (const a of anclas.filter((x) => x.tipo === "frase")) {
+    const filas = evidencia.filter((e) => e.coincide.some((c) => c === "frase: " + a.texto));
+    if (!filas.length || filas[0].de_total > filas[0].mostradas) continue;          // solo si la lista es completa
+    const valores = filas.map((e) => e.valor).filter(Boolean).map((v) => new RegExp(mesRe(v) || escRe(sinTildes(v))));
+    for (const s of segmentosDe(notas).map(sinTildes)) {
+      if (!a.re.test(s)) continue;
+      for (const m of s.matchAll(FECHAS_RE)) { const v = m[0].replace(/^[^a-z]/, "").trim();
+        if (!valores.some((r) => r.test(" " + v)) && !out.some((x) => x.valor === v)) out.push({ frase: a.texto, valor: v }); }
+    }
+  }
+  return out;
 }
 
 async function traerNorma(ruta, version, sub = { n: 0, max: Infinity }) {
@@ -393,20 +530,25 @@ async function traerNorma(ruta, version, sub = { n: 0, max: Infinity }) {
 const TIPOS = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", json: "application/json; charset=utf-8",
   css: "text/css; charset=utf-8", svg: "image/svg+xml", png: "image/png", csv: "text/csv; charset=utf-8", txt: "text/plain; charset=utf-8" };
 // Puerta de la versión de prueba (dictamen 1A.2): sin clave no responde nada, y hay un tope diario de consultas a la IA.
-// La clave (secreto PRUEBA_TOKEN) se usa una vez en /prueba/entrar?t=… y queda en una cookie HttpOnly de esta dirección.
+// La clave (secreto PRUEBA_TOKEN) se escribe una vez en el formulario de /prueba/entrar (POST, nunca en la dirección) y queda en una
+// cookie HttpOnly de esta dirección.
 async function puertaPrueba(request, env) {
   const url = new URL(request.url);
   if (!env.PRUEBA_TOKEN || env.PRUEBA_TOKEN.length < 24 || !env.PRUEBA_KV) return new Response("Prueba sin protección configurada.", { status: 403 });
   const igual = async (a) => { const e = new TextEncoder(), x = await crypto.subtle.digest("SHA-256", e.encode(a || "")), y = await crypto.subtle.digest("SHA-256", e.encode(env.PRUEBA_TOKEN));
     return crypto.subtle.timingSafeEqual ? crypto.subtle.timingSafeEqual(x, y) : new Uint8Array(x).every((b, i) => b === new Uint8Array(y)[i]); };
   if (url.pathname === "/prueba/entrar") {
-    if (!(await igual(url.searchParams.get("t")))) return new Response("No.", { status: 403 });
-    // Página intermedia (no 302): si se llega desde un enlace de otro sitio, una cookie SameSite=Strict no viaja en la redirección
-    const resto = new URLSearchParams(url.search); resto.delete("t");                 // pasa ?desde= y ?pausa= al corredor (sin la clave)
+    // La clave nunca va en la dirección: se escribe en un formulario (POST). La define la dueña como secreto PRUEBA_TOKEN.
+    const resto = new URLSearchParams(url.search);
     const destino = "/prueba/pruebas/lectura/cloudflare/correr.html" + (resto.toString() ? "?" + resto.toString().replace(/[^A-Za-z0-9=&_-]/g, "") : "");
-    return new Response(`<!doctype html><meta charset="utf-8"><script>location.replace(${JSON.stringify(destino)})</script>Entrando…`,
-      { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store",
-      "Set-Cookie": `prueba=${env.PRUEBA_TOKEN}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=14400` } });
+    const html = (cuerpo, estado = 200, extra = {}) => new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Prueba</title>${cuerpo}`,
+      { status: estado, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Frame-Options": "DENY", ...extra } });
+    if (request.method === "GET") return html(`<form method="post" style="font:16px system-ui;margin:2em"><p>Clave de la prueba:</p><input type="password" name="t" autocomplete="off" required style="font-size:16px"> <button>Entrar</button></form>`);
+    if (request.method !== "POST") return new Response("No.", { status: 405 });
+    const t = new URLSearchParams(await request.text().catch(() => "")).get("t");
+    if (!(await igual(t))) return html("<p>No.</p>", 403);
+    return html(`<script>location.replace(${JSON.stringify(destino)})</script>Entrando…`, 200,
+      { "Set-Cookie": `prueba=${env.PRUEBA_TOKEN}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=14400` });
   }
   const cookie = (request.headers.get("Cookie") || "").match(/(?:^|;\s*)prueba=([^;]+)/);
   if (!cookie || !(await igual(cookie[1]))) return new Response("No.", { status: 403 });
@@ -499,6 +641,7 @@ export default {
     for (const c of (Array.isArray(d.candidatos) ? d.candidatos : []).slice(0, 160)) {
       const x = { codigo: corto(c.codigo, 40), titulo: corto(c.titulo, 300), anio: corto(c.anio, 4), ruta: corto(c.ruta, 200),
         vigencia: corto(c.vigencia, 20), de: corto(c.de, 40), rel: corto(c.rel, 20), tipo: corto(c.tipo, 5),
+        puntaje: Number.isFinite(c.puntaje) ? Math.max(0, Math.min(1e6, c.puntaje)) : undefined,
         rels: corto(c.rels, 600), version: corto(c.version, 16), aviso: corto(c.aviso, 400), nombrada: !!c.nombrada,
         fuera: c.fuera === null ? null : (Array.isArray(c.fuera) ? c.fuera : []).slice(0, 8).filter((f) => Array.isArray(f)).map((f) => [corto(f[0], 200), corto(f[1], 20), corto(f[2], 3), +f[3] || 0]),
         pasajes: (Array.isArray(c.pasajes) ? c.pasajes : []).slice(0, 12).filter((p) => Array.isArray(p) && p.length === 2).map(([a, b]) => [+a || 0, +b || 0]) };
@@ -511,6 +654,8 @@ export default {
     const anclas = anclasDe(pregunta, propios);
     const palabrasQ = terminosDe([pregunta]).filter((w) => !/\d/.test(w));
     const evidencia = [];          // coincidencias literales en las normas nombradas
+    const t0 = Date.now(), tiempos = {};                         // tiempo por etapa (reloj de pared; en Workers avanza con la red)
+    const medir = (k, desde) => { tiempos[k] = (tiempos[k] || 0) + Date.now() - desde; };
     const exhaustiva = EXHAUSTIVA.test(pregunta);
     const indiceIncompleto = d.indice_incompleto === true;      // la página todavía no tenía el final de las normas largas
     const peso = { deroga: 0, modifica: 1, prorroga: 2, reglamenta: 3 };
@@ -525,8 +670,8 @@ export default {
     let lecturaCompleta = 0, llamadas = 0, exhaustivaIncompleta = false;
     // Pedidos externos de la consulta (límite de Cloudflare): UN contador compartido hasta el final, con tope por etapa
     const LIM = Number(env.MAX_SUBPEDIDOS) || 50;
-    const sub = { n: 0, max: LIM, etapas: { descargas: 0, reintentos_descarga: 0, lectura: 0, enlazar: 0, responder: 0 },
-      fallidos: { lectura: 0, enlazar: 0, responder: 0 } };
+    const sub = { n: 0, max: LIM, etapas: { descargas: 0, reintentos_descarga: 0, lectura: 0, enlazar: 0, responder: 0, revision: 0 },
+      fallidos: { lectura: 0, enlazar: 0, responder: 0, revision: 0 } };
     const vista = (etapa, max) => ({ get n() { return sub.n; }, set n(v) { sub.etapas[etapa] += v - sub.n; sub.n = v; }, max,
       falla() { sub.fallidos[etapa] = (sub.fallidos[etapa] || 0) + 1; } });
     // Memoria (128 MB por consulta): como mucho 6 normas descargadas a la vez; de cada una se guardan solo los bloques elegidos
@@ -541,7 +686,14 @@ export default {
     const porGrupo = {};
     for (const c of cands) (porGrupo[GRUPO_DE[cands.find((x) => x.codigo === c.de)?.tipo || c.tipo] || "dec"] ??= []).push(c);
     const aDescargar = new Set(cands.filter((c) => c.nombrada).slice(0, maxDescargas).map((c) => c.ruta));
-    for (let i = 0; aDescargar.size < maxDescargas; i++) {
+    const conPuntaje = cands.some((c) => typeof c.puntaje === "number" && c.puntaje > 0);
+    if (conPuntaje) {
+      // Página nueva: 3 por grupo garantizadas (en orden del buscador) y el resto por puntaje de búsqueda, comparable entre tipos.
+      // Las normas de la familia (que modifican o derogan a una candidata) heredan el puntaje de esa candidata.
+      for (const l of Object.values(porGrupo)) for (const c of l.slice(0, 3)) if (aDescargar.size < maxDescargas) aDescargar.add(c.ruta);
+      const pj = (c) => c.puntaje ?? (cands.find((x) => x.codigo === c.de)?.puntaje || 0) * 0.9;
+      for (const c of cands.slice().sort((a, b) => pj(b) - pj(a))) if (aDescargar.size < maxDescargas) aDescargar.add(c.ruta);
+    } else for (let i = 0; aDescargar.size < maxDescargas; i++) {
       const fila = Object.values(porGrupo).map((l) => l[i]).filter(Boolean);
       if (!fila.length) break;
       for (const c of fila) if (aDescargar.size < maxDescargas) aDescargar.add(c.ruta);
@@ -645,7 +797,7 @@ export default {
       for (const c of citadas) traza[c.ruta].citada = true;
       return { grupo: g, normas: citadas, leidas: leidas.length, notas, modelo: modelos[0] };
     };
-    const todos = await Promise.all(grupos.map(agente));
+    const todos = await Promise.all(grupos.map(agente)); medir("descarga_y_lectura", t0);
     const fallidos = todos.filter((a) => a && a.error).map((a) => NOMBRE_GRUPO[a.grupo]);
     const lectores = todos.filter((a) => a && !a.error && a.notas.trim());
     // Cifras por archivo (rangos únicos del texto original) y resumen: las mismas cifras van a la página y al agente
@@ -674,7 +826,7 @@ export default {
       evidencia_literal: evidencia.length };
     // Cierre de la traza: pedidos contados hasta el final (descargas, reintentos, lectura, enlazador y respuesta)
     const cerrarTraza = () => Object.assign(resumen, { pedidos: sub.n, pedidos_por_etapa: { ...sub.etapas }, intentos_fallidos: { ...sub.fallidos },
-      limite_pedidos: LIM, entorno: env.PRUEBA === "1" ? "prueba" : "produccion" });
+      limite_pedidos: LIM, entorno: env.PRUEBA === "1" ? "prueba" : "produccion", tiempos_ms: { ...tiempos, total: Date.now() - t0 } });
     const fueraTxt = (c) => c.fuera.map((f) => `${f[1]} ${f[2]}, ${f[3].toLocaleString("es")} caracteres`).join("; ");
     const lineaResumen = `Normas candidatas: ${resumen.candidatas}; leídas completas: ${resumen.completas}; leídas en parte: ${resumen.parciales}; sin leer: ${resumen.sin_leer}; con versión no verificada: ${resumen.no_verificadas}.`;
     const cobertura = [
@@ -688,14 +840,23 @@ export default {
       ...cands.filter((c) => c.fuera && c.fuera.length && (c.nombrada || traza[c.ruta].proc.size)).map((c) =>
         `- ${c.codigo} tiene ${c.fuera.length} archivo(s) FUERA DEL ÍNDICE que no se leyeron (${fueraTxt(c)}): la respuesta puede no cubrir ese contenido; no la presentes como completa ni exhaustiva.`),
       ...cands.filter((c) => c.nombrada && c.fuera === null).map((c) => `- No se pudo comprobar si ${c.codigo} tiene anexos fuera del índice.`),
+      "ESTADO DE LAS NORMAS NO DESCARGADAS (están en el repositorio y en el índice; no se leyeron en esta consulta, no faltan):",
+      ...cands.filter((c) => !traza[c.ruta].descargada).slice(0, 15).map((c) => `- ${c.codigo}: no se descargó en esta consulta (${traza[c.ruta].error || "límite de pedidos"}).`),
     ].join("\n");
     // Evidencia literal: texto copiado de la norma, con ubicación; va al enlazador y a la respuesta aunque las notas la pierdan
     for (const e of evidencia) { const t = traza[e.ruta]; Object.assign(e, { en_seleccion: t.sel.has(e.bloque), enviado: t.env.has(e.bloque), procesado: t.proc.has(e.bloque) }); }
-    const evidenciaTxt = evidencia.length ? "\n\nEVIDENCIA LITERAL (todas las coincidencias de lo citado en la pregunta, copiadas del texto completo de la norma):\n" +
-      evidencia.map((e) => `[${e.id}] ${e.codigo} · caracteres ${e.ini}–${e.fin} · coincide ${e.coincide.join(", ")} (${e.exacta ? "exacta" : "parcial o más general"})` +
+    const notasLect = lectores.map((a) => a.notas).join("\n");
+    const noAcreditadas = noAcreditadasDe(notasLect, evidencia, anclas);
+    const limitadas = [...new Map(evidencia.filter((e) => e.de_total > e.mostradas).map((e) => [e.codigo, e])).values()];
+    const evidenciaTxt = evidencia.length ? "\n\nEVIDENCIA LITERAL (coincidencias de lo citado en la pregunta, copiadas del texto completo de la norma; " +
+      (limitadas.length ? `LIMITADA: ${limitadas.map((e) => `${e.codigo} tiene ${e.de_total} y se muestran ${e.mostradas}`).join("; ")}; decilo` : "LISTA COMPLETA: se recorrió todo el texto") + "):\n" +
+      evidencia.map((e) => `[${e.id}] ${e.codigo} · versión ${e.version} · caracteres ${e.ini}–${e.fin} · coincide ${e.coincide.join(", ")} (${e.exacta ? "exacta" : "parcial o más general"})` +
+        (e.punto ? ` · punto: ${e.punto.texto}` : "") + (e.valor ? ` · valor: ${e.valor}` : "") +
         (e.encabezado ? ` · encabezado anterior: «${e.encabezado}»` : "") +
-        (e.superior ? ` · encabezado superior más cercano: «${e.superior.texto}» (${e.superior.lineas_antes} líneas antes)` : " · sin encabezado superior explícito") +
-        (e.tabla ? ` · encabezado de la tabla: «${e.tabla}»` : "") + `\n${e.contexto}`).join("\n\n") : "";
+        (e.superior ? ` · encabezado superior más cercano: «${e.superior.texto}» (${e.superior.lineas_antes} líneas antes${e.atribucion === "no acreditada" ? "; atribución no acreditada: no hay encabezado inmediato" : ""})` : " · sin encabezado superior explícito") +
+        (e.tabla ? ` · encabezado de la tabla: «${e.tabla}»` : "") + (e.recortada ? " · FILA RECORTADA a 400 caracteres" : "") + `\n${e.contexto}`).join("\n\n") +
+      (noAcreditadas.length ? "\nNO ACREDITADAS (las notas las mencionan, pero no están en el texto completo de la norma; no las presentes como coincidencias): " +
+        noAcreditadas.map((x) => `«${x.frase}» con ${x.valor}`).join("; ") : "") : "";
     // Registro técnico (sin la pregunta): para revisar en los logs de Cloudflare
     console.log(JSON.stringify({ traza: resumen, errores: [...new Set(T.flatMap((t) => [t.error, ...t.motivos]).filter(Boolean))], saltadas: [...new Set(saltadas)] }));
     if (!lectores.length) cerrarTraza();
@@ -718,27 +879,52 @@ export default {
     // Agente enlazador: notas + mapa de relaciones de las normas leídas (pedidos: hasta el penúltimo libre)
     const subEnlace = vista("enlazar", LIM - 1);
     const mapa = lectores.flatMap((a) => a.normas).map((c) => c.rels ? `${c.codigo}: ${c.rels}` : "").filter(Boolean).join("\n") || "(sin relaciones registradas)";
+    const t1 = Date.now();
     const en = await cadena(env, ENLAZAR, () => `PREGUNTA: ${pregunta}\n\nNOTAS:\n${notas}\n\nMAPA DE RELACIONES:\n${mapa}`,
       { maxTok: 900, segundos: 60, pensar: "low", sub: subEnlace });
     saltadas.push(...(en.errores || []));
+    medir("enlazar", t1);
     const esquema = en.error ? "(el enlazador no respondió; conectá vos las notas)" : en.texto;
 
     // Agente que responde
+    const t2 = Date.now();
     const r = await cadena(env, RESPONDER, () => `PREGUNTA: ${pregunta}\n\nNOTAS DE LOS AGENTES LECTORES:\n${notas}\n\nESQUEMA DEL ENLAZADOR:\n${esquema}`,
       { maxTok: 1800, segundos: 90, pensar: "high", sub: vista("responder", LIM) });
+    medir("responder", t2);
+    if (r.error) { cerrarTraza(); return resp({ error: "Las IA están saturadas en este momento. Probá en un rato; mientras, revisá las normas de abajo.",
+      usadas, saltadas: saltadas.concat(r.errores || []), traza: resumen, normas: T, evidencia }, 502); }
+    // Verificación antes de entregar: cada fila por su identidad (norma, punto, valor), contradicciones, atribuciones, citas internas,
+    // «no cargado» sin faltante y derogaciones afirmadas. Si hay problemas, una sola revisión del borrador; lo que quede se avisa.
+    const ctxV = { evidencia, cands, T, noAcreditadas, nombradas: cands.filter((c) => c.nombrada).map((c) => c.codigo) };
+    const enNotas = verificarRespuesta(notasLect, { evidencia }).mencionadas;
+    const v1 = verificarRespuesta(r.texto, ctxV);
+    let final = r.texto, v2 = v1, revision = { problemas_borrador: v1.problemas, revisada: false };
+    if (v1.problemas.length && sub.n < LIM) {
+      const t3 = Date.now();
+      const rv = await cadena(env, RESPONDER, () => `PREGUNTA: ${pregunta}\n\nNOTAS DE LOS AGENTES LECTORES:\n${notas}\n\nESQUEMA DEL ENLAZADOR:\n${esquema}` +
+        `\n\nBORRADOR ANTERIOR:\n${r.texto}\n\nREVISIÓN OBLIGATORIA: la verificación automática encontró estos problemas en el borrador:\n` +
+        v1.problemas.map((x) => `- ${x.tipo}${x.detalle ? ": " + x.detalle : ""} (en: «${x.segmento}»)`).join("\n") +
+        "\nReescribí la respuesta completa corrigiéndolos, con las mismas reglas. No agregues datos que no estén en las notas o la evidencia.",
+        { maxTok: 1800, segundos: 90, pensar: "high", sub: vista("revision", LIM) });
+      medir("revision", t3);
+      if (!rv.error) { final = rv.texto; v2 = verificarRespuesta(final, ctxV); revision = { ...revision, revisada: true, modelo: rv.modelo }; }
+      else revision.error = "la revisión no respondió";
+      saltadas.push(...(rv.errores || []));
+    }
+    revision.problemas_final = v2.problemas;
     cerrarTraza();
-    if (r.error) return resp({ error: "Las IA están saturadas en este momento. Probá en un rato; mientras, revisá las normas de abajo.",
-      usadas, saltadas: saltadas.concat(r.errores || []), traza: resumen, normas: T, evidencia }, 502);
-    // Comprobación final: cada coincidencia literal debe estar en la respuesta; si falta, se agrega tal como está en la norma
-    const respN = sinTildes(r.texto), notasN = sinTildes(lectores.map((a) => a.notas).join("\n"));
     const omitidas = [];
     for (const e of evidencia) {
-      const k = new RegExp(`(^|[^0-9a-z])${escRe(sinTildes(e.clave)).replace(/\s+/g, "\\s+")}(?![0-9a-z])`);
-      e.en_notas = k.test(notasN); e.en_respuesta = k.test(respN); if (!e.en_respuesta) omitidas.push(e);
+      e.en_notas = !!enNotas[e.id]; e.en_respuesta_original = !!v1.mencionadas[e.id]; e.en_respuesta_final = !!v2.mencionadas[e.id];
+      e.agregada = !e.en_respuesta_final; e.en_respuesta = e.en_respuesta_final;
+      if (e.agregada) omitidas.push(e);
     }
-    let texto = r.texto;
-    if (omitidas.length) texto += "\n\nCoincidencias literales que la respuesta no menciona (texto de la norma, sin interpretar):\n" +
-      omitidas.map((e) => `• ${e.codigo}, caracteres ${e.ini}–${e.fin}${e.superior ? `, bajo «${e.superior.texto}» (${e.superior.lineas_antes} líneas antes)` : ""}${e.encabezado ? `, «${e.encabezado}»` : ""}: «${e.texto.trim()}»`).join("\n");
+    let texto = final;
+    if (omitidas.length) texto += "\n\nCoincidencias literales que la respuesta no menciona (agregadas por la verificación; texto de la norma, sin interpretar):\n" +
+      omitidas.map((e) => `• ${e.codigo}, caracteres ${e.ini}–${e.fin}${e.superior ? `, ${e.atribucion === "no acreditada" ? "encabezado superior más cercano, sin encabezado inmediato:" : "bajo"} «${e.superior.texto}» (${e.superior.lineas_antes} líneas antes)` : ""}${e.encabezado ? `, «${e.encabezado}»` : ""}: «${e.texto.trim()}»${e.recortada ? " (fila recortada)" : ""}`).join("\n");
+    if (limitadas.length) texto += "\n\nNota: " + limitadas.map((e) => `lo citado aparece ${e.de_total} veces en ${e.codigo}; se verificaron ${e.mostradas}`).join("; ") + ".";
+    if (v2.problemas.length) texto += "\n\nAdvertencias de la verificación automática (revisar):\n" + [...new Set(v2.problemas.map((x) =>
+      `• ${x.tipo}${x.detalle ? ": " + x.detalle : ""}${x.codigo && x.tipo.startsWith("«no cargado»") ? "" : ""}`))].join("\n");
     let total = null, quedan = null;
     if (env.CONTADOR) {
       total = (Number(await env.CONTADOR.get("respondidas")) || 0) + 1;
@@ -748,8 +934,9 @@ export default {
     }
     return resp({ total, cupo, quedan, respuesta: texto, usadas, modelo: r.modelo, saltadas: [...new Set(saltadas.concat(r.errores || []))],
       agentes: lectores.map((a) => ({ grupo: NOMBRE_GRUPO[a.grupo], leidas: a.leidas, normas: a.normas.map((c) => c.codigo), modelo: a.modelo })),
-      enlazador: en.modelo || null, no_verificadas: noVerificadas, traza: resumen, normas: T,
+      enlazador: en.modelo || null, no_verificadas: noVerificadas, traza: resumen, revision,
+      normas: T.map((t) => ({ ...t, citada_lector: t.citada, citada_final: new RegExp(`(^|[^0-9])${escRe(numDe(t.codigo))}(?![0-9])`).test(final) && sinTildes(final).includes(sinTildes(t.codigo.split(" ")[0])) })),
       evidencia: evidencia.map(({ contexto, ...e }) => e) });
   },
-  _pruebas: { normalizar, bloquesDe, seleccionar, empacar, terminosDe, presupuestoDe, sha12, anclasDe, evidenciaLiteral },
+  _pruebas: { normalizar, bloquesDe, seleccionar, empacar, terminosDe, presupuestoDe, sha12, anclasDe, evidenciaLiteral, verificarRespuesta, noAcreditadasDe },
 };

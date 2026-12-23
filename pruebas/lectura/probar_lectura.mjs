@@ -37,6 +37,21 @@ const idx = new Map(NORMAS.map((x, i) => [x[0], i]));
 const rutaDe = (u) => u.replace(/^https:\/\/github\.com\/silvia-mov\/normativa-mercosur\/blob\/main\//, "");
 
 // candidatos como la página: búsquedas -> normas + pasajes; la norma nombrada va primera
+function candidatosPagina(pregunta, nombrada, busquedas) {
+  const PAS = new Map(), PUN = new Map(), tipoDe = (n) => NORMAS[n][4];
+  const lista = (tipo) => { const ls = [pregunta, ...busquedas].map((q) => { let rs = buscador.search(q, { combineWith: "AND", fuzzy: 0.1, filter: (r) => tipoDe(FRAG[r.id][0]) === tipo });
+      if (rs.length < 5) rs = rs.concat(buscador.search(q, { filter: (r) => tipoDe(FRAG[r.id][0]) === tipo }));
+      const v = [], mejor = new Set();
+      for (const r of rs) { const [n, , a, b] = FRAG[r.id]; if (!mejor.has(n)) { mejor.add(n); PUN.set(n, (PUN.get(n) || 0) + r.score); }
+        const p = PAS.get(n) || []; if (p.length < 12 && !p.some((x) => x[0] === a)) p.push([a, b]); PAS.set(n, p); if (!v.includes(n)) v.push(n); if (v.length >= 25) break; }
+      return v; });
+    const out = []; for (let i = 0; i < 25 && out.length < 25; i++) for (const l of ls) { if (l[i] != null && !out.includes(l[i])) out.push(l[i]); if (out.length >= 25) break; }
+    return out; };
+  const ns = [...new Set([...(nombrada ? [idx.get(nombrada)] : []), ...["dec", "res", "dir", "tpr"].flatMap(lista)])];
+  return ns.map((n) => { const [codigo, titulo, anio, url, tipo, vigencia, version, , aviso] = NORMAS[n];
+    return { codigo, titulo, anio, ruta: rutaDe(url), vigencia, tipo, rels: "", version, aviso, nombrada: codigo === nombrada, pasajes: PAS.get(n) || [],
+      fuera: (FUERA[codigo] || []).slice(0, 8), puntaje: Math.round((PUN.get(n) || 0) * 100) / 100 }; }).slice(0, 160);
+}
 const FUERA = JSON.parse(fs.readFileSync(path.join(RAIZ, "docs/datos/fuera_indice.json"), "utf8"));
 function candidatos(pregunta, nombrada, busquedas = []) {
   const pas = new Map(), ns = [];
@@ -51,7 +66,7 @@ function candidatos(pregunta, nombrada, busquedas = []) {
 }
 
 // ---------- Simulación de red ----------
-let RESP_FN = () => "Respuesta simulada.";
+let RESP_FN = () => "Respuesta simulada.", NOTAS_EXTRA = "";
 let LOG = [], FALLAR = () => false, RAW_HOOK = () => undefined, SIN_DATOS = false;
 const PROV = { "api.deepseek.com": "deepseek", "api.cerebras.ai": "cerebras", "api.groq.com": "groq", "openrouter.ai": "openrouter", "integrate.api.nvidia.com": "nvidia", "generativelanguage.googleapis.com": "gemini" };
 let RAW_ACT = 0, RAW_MAX = 0, RAW_DEMORA = 0;
@@ -75,7 +90,7 @@ globalThis.fetch = async (url, op = {}) => {
   let resp;
   if (tarea === "leer") {   // "notas": las normas que vio, para poder contar las citadas
     const cods = [...new Set([...usu.matchAll(/^===== (.+?) \(\d{4}\)/gm)].map((m) => m[1]))];
-    resp = cods.length && !SIN_DATOS ? cods.map((c) => `${c}: dispone lo pertinente.`).join("\n") : "SIN DATOS";
+    resp = cods.length && !SIN_DATOS ? cods.map((c) => `${c}: dispone lo pertinente.`).join("\n") + NOTAS_EXTRA : "SIN DATOS";
   } else resp = tarea === "enlazar" ? "Esquema." : RESP_FN(usu);
   return new Response(JSON.stringify({ choices: [{ message: { content: resp } }] }), { status: 200 });
 };
@@ -87,6 +102,22 @@ async function preguntar(worker, env, cuerpo) {
 }
 const leido = (log, s) => log.some((x) => x.tarea === "leer" && x.texto.split("\n\nPREGUNTA:")[0].includes(s));   // sin contar la pregunta
 const caracteresLeidos = (log) => log.filter((x) => x.tarea === "leer").reduce((a, x) => a + x.usu, 0);
+// PERFIL=1: mide CPU y memoria del Worker (sin la red simulada) en las consultas reales, con candidatos como la página
+if (process.env.PERFIL) {
+  const casos = JSON.parse(fs.readFileSync(path.join(RAIZ, "pruebas/lectura/cloudflare/consultas.json"), "utf8"));
+  const filas = [];
+  for (const [id, preg, nombrada, bq] of casos) {
+    const cs = candidatosPagina(preg, nombrada, bq || []);
+    global.gc?.(); const m0 = process.memoryUsage().heapUsed; let pico = m0;
+    const timer = setInterval(() => { pico = Math.max(pico, process.memoryUsage().heapUsed); }, 5);
+    const c0 = process.cpuUsage(), t0 = Date.now();
+    const r = await preguntar(W, ENV(["deepseek"]), { paso: "responder", pregunta: preg, busquedas: bq || [], candidatos: cs });
+    const c = process.cpuUsage(c0); clearInterval(timer);
+    filas.push({ id, estado: r.estado, cpu_ms: Math.round((c.user + c.system) / 1000), pared_ms: Date.now() - t0, memoria_pico_mb: Math.round((pico - m0) / 1e5) / 10,
+      pedidos: r.j.traza?.pedidos, etapas: r.j.traza?.pedidos_por_etapa, tiempos: r.j.traza?.tiempos_ms, descargadas: r.j.traza?.descargadas });
+  }
+  console.log(JSON.stringify(filas, null, 1)); process.exit(0);
+}
 
 // ---------- 1. Normalización: el Worker arma el mismo texto (versión y largo) que el índice ----------
 { const { normalizar, sha12 } = W._pruebas; let mal = [];
@@ -339,7 +370,7 @@ for (const ruta of [...largos, control]) {
     /\| Jun\/93/.test(resp) && /\| Set\/94/.test(resp), JSON.stringify(ev.map((e) => [e.id, e.bloque, e.clave, e.en_seleccion, e.enviado, e.procesado, e.superior?.lineas_antes])));
   ok("Evidencia literal: si la respuesta omite una fila, se agrega tal como está en la norma (sin inventar)",
     /Coincidencias literales que la respuesta no menciona/.test(r.j.respuesta) && /Set\/94/.test(r.j.respuesta) && ev.every((e) => e.en_respuesta === false), r.j.respuesta.slice(-300));
-  RESP_FN = () => "Figura dos veces: Jun/93 y Set/94.";
+  RESP_FN = () => "La fila «5.2 Identificación de asimetrías» figura con Jun/93 y, en otro bloque, con Set/94 (encabezado superior más cercano a 113 líneas) [Dec. CMC 01/92, Anexo].";
   const r2 = await preguntar(W, ENV(["deepseek"]), { paso: "responder", pregunta: preg, busquedas: [], candidatos: candidatos(preg, "Dec. CMC 01/92") });
   RESP_FN = () => "Respuesta simulada.";
   ok("Evidencia literal: si la respuesta menciona ambas, no se agrega nada", !/Coincidencias literales/.test(r2.j.respuesta) && r2.j.evidencia.every((e) => e.en_respuesta), r2.j.respuesta);
@@ -363,18 +394,95 @@ for (const ruta of [...largos, control]) {
   }
 }
 
+// ---------- 4m. Segunda revisión del dictamen: verificación por identidad de fila ----------
+{ const { evidenciaLiteral, anclasDe, verificarRespuesta, noAcreditadasDe } = W._pruebas;
+  const txt = W._pruebas.normalizar(leer(rutaDe(NORMAS[idx.get("Dec. CMC 01/92")][3])));
+  const bl = W._pruebas.bloquesDe(txt);
+  const pq = (preg) => W._pruebas.terminosDe([preg]).filter((w) => !/\d/.test(w));          // como el Worker
+  const mk = (preg) => evidenciaLiteral(txt, bl, anclasDe(preg, ["01/92"]), pq(preg)).map((e) => ({ ...e, codigo: "Dec. CMC 01/92" }));
+  const ev = mk("¿Qué plazo indica la Dec. CMC 01/92 con la fecha Set/94 para la identificación de asimetrías?");
+  const V = (t, extra = {}) => verificarRespuesta(t, { evidencia: ev, ...extra });
+  const m1 = V("La fila «3.2.3 Presentación de propuestas» tiene plazo Set/94 [Dec. CMC 01/92, Anexo].").mencionadas;
+  const m2 = V("La fila «5.2 Identificación de asimetrías» tiene plazo Set/94 [Dec. CMC 01/92, Anexo].").mencionadas;
+  const m3 = V("En la Dec. CMC 01/92 aparece Set/94.").mencionadas;
+  const m4 = V("La Dec. CMC 01/92 fija Set/94 para «3.2.3 Presentación de propuestas» y para «5.2 Identificación de asimetrías».").mencionadas;
+  const m5 = V("La fila «5.2 Identificación de asimetrías» tiene plazo Set/94 [Dec. CMC 09/93, Anexo]. La Dec. CMC 01/92 también se menciona.");
+  ok("Evidencia negativa: E1 (3.2.3 | Set/94) y E2 (5.2 | Set/94) son filas distintas; solo E1 → E2 ausente, y viceversa; la fecha sola no acredita ninguna; ambas → ambas; citada a otra norma → no cuenta",
+    ev.length === 2 && m1.E1 && !m1.E2 && !m2.E1 && m2.E2 && !m3.E1 && !m3.E2 && m4.E1 && m4.E2 && !m5.mencionadas.E2 && m5.problemas.some((x) => x.tipo === "atribuida a otra norma"),
+    JSON.stringify([ev.map((e) => [e.id, e.punto?.texto, e.descripcion, e.valor]), m1, m2, m3, m4, m5.mencionadas]));
+  const evq = mk("¿Qué dice la Dec. CMC 01/92 sobre «5.2 Identificación de asimetrías»?");
+  const Vq = (t) => verificarRespuesta(t, { evidencia: evq });
+  const q1 = Vq("Aparece «5.2 Identificación de asimetrías» con plazo Jun/93 [Dec. CMC 01/92].").mencionadas, q2 = Vq("Aparece «5.2 Identificación de asimetrías» con plazo Set/94 [Dec. CMC 01/92].").mencionadas;
+  ok("Evidencia negativa: misma frase con Jun/93 y Set/94: cada valor acredita solo su fila", q1.E1 && !q1.E2 && !q2.E1 && q2.E2, JSON.stringify([q1, q2]));
+  const c1 = Vq("La Dec. CMC 01/92 no contiene una fila «5.2 Identificación de asimetrías».").problemas;
+  ok("Contradicción: negar una fila que la norma contiene se detecta", c1.some((x) => x.tipo === "posible contradicción"), JSON.stringify(c1));
+  const at = V("El plazo es Set/94 para el punto «5.2 Identificación de asimetrías» [Dec. CMC 01/92, SGT Nº 11, punto 5.2].").problemas;
+  const atOk = V("El plazo es Set/94 para el punto «5.2 Identificación de asimetrías»; el encabezado superior más cercano es el SGT Nº 11, 113 líneas antes [Dec. CMC 01/92].").problemas;
+  ok("Atribución: citar SGT 11 como ubicación cierta de la fila sin encabezado inmediato se detecta; con la salvedad, no",
+    at.some((x) => x.tipo === "atribución no acreditada") && !atOk.some((x) => x.tipo === "atribución no acreditada"), JSON.stringify([ev.map((e) => e.atribucion), at, atOk]));
+  // c11: tercera coincidencia que solo está en las notas
+  const txt3 = W._pruebas.normalizar(leer(rutaDe(NORMAS[idx.get("Dec. CMC 01/93")][3])));
+  const a3 = anclasDe("¿Qué dice la Dec. CMC 01/93 sobre «1.2.4 Remisión al GMC para su consideración e instrumentación»?", ["01/93"]);
+  const ev3 = evidenciaLiteral(txt3, W._pruebas.bloquesDe(txt3), a3, []).map((e) => ({ ...e, codigo: "Dec. CMC 01/93" }));
+  const na = noAcreditadasDe("SGT Nº 2 – Asuntos Aduaneros: 1.2.4 Remisión al GMC para su consideración e instrumentación | Jun/94.", ev3, a3);
+  const p3 = verificarRespuesta("Además, las notas reportan esa fila en el SGT Nº 2 con plazo Jun/94 [Dec. CMC 01/93].", { evidencia: ev3, noAcreditadas: na }).problemas;
+  ok("Coincidencia solo en las notas (01/93, SGT 2, Jun/94): marcada NO ACREDITADA y, si la respuesta la presenta, se detecta",
+    ev3.length === 2 && na.length === 1 && na[0].valor.startsWith("jun") && p3.some((x) => x.tipo === "coincidencia no acreditada"), JSON.stringify([ev3.map((e) => e.valor), na, p3]));
+  const cands = [{ codigo: "Dec. CMC 45/04", ruta: "decisiones/2004/x.txt", aviso: "" }, { codigo: "Dec. CMC 25/94", ruta: "y", aviso: "falta el Código" }];
+  const pc = verificarRespuesta("No están cargados los textos de la Dec. CMC 45/04 [esquema del enlazador]. La 56/00 fue derogada por la Dec. CMC 29/04. El Código de la Dec. CMC 25/94 no está cargado.", { cands, T: [] }).problemas;
+  ok("«No cargado» sin faltante documental, cita interna como fuente y derogación afirmada como efecto se detectan; con faltante confirmado, no",
+    pc.some((x) => x.tipo.startsWith("«no cargado»") && x.codigo === "Dec. CMC 45/04" && /no se descargó/.test(x.detalle)) && !pc.some((x) => x.codigo === "Dec. CMC 25/94") &&
+    pc.some((x) => x.tipo === "cita interna como fuente") && pc.some((x) => x.tipo.startsWith("derogación")), JSON.stringify(pc));
+  const lim = evidenciaLiteral(txt, bl, anclasDe("¿Qué dice la Dec. CMC 01/92 sobre «5.2 Identificación de asimetrías»?", ["01/92"]), [], 1);
+  ok("Límite de coincidencias: se informa el total y cuántas se muestran", lim.length === 1 && lim[0].de_total === 2 && lim[0].mostradas === 1, JSON.stringify(lim.map((e) => [e.de_total, e.mostradas])));
+}
+{ // Revisión del borrador antes de entregar (una vez) y diferencia entre respuesta original y agregado
+  const preg = "¿Qué plazo indica la Dec. CMC 01/92 con la fecha Set/94 para la identificación de asimetrías?";
+  let n = 0; RESP_FN = (u) => (++n === 1 ? "El plazo es Set/94 para «5.2 Identificación de asimetrías» [Dec. CMC 01/92, SGT Nº 11, punto 5.2]."
+    : "El plazo es Set/94 para «5.2 Identificación de asimetrías»; el encabezado superior más cercano está 113 líneas antes [Dec. CMC 01/92].");
+  const r = await preguntar(W, ENV(["deepseek"]), { paso: "responder", pregunta: preg, busquedas: [], candidatos: candidatos(preg, "Dec. CMC 01/92") });
+  RESP_FN = () => "Respuesta simulada.";
+  const t = r.j.traza, ev = r.j.evidencia, e2 = ev.find((e) => e.punto?.texto === "5.2"), e1 = ev.find((e) => e.punto?.texto === "3.2.3");
+  ok("Revisión: el borrador con atribución no acreditada se reescribe una vez (pedido de revisión contado), sin advertencias finales; E2 en la respuesta original, E1 agregada",
+    r.estado === 200 && r.j.revision.revisada && r.j.revision.problemas_borrador.length && !r.j.revision.problemas_final.length && t.pedidos_por_etapa.revision === 1 &&
+    t.pedidos === PEDIDOS && e2.en_respuesta_original && e2.en_respuesta_final && !e2.agregada && e1.agregada && !e1.en_respuesta_original && /agregadas por la verificación/.test(r.j.respuesta) && t.tiempos_ms.total >= 0,
+    JSON.stringify([r.j.revision, t.pedidos_por_etapa, ev.map((e) => [e.id, e.en_respuesta_original, e.agregada])]));
+}
+{ // c11 completo: la lectura informa una tercera fila que no está en el texto; llega marcada NO ACREDITADA al agente que responde
+  const preg = "¿Qué dice la Dec. CMC 01/93 sobre «1.2.4 Remisión al GMC para su consideración e instrumentación»?";
+  NOTAS_EXTRA = "\nSGT Nº 2: 1.2.4 Remisión al GMC para su consideración e instrumentación | Jun/94";
+  const r = await preguntar(W, ENV(["deepseek"]), { paso: "responder", pregunta: preg, busquedas: [], candidatos: candidatos(preg, "Dec. CMC 01/93") });
+  NOTAS_EXTRA = "";
+  const resp = r.log.filter((x) => x.tarea === "responder")[0]?.texto || "";
+  ok("c11: la fila de las notas (Jun/94) llega al agente marcada NO ACREDITADA", /NO ACREDITADAS[^\n]*jun\/94/i.test(resp), resp.split("NO ACREDITADAS")[1]?.slice(0, 200));
+}
+{ // FOCEM con candidatos como la página: las normas fundacionales se descargan y se procesan
+  const preg = "¿Qué es el Fondo para la Convergencia Estructural del MERCOSUR (FOCEM)?";
+  const bq = ["Fondo para la Convergencia Estructural del MERCOSUR", "FOCEM creación objetivos financiamiento proyectos", "Convergencia estructural y cohesión social MERCOSUR",
+    "FOCEM contribución Estados Partes presupuesto", "Fondo Convergencia Estructural MERCOSUR reglamento"];
+  const cs = candidatosPagina(preg, null, bq);
+  const r = await preguntar(W, ENV(["deepseek"]), { paso: "responder", pregunta: preg, busquedas: bq, candidatos: cs });
+  const est = ["Dec. CMC 45/04", "Dec. CMC 18/05", "Dec. CMC 01/10"].map((c) => { const t = r.j.normas?.find((x) => x.codigo === c); return [c, !!cs.find((x) => x.codigo === c), t?.descargada, t?.estado]; });
+  const sinP = await preguntar(W, ENV(["deepseek"]), { paso: "responder", pregunta: preg, busquedas: bq, candidatos: cs.map(({ puntaje, ...c }) => c) });
+  const estSin = ["Dec. CMC 45/04", "Dec. CMC 01/10"].map((c) => sinP.j.normas?.find((x) => x.codigo === c)?.descargada);
+  ok("FOCEM (candidatos como la página): 45/04, 18/05 y 01/10 se descargan y se procesan con el puntaje de búsqueda (sin puntaje, el reparto viejo no las bajaba)",
+    est.every((x) => x[1] && x[2] && x[3] !== "sin leer") && r.j.traza.descargadas <= 32, JSON.stringify([est, "sin puntaje:", estSin, r.j.traza.descargadas]));
+}
+
 // ---------- 4l. Puerta de la versión de prueba ----------
 { const kv = new Map(), KV = { get: async (k) => kv.get(k) ?? null, put: async (k, v) => { kv.set(k, v); } };
   const env = { ...ENV(["deepseek"]), PRUEBA: "1", PRUEBA_TOKEN: "x".repeat(32), PRUEBA_KV: KV, PRUEBA_CUPO: "2", PRUEBA_REF: "0".repeat(40) };
   const f = (u, op = {}) => W.fetch(new Request("https://p.local" + u, op), env, { waitUntil() {} });
   const sin = await f("/prueba/docs/index.html"), sinPost = await f("/", { method: "POST", body: "{}" });
-  const mal = await f("/prueba/entrar?t=otra"), bien = await f("/prueba/entrar?t=" + "x".repeat(32), { redirect: "manual" });
+  const form = (v) => ({ method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: "t=" + v });
+  const enUrl = await f("/prueba/entrar?t=" + "x".repeat(32));                    // la clave en la dirección no sirve
+  const mal = await f("/prueba/entrar", form("otra")), bien = await f("/prueba/entrar?desde=c9", form("x".repeat(32)));
   const ck = { Cookie: "prueba=" + "x".repeat(32), Origin: "https://p.local" };
   const q = () => f("/", { method: "POST", headers: ck, body: JSON.stringify({ paso: "planear", pregunta: "hola" }) });
   const a1 = await q(), a2 = await q(), a3 = await q();
   const sinClave = await W.fetch(new Request("https://p.local/", { method: "POST", body: "{}" }), { ...env, PRUEBA_TOKEN: "" }, { waitUntil() {} });
-  ok("Puerta de prueba: sin cookie 403 (página y consultas), clave mala 403, clave buena fija cookie HttpOnly, tope diario 429, sin secreto configurado 403",
-    sin.status === 403 && sinPost.status === 403 && mal.status === 403 && bien.status === 200 && /location.replace/.test(await bien.text()) && /HttpOnly; Secure; SameSite=Strict/.test(bien.headers.get("Set-Cookie")) &&
+  ok("Puerta de prueba: sin cookie 403 (página y consultas), clave en la dirección no entra, clave mala 403, clave buena (formulario POST) fija cookie HttpOnly, tope diario 429, sin secreto configurado 403",
+    sin.status === 403 && sinPost.status === 403 && mal.status === 403 && bien.status === 200 && /location.replace\("\/prueba\/pruebas\/lectura\/cloudflare\/correr.html\?desde=c9"\)/.test(await bien.text()) && enUrl.status === 200 && !enUrl.headers.get("Set-Cookie") && /HttpOnly; Secure; SameSite=Strict/.test(bien.headers.get("Set-Cookie")) &&
     a1.status === 200 && a2.status === 200 && a3.status === 429 && sinClave.status === 403,
     [sin.status, sinPost.status, mal.status, bien.status, a1.status, a2.status, a3.status, sinClave.status].join(","));
   const prod = await W.fetch(new Request("https://p.local/prueba/docs/index.html"), ENV(["deepseek"]), { waitUntil() {} });

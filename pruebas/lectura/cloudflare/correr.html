@@ -55,13 +55,14 @@ $("empezar").onclick = async () => {
   w.fetch = async (u, op) => { const r = await orig(u, op); if (String(u).startsWith(ORIGEN) && op && op.body && !String(u).includes("/prueba/")) {
     let j = null; try { j = await r.clone().json(); } catch {} let req = null; try { req = JSON.parse(op.body); } catch {}
     capt.push({ estado: r.status, req: req && { paso: req.paso, busquedas: req.busquedas, indice_incompleto: req.indice_incompleto, n_candidatos: (req.candidatos || []).length,
-      candidatos: (req.candidatos || []).slice(0, 12).map((c) => ({ codigo: c.codigo, ruta: c.ruta, version: c.version, nombrada: c.nombrada, pasajes: c.pasajes })) }, res: j }); } return r; };
+      // todas las candidatas (sin recortar): código, ruta, versión, puntaje, familia y pasajes; la respuesta completa (normas por archivo)
+      candidatos: (req.candidatos || []).map((c) => ({ codigo: c.codigo, ruta: c.ruta, version: c.version, nombrada: c.nombrada, puntaje: c.puntaje, de: c.de, rel: c.rel, pasajes: c.pasajes })) }, res: j }); } return r; };
   await esperar(() => !d.getElementById("pregunta").disabled, 180000);
   $("estado").textContent = "Esperando que termine de cargar el índice completo…";
   await esperar(() => w.eval("INDICE_COMPLETO"), 180000).catch(() => {});
   await guardar(run + "_inicio", { consultas: CONSULTAS, indice_completo: w.eval("INDICE_COMPLETO"), agente: navigator.userAgent.slice(0, 60) });
-  // ?desde=c9 retoma desde una consulta; ?pausa=90 espera esos segundos entre consultas (el plan gratuito corta por CPU acumulada)
-  const P = new URLSearchParams(location.search), desde = CONSULTAS.findIndex(([id]) => id === P.get("desde")), pausa = (Number(P.get("pausa")) || 3) * 1000;
+  // Ritmo original: 3 s entre consultas. ?desde= retoma desde una consulta. La serie se DETIENE en el primer error (no se reintenta).
+  const P = new URLSearchParams(location.search), desde = CONSULTAS.findIndex(([id]) => id === P.get("desde")), pausa = 3000;   // ritmo original, sin pausa artificial
   for (const [id, q] of CONSULTAS.slice(Math.max(0, desde))) {
     const li = document.createElement("li"); li.textContent = q + " … consultando"; $("lista").append(li);
     capt = []; const t0 = Date.now(); const antes = d.querySelectorAll("#chat > *").length;
@@ -74,8 +75,14 @@ $("empezar").onclick = async () => {
     const g = await guardar(run + "_" + id, datos);
     const resp = capt.find((c) => c.req && c.req.paso === "responder");
     li.textContent = `${q} → ${resp ? "estado " + resp.estado : "sin respuesta"} (${datos.segundos} s)${g ? "" : " · NO SE PUDO GUARDAR"}`;
+    const plan = capt.find((c) => c.req && c.req.paso === "planear");
+    if (!resp || resp.estado !== 200 || (plan && plan.estado !== 200) || error) {
+      $("estado").textContent = `Serie detenida en ${id} (error). Ya podés cerrar la pestaña.`;
+      await guardar(run + "_detenida", { en: id, estado: resp ? resp.estado : null, planear: plan ? plan.estado : null, error }); return;
+    }
     await new Promise((x) => setTimeout(x, pausa));
   }
+  await guardar(run + "_fin", { completa: true });
   $("estado").textContent = "Terminado. Ya podés cerrar la pestaña.";
 };
 </script>

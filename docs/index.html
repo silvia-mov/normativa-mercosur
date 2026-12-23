@@ -366,13 +366,15 @@ let FUERA = null; fetch("datos/fuera_indice.json").then((r) => r.json()).then((j
 const ACTUA = { deroga: "deroga", modifica: "modifica", prorroga: "prorroga", reglamenta: "reglamenta" };
 const rutaDe = (url) => url.replace(/^https:\/\/github\.com\/silvia-mov\/normativa-mercosur\/blob\/main\//, "");
 const PASAJES = new Map();   // norma -> posiciones [inicio, fin] de sus mejores fragmentos (para la última pregunta)
+const PUNTAJE = new Map();
 function candidatas(busquedas, filtro, k = 40) {
   // De cada búsqueda, sus mejores normas (primero con todas las palabras; si hay pocas, con cualquiera), intercaladas.
   const listas = busquedas.map((q) => {
     let rs = buscador.search(q, { ...filtro, combineWith: "AND", fuzzy: 0.1 });
     if (rs.length < 5) rs = rs.concat(buscador.search(q, filtro));
-    const v = [];
+    const v = [], mejor = new Map();
     for (const r of rs) { const [n, , ini, fin] = DATOS.fragmentos[r.id];
+      if (!mejor.has(n)) { mejor.set(n, r.score); PUNTAJE.set(n, (PUNTAJE.get(n) || 0) + r.score); }   // puntaje: mejor fragmento por búsqueda, sumado
       if (ini != null) { const p = PASAJES.get(n) || []; if (p.length < 12 && !p.some((x) => x[0] === ini)) p.push([ini, fin]); PASAJES.set(n, p); }
       if (!v.includes(n)) v.push(n); if (v.length >= k) break; }
     return v;
@@ -416,7 +418,7 @@ $("form").addEventListener("submit", async (e) => {
       if (!busquedas.length && intento === 0) { caja.innerHTML = "<p>La IA está ocupada; Commun[ia] lo intenta de nuevo…</p>"; await new Promise((ok) => setTimeout(ok, 2500)); }
     }
     const todas = [pregunta, ...busquedas];
-    PASAJES.clear();
+    PASAJES.clear(); PUNTAJE.clear();
     // Si la pregunta nombra una norma, va primero
     const nombradas = [];
     const m = pregunta.match(/\b(dec(?:isi[oó]n)?|res(?:oluci[oó]n)?|dir(?:ectiva)?)\.?\s*(?:cmc|gmc|ccm)?\s*(?:n\s*[°º.o]*\s*)?(\d{1,3})\s*\/\s*(\d{2}|\d{4})\b/i);
@@ -438,7 +440,8 @@ $("form").addEventListener("submit", async (e) => {
     // El texto lo descarga el Worker completo (con la versión del índice); la página manda dónde están los pasajes encontrados
     const cand = (n, extra = {}) => { const [codigo, titulo, anio, url, tipoN, vigencia, version, , aviso] = DATOS.normas[n];
       return { codigo, titulo, anio, ruta: rutaDe(url), vigencia, tipo: tipoN, rels: rels(codigo), version, aviso,
-        nombrada: nombradas.includes(n), pasajes: PASAJES.get(n) || [], fuera: FUERA ? (FUERA[codigo] || []).slice(0, 8) : null, ...extra }; };
+        nombrada: nombradas.includes(n), pasajes: PASAJES.get(n) || [], fuera: FUERA ? (FUERA[codigo] || []).slice(0, 8) : null,
+        puntaje: extra.de ? undefined : Math.round((PUNTAJE.get(n) || 0) * 100) / 100, ...extra }; };
     const candidatos = ns.map((n) => cand(n));
     // Familia de cada candidata (mapa de relaciones): normas posteriores que la derogan, modifican, prorrogan o reglamentan
     if (REL) { const idx = new Map(DATOS.normas.map((x, i) => [x[0], i]));
