@@ -555,7 +555,9 @@ async function puertaPrueba(request, env) {
       { "Set-Cookie": `prueba=${huella}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=14400` });
   }
   const cookie = (request.headers.get("Cookie") || "").match(/(?:^|;\s*)prueba=([^;]+)/);
-  if (!cookie || !(await comparar(cookie[1], huella))) return new Response("No.", { status: 403 });
+  if (!cookie || !(await comparar(cookie[1], huella)))      // motivo sin datos secretos, para diagnosticar el navegador
+    return new Response(!cookie ? "No. (el navegador no envió la cookie de la prueba)" : "No. (la cookie no corresponde a la clave actual)",
+      { status: 403, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
   if (request.method === "POST" && !url.pathname.startsWith("/prueba/")) {           // consultas a la IA: tope diario
     const clave = "uso:" + new Date().toISOString().slice(0, 10), n = Number(await env.PRUEBA_KV.get(clave)) || 0;
     if (n >= (Number(env.PRUEBA_CUPO) || 60)) return new Response(JSON.stringify({ error: "Tope diario de la prueba alcanzado." }), { status: 429, headers: { "Content-Type": "application/json" } });
