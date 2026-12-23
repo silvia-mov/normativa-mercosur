@@ -401,7 +401,9 @@ async function puertaPrueba(request, env) {
     return crypto.subtle.timingSafeEqual ? crypto.subtle.timingSafeEqual(x, y) : new Uint8Array(x).every((b, i) => b === new Uint8Array(y)[i]); };
   if (url.pathname === "/prueba/entrar") {
     if (!(await igual(url.searchParams.get("t")))) return new Response("No.", { status: 403 });
-    return new Response(null, { status: 302, headers: { Location: "/prueba/pruebas/lectura/cloudflare/correr.html", "Cache-Control": "no-store",
+    // Página intermedia (no 302): si se llega desde un enlace de otro sitio, una cookie SameSite=Strict no viaja en la redirección
+    return new Response('<!doctype html><meta charset="utf-8"><script>location.replace("/prueba/pruebas/lectura/cloudflare/correr.html")</script>Entrando…',
+      { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store",
       "Set-Cookie": `prueba=${env.PRUEBA_TOKEN}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=14400` } });
   }
   const cookie = (request.headers.get("Cookie") || "").match(/(?:^|;\s*)prueba=([^;]+)/);

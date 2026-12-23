@@ -374,7 +374,7 @@ for (const ruta of [...largos, control]) {
   const a1 = await q(), a2 = await q(), a3 = await q();
   const sinClave = await W.fetch(new Request("https://p.local/", { method: "POST", body: "{}" }), { ...env, PRUEBA_TOKEN: "" }, { waitUntil() {} });
   ok("Puerta de prueba: sin cookie 403 (página y consultas), clave mala 403, clave buena fija cookie HttpOnly, tope diario 429, sin secreto configurado 403",
-    sin.status === 403 && sinPost.status === 403 && mal.status === 403 && bien.status === 302 && /HttpOnly; Secure; SameSite=Strict/.test(bien.headers.get("Set-Cookie")) &&
+    sin.status === 403 && sinPost.status === 403 && mal.status === 403 && bien.status === 200 && /location.replace/.test(await bien.text()) && /HttpOnly; Secure; SameSite=Strict/.test(bien.headers.get("Set-Cookie")) &&
     a1.status === 200 && a2.status === 200 && a3.status === 429 && sinClave.status === 403,
     [sin.status, sinPost.status, mal.status, bien.status, a1.status, a2.status, a3.status, sinClave.status].join(","));
   const prod = await W.fetch(new Request("https://p.local/prueba/docs/index.html"), ENV(["deepseek"]), { waitUntil() {} });

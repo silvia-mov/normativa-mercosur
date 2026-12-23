@@ -239,7 +239,7 @@ Normas candidatas: 12; leídas completas: 6; leídas en parte: 6; sin leer: 0; c
 Normas candidatas: 12; leídas completas: 10; leídas en parte: 2; sin leer: 0; con versión no verificada: 0.
 - Dec. CMC 29/04 (decisiones/2004/DEC_029-2004_ES_texto_quinta-ronda-de-negociacion-de-compromisos-especificos-en.txt): leída EN PARTE, 5.7 % del texto (solo los pasajes más relacionados (tope de 30.000 caracteres por norma en preguntas puntuales)).
 - Dec. CMC 09/98 (decision]
-  OK    Puerta de prueba: sin cookie 403 (página y consultas), clave mala 403, clave buena fija cookie HttpOnly, tope diario 429, sin secreto configurado 403  [403,403,403,302,200,200,429,403]
+  OK    Puerta de prueba: sin cookie 403 (página y consultas), clave mala 403, clave buena fija cookie HttpOnly, tope diario 429, sin secreto configurado 403  [403,403,403,200,200,200,429,403]
   OK    Producción (sin PRUEBA): /prueba/ no existe (405)  [405]
   OK    Página anterior + Worker nuevo: responde, descarga la norma completa y llega al ARTICULO 84 (versión sin verificar = null)  [estado 200; {"candidatas":1,"descargadas":1,"con_bloques_enviados":1,"procesadas":1,"completas":0,"parciales":1,"sin_leer":0,"no_verificadas":0,"citadas":1,"con_error":0,"llamadas_lectura":1,"pedidos":4,"exhaustiva":false,"exhaustiva_incompleta":false,"indice_incompleto":false,"con_archivos_fuera_del_indice":0,"evidencia_literal":0,"pedidos_por_etapa":{"descargas":1,"reintentos_descarga":0,"lectura":1,"enlazar":1,"responder":1},"intentos_fallidos":{"lectura":0,"enlazar":0,"responder":0},"limite_pedidos":50,"entorno":"produccion"}]
   OK    25/94: el lector recibe la norma completa con [AVISO DOCUMENTAL] (el Código no está cargado)
