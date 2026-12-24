@@ -293,5 +293,19 @@ Promise.all([fetch("datos/catalogo.json").then((r) => r.json()), fetch("datos/re
   document.body.appendChild(b);
 })();
 </script>
+<script>
+(function () {
+  if (document.querySelector(".boton-inicio")) return;
+  var a = document.createElement("a");
+  a.href = "https://silvia-mov.github.io/"; a.className = "boton-inicio";
+  a.innerHTML = '<span class="bi-largo">Volver al inicio</span><span class="bi-corto">Inicio</span>';
+  a.title = "Ir a la página principal con todos los proyectos";
+  var st = document.createElement("style");
+  st.textContent = ".boton-inicio{position:fixed;top:10px;left:12px;z-index:50;font:600 13px/1 'Public Sans',system-ui,sans-serif;padding:8px 12px;border-radius:99px;border:1px solid var(--line,#ccc);background:var(--panel,#fff);color:var(--text,#222);text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,.12)}.boton-inicio:hover{text-decoration:underline}.boton-inicio .bi-corto{display:none}@media print{.boton-inicio{display:none}}@media (max-width:700px){.boton-inicio{top:6px;left:8px;font-size:12px;padding:6px 9px}.boton-inicio .bi-largo{display:none}.boton-inicio .bi-corto{display:inline}.aviso-top{padding-left:72px!important}}";
+  document.head.appendChild(st);
+  function poner() { document.body.appendChild(a); }
+  if (document.body) poner(); else document.addEventListener("DOMContentLoaded", poner);
+})();
+</script>
 </body>
 </html>
