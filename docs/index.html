@@ -80,7 +80,8 @@ h2.sec { text-align:center; font-size:22px; margin:36px 0 14px; }
 .todo { text-align:center; font-size:14px; color:var(--text2); margin:14px 0 0; }
 .c1 { background:#284b63; } .c2 { background:#8c8486; } .c3 { background:#1f4f52; }
 .heroflex { display:flex; align-items:center; gap:24px; } .mascota { width:190px; flex:none; } .heroflex>div { flex:1; min-width:0; }
-@media (max-width:640px){ .mascota { width:110px; } .heroflex { gap:10px; } }
+.mascota { width:230px; height:auto; }
+@media (max-width:640px){ .heroflex { flex-direction:column-reverse; align-items:center; gap:4px; } .mascota { width:170px; } }
 .info { display:grid; grid-template-columns:1fr 1.3fr; gap:24px; align-items:center; margin:36px 0 8px; }
 @media (max-width:700px){ .info { grid-template-columns:1fr; } }
 .rasgos h2 { margin:0 0 4px; font-size:20px; } .rasgos p { margin:0 0 16px; color:var(--text2); }
@@ -147,7 +148,7 @@ small { font-size: max(12px, .75em); }
     <div class="marca"><img src="logo.svg" alt=""><span><b>Normas MERCOSUR</b><br><small>Asistente de consultas · proyecto independiente</small></span></div>
     <div class="heroflex"><div><h1>Hola, soy <em>Commun[ia]</em>: tu asistente para la normativa MERCOSUR</h1>
     <p class="lead">Preguntá y obtené respuestas basadas solo en el texto de las normas del MERCOSUR (1991–2026), con la norma citada: 1.139 decisiones del Consejo del Mercado Común, 2.197 resoluciones del Grupo Mercado Común (de 2.183 publicadas; 2 sin archivo) y 1.955 directivas de la Comisión de Comercio (de 1.934 publicadas).</p>
-    <p style="margin-top:6px;font-size:15px;color:var(--text2,#615a5b)">Commun[ia] viene del latín <i>communia</i>, «las cosas comunes», y sale del nombre del bloque: Mercado <b>COMÚN</b> + <b>IA</b>.</p></div></div>
+    <p style="margin-top:6px;font-size:15px;color:var(--text2,#615a5b)">Commun[ia] viene del latín <i>communia</i>, «las cosas comunes», y sale del nombre del bloque: Mercado <b>COMÚN</b> + <b>IA</b>.</p></div><img class="mascota" src="communia_ilustracion.webp" width="520" height="519" alt=""></div>
   </div>
 </header>
 
