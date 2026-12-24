@@ -60,7 +60,7 @@ a { color:var(--accent); }
 .hero .marca { margin-bottom:18px; } .hero .marca img { width:48px; height:48px; } .hero small { color:var(--text2); }
 .hero h1 { font-size:clamp(30px,6vw,52px); line-height:1.1; margin:0 0 12px; letter-spacing:-.01em; }
 .hero h1 em { font-style:normal; color:var(--pink); }
-.hero .lead { font-size:18px; max-width:640px; }
+.hero .lead { font-size:18px; max-width:none; }
 form { position:static; padding:6px 0 14px; }
 form textarea { border:2px solid var(--pink); border-radius:16px; padding:14px 16px; font-size:17px; }
 form button { border-radius:16px; background:var(--pinkbtn); color:#fff; }
@@ -79,7 +79,7 @@ h2.sec { text-align:center; font-size:22px; margin:36px 0 14px; }
 .dlc .extras { font-size:13px; margin-top:8px; } .dlc .extras a { margin-right:8px; white-space:nowrap; }
 .todo { text-align:center; font-size:14px; color:var(--text2); margin:14px 0 0; }
 .c1 { background:#284b63; } .c2 { background:#8c8486; } .c3 { background:#1f4f52; }
-.heroflex { display:flex; align-items:center; gap:24px; } .mascota { width:190px; flex:none; }
+.heroflex { display:flex; align-items:center; gap:24px; } .mascota { width:190px; flex:none; } .heroflex>div { flex:1; min-width:0; }
 @media (max-width:640px){ .mascota { width:110px; } .heroflex { gap:10px; } }
 .info { display:grid; grid-template-columns:1fr 1.3fr; gap:24px; align-items:center; margin:36px 0 8px; }
 @media (max-width:700px){ .info { grid-template-columns:1fr; } }
@@ -147,7 +147,7 @@ small { font-size: max(12px, .75em); }
     <div class="marca"><img src="logo.svg" alt=""><span><b>Normas MERCOSUR</b><br><small>Asistente de consultas · proyecto independiente</small></span></div>
     <div class="heroflex"><div><h1>Hola, soy <em>Commun[ia]</em>: tu asistente para la normativa MERCOSUR</h1>
     <p class="lead">Preguntá y obtené respuestas basadas solo en el texto de las normas del MERCOSUR (1991–2026), con la norma citada: 1.139 decisiones del Consejo del Mercado Común, 2.197 resoluciones del Grupo Mercado Común (de 2.183 publicadas; 2 sin archivo) y 1.955 directivas de la Comisión de Comercio (de 1.934 publicadas).</p>
-    <p style="margin-top:6px;font-size:15px;color:var(--text2,#615a5b)">Commun[ia] viene del latín <i>communia</i>, «las cosas comunes», y sale del nombre del bloque: Mercado <b>COMÚN</b> + <b>IA</b>.</p></div><img class="mascota" src="communia.svg?v=2" alt="Commun[ia], la asistente"></div>
+    <p style="margin-top:6px;font-size:15px;color:var(--text2,#615a5b)">Commun[ia] viene del latín <i>communia</i>, «las cosas comunes», y sale del nombre del bloque: Mercado <b>COMÚN</b> + <b>IA</b>.</p></div></div>
   </div>
 </header>
 
